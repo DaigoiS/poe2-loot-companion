@@ -1,0 +1,4115 @@
+{
+  "league": "Conquerors of Wraeclast",
+  "patch": "1.0",
+  "updatedAt": "2026-12-24",
+  "rollMatchTolerance": 0.9,
+  "relaxedTolerance": 0.8,
+  "livePriceRareMinScore": 65,
+  "checkMinScore": 38,
+  "sTierMinScore": 95,
+  "deadModPatterns": [
+    "Light\\s+Radius",
+    "Thorns\\s+damage",
+    "reduced\\s+Attribute\\s+Requirements",
+    "Stun\\s+Threshold",
+    "Stun\\s+Buildup",
+    "Life\\s+per\\s+enemy\\s+killed",
+    "Mana\\s+per\\s+enemy\\s+killed",
+    "Life\\s+Regeneration\\s+per\\s+second",
+    "Break\\s+\\d+%\\s+increased\\s+Armour",
+    "^\\+?\\d+\\s+to\\s+Accuracy\\s+Rating$",
+    "увеличение\\s+радиуса\\s+обзора",
+    "урона\\s+от\\s+шипов",
+    "снижение\\s+требований\\s+к\\s+характеристикам",
+    "к\\s+порогу\\s+оглушения",
+    "накопления\\s+оглушения",
+    "здоровья\\s+при\\s+убийстве\\s+врага",
+    "маны\\s+при\\s+убийстве\\s+врага",
+    "регенерации\\s+здоровья\\s+в\\s+секунду",
+    "разрушают\\s+на\\s+\\d+%\\s+больше\\s+брони",
+    "^\\+?\\d+\\s+к\\s+меткости$"
+  ],
+  "stats": [
+    {
+      "name": "+Level of All Melee Skills",
+      "tradeStatId": "explicit.stat_9187492",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Level\\s+of\\s+all\\s+Melee\\s+Skills$",
+      "archetype": "attack",
+      "exactRoll": true,
+      "slotTiers": {
+        "GLOVES": [
+          {
+            "tier": "T1",
+            "min": 2,
+            "weight": 55
+          },
+          {
+            "tier": "T2",
+            "min": 1,
+            "weight": 22
+          }
+        ],
+        "AMULET": [
+          {
+            "tier": "T1",
+            "min": 3,
+            "weight": 62
+          },
+          {
+            "tier": "T2",
+            "min": 2,
+            "weight": 46
+          },
+          {
+            "tier": "T3",
+            "min": 1,
+            "weight": 18
+          }
+        ],
+        "WEAPON_2H": [
+          {
+            "tier": "T1",
+            "min": 5,
+            "weight": 58
+          },
+          {
+            "tier": "T2",
+            "min": 4,
+            "weight": 44
+          },
+          {
+            "tier": "T2",
+            "min": 3,
+            "weight": 34
+          }
+        ],
+        "WEAPON_1H": [
+          {
+            "tier": "T1",
+            "min": 4,
+            "weight": 52
+          },
+          {
+            "tier": "T2",
+            "min": 3,
+            "weight": 36
+          },
+          {
+            "tier": "T3",
+            "min": 2,
+            "weight": 18
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 4,
+          "weight": 55
+        },
+        {
+          "tier": "T2",
+          "min": 3,
+          "weight": 38
+        },
+        {
+          "tier": "T3",
+          "min": 2,
+          "weight": 22
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+уровню\\s+вс[её]х\\s+камн[её]й\\s+ум[её]ний\\s+ближн[её]го\\s+боя$"
+    },
+    {
+      "name": "+Level of All Attack Skills",
+      "tradeStatId": "explicit.stat_3035140377",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Level\\s+of\\s+all\\s+Attack\\s+Skills$",
+      "archetype": "attack",
+      "exactRoll": true,
+      "slotTiers": {
+        "AMULET": [
+          {
+            "tier": "T1",
+            "min": 3,
+            "weight": 62
+          },
+          {
+            "tier": "T2",
+            "min": 2,
+            "weight": 46
+          },
+          {
+            "tier": "T3",
+            "min": 1,
+            "weight": 18
+          }
+        ],
+        "GLOVES": [
+          {
+            "tier": "T1",
+            "min": 2,
+            "weight": 54
+          },
+          {
+            "tier": "T2",
+            "min": 1,
+            "weight": 22
+          }
+        ],
+        "WEAPON_2H": [
+          {
+            "tier": "T1",
+            "min": 5,
+            "weight": 58
+          },
+          {
+            "tier": "T2",
+            "min": 4,
+            "weight": 44
+          },
+          {
+            "tier": "T2",
+            "min": 3,
+            "weight": 34
+          }
+        ],
+        "WEAPON_1H": [
+          {
+            "tier": "T1",
+            "min": 4,
+            "weight": 52
+          },
+          {
+            "tier": "T2",
+            "min": 3,
+            "weight": 36
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 5,
+          "weight": 58
+        },
+        {
+          "tier": "T2",
+          "min": 4,
+          "weight": 42
+        },
+        {
+          "tier": "T3",
+          "min": 3,
+          "weight": 26
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+уровню\\s+вс[её]х\\s+ум[её]ний\\s+атак$"
+    },
+    {
+      "name": "+Level of All Spell Skills",
+      "tradeStatId": "explicit.stat_124131830",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Level\\s+of\\s+all\\s+Spell\\s+Skills$",
+      "archetype": "caster",
+      "exactRoll": true,
+      "slotTiers": {
+        "AMULET": [
+          {
+            "tier": "T1",
+            "min": 3,
+            "weight": 65
+          },
+          {
+            "tier": "T2",
+            "min": 2,
+            "weight": 48
+          },
+          {
+            "tier": "T3",
+            "min": 1,
+            "weight": 20
+          }
+        ],
+        "FOCUS": [
+          {
+            "tier": "T1",
+            "min": 3,
+            "weight": 62
+          },
+          {
+            "tier": "T2",
+            "min": 2,
+            "weight": 44
+          },
+          {
+            "tier": "T3",
+            "min": 1,
+            "weight": 18
+          }
+        ],
+        "WAND": [
+          {
+            "tier": "T1",
+            "min": 3,
+            "weight": 55
+          },
+          {
+            "tier": "T2",
+            "min": 2,
+            "weight": 38
+          }
+        ],
+        "STAFF": [
+          {
+            "tier": "T1",
+            "min": 4,
+            "weight": 58
+          },
+          {
+            "tier": "T2",
+            "min": 3,
+            "weight": 36
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 3,
+          "weight": 60
+        },
+        {
+          "tier": "T2",
+          "min": 2,
+          "weight": 42
+        },
+        {
+          "tier": "T3",
+          "min": 1,
+          "weight": 18
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+уровню\\s+вс[её]х\\s+камн[её]й\\s+ум[её]ний\\s+чар$"
+    },
+    {
+      "name": "+Level of Lightning Spell Skills",
+      "tradeStatId": "explicit.stat_1545858329",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Level\\s+of\\s+all\\s+Lightning\\s+Spell\\s+Skills$",
+      "archetype": "caster",
+      "exactRoll": true,
+      "slotTiers": {
+        "STAFF": [
+          {
+            "tier": "T1",
+            "min": 6,
+            "weight": 64
+          },
+          {
+            "tier": "T2",
+            "min": 5,
+            "weight": 48
+          },
+          {
+            "tier": "T3",
+            "min": 4,
+            "weight": 26
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 5,
+          "weight": 62
+        },
+        {
+          "tier": "T2",
+          "min": 4,
+          "weight": 46
+        },
+        {
+          "tier": "T3",
+          "min": 3,
+          "weight": 24
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+уровню\\s+вс[её]х\\s+камн[её]й\\s+ум[её]ний\\s+чар\\s+молнии$"
+    },
+    {
+      "name": "+Level of Fire Spell Skills",
+      "tradeStatId": "explicit.stat_591105508",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Level\\s+of\\s+all\\s+Fire\\s+Spell\\s+Skills$",
+      "archetype": "caster",
+      "exactRoll": true,
+      "slotTiers": {
+        "STAFF": [
+          {
+            "tier": "T1",
+            "min": 6,
+            "weight": 64
+          },
+          {
+            "tier": "T2",
+            "min": 5,
+            "weight": 48
+          },
+          {
+            "tier": "T3",
+            "min": 4,
+            "weight": 26
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 5,
+          "weight": 62
+        },
+        {
+          "tier": "T2",
+          "min": 4,
+          "weight": 46
+        },
+        {
+          "tier": "T3",
+          "min": 3,
+          "weight": 24
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+уровню\\s+вс[её]х\\s+камн[её]й\\s+ум[её]ний\\s+чар\\s+огня$"
+    },
+    {
+      "name": "+Level of Cold Spell Skills",
+      "tradeStatId": "explicit.stat_2254480358",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Level\\s+of\\s+all\\s+Cold\\s+Spell\\s+Skills$",
+      "archetype": "caster",
+      "exactRoll": true,
+      "slotTiers": {
+        "STAFF": [
+          {
+            "tier": "T1",
+            "min": 6,
+            "weight": 64
+          },
+          {
+            "tier": "T2",
+            "min": 5,
+            "weight": 48
+          },
+          {
+            "tier": "T3",
+            "min": 4,
+            "weight": 26
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 5,
+          "weight": 62
+        },
+        {
+          "tier": "T2",
+          "min": 4,
+          "weight": 46
+        },
+        {
+          "tier": "T3",
+          "min": 3,
+          "weight": 24
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+уровню\\s+вс[её]х\\s+камн[её]й\\s+ум[её]ний\\s+чар\\s+холода$"
+    },
+    {
+      "name": "+Level of Chaos Spell Skills",
+      "tradeStatId": "explicit.stat_4226189338",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Level\\s+of\\s+all\\s+Chaos\\s+Spell\\s+Skills$",
+      "archetype": "caster",
+      "exactRoll": true,
+      "slotTiers": {
+        "STAFF": [
+          {
+            "tier": "T1",
+            "min": 6,
+            "weight": 64
+          },
+          {
+            "tier": "T2",
+            "min": 5,
+            "weight": 48
+          },
+          {
+            "tier": "T3",
+            "min": 4,
+            "weight": 26
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 5,
+          "weight": 62
+        },
+        {
+          "tier": "T2",
+          "min": 4,
+          "weight": 46
+        },
+        {
+          "tier": "T3",
+          "min": 3,
+          "weight": 24
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+уровню\\s+вс[её]х\\s+камн[её]й\\s+ум[её]ний\\s+чар\\s+хаоса$"
+    },
+    {
+      "name": "+Level of Physical Spell Skills",
+      "tradeStatId": "explicit.stat_1600707273",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Level\\s+of\\s+all\\s+Physical\\s+Spell\\s+Skills$",
+      "archetype": "caster",
+      "exactRoll": true,
+      "slotTiers": {
+        "STAFF": [
+          {
+            "tier": "T1",
+            "min": 6,
+            "weight": 64
+          },
+          {
+            "tier": "T2",
+            "min": 5,
+            "weight": 48
+          },
+          {
+            "tier": "T3",
+            "min": 4,
+            "weight": 26
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 5,
+          "weight": 62
+        },
+        {
+          "tier": "T2",
+          "min": 4,
+          "weight": 46
+        },
+        {
+          "tier": "T3",
+          "min": 3,
+          "weight": 24
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+уровню\\s+вс[её]х\\s+камн[её]й\\s+ум[её]ний\\s+физич[её]ских\\s+чар$"
+    },
+    {
+      "name": "+Level of All Projectile Skills",
+      "tradeStatId": "explicit.stat_1202301673",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Level\\s+of\\s+all\\s+Projectile\\s+Skills$",
+      "archetype": "attack",
+      "exactRoll": true,
+      "slotTiers": {
+        "AMULET": [
+          {
+            "tier": "T1",
+            "min": 3,
+            "weight": 62
+          },
+          {
+            "tier": "T2",
+            "min": 2,
+            "weight": 48
+          },
+          {
+            "tier": "T3",
+            "min": 1,
+            "weight": 20
+          }
+        ],
+        "QUIVER": [
+          {
+            "tier": "T1",
+            "min": 2,
+            "weight": 55
+          },
+          {
+            "tier": "T2",
+            "min": 1,
+            "weight": 24
+          }
+        ],
+        "BOW": [
+          {
+            "tier": "T1",
+            "min": 5,
+            "weight": 58
+          },
+          {
+            "tier": "T2",
+            "min": 4,
+            "weight": 40
+          },
+          {
+            "tier": "T3",
+            "min": 3,
+            "weight": 22
+          }
+        ],
+        "CROSSBOW": [
+          {
+            "tier": "T1",
+            "min": 5,
+            "weight": 58
+          },
+          {
+            "tier": "T2",
+            "min": 4,
+            "weight": 40
+          },
+          {
+            "tier": "T3",
+            "min": 3,
+            "weight": 22
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 3,
+          "weight": 55
+        },
+        {
+          "tier": "T2",
+          "min": 2,
+          "weight": 40
+        },
+        {
+          "tier": "T3",
+          "min": 1,
+          "weight": 18
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+уровню\\s+вс[её]х\\s+камн[её]й\\s+ум[её]ний\\s+снарядов$"
+    },
+    {
+      "name": "+Level of All Minion Skills",
+      "tradeStatId": "explicit.stat_2162097452",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Level\\s+of\\s+all\\s+Minion\\s+Skills$",
+      "archetype": "minion",
+      "exactRoll": true,
+      "slotTiers": {
+        "HELMET": [
+          {
+            "tier": "T1",
+            "min": 3,
+            "weight": 60
+          },
+          {
+            "tier": "T2",
+            "min": 2,
+            "weight": 46
+          }
+        ],
+        "AMULET": [
+          {
+            "tier": "T1",
+            "min": 3,
+            "weight": 60
+          },
+          {
+            "tier": "T2",
+            "min": 2,
+            "weight": 46
+          }
+        ],
+        "SCEPTRE": [
+          {
+            "tier": "T1",
+            "min": 5,
+            "weight": 62
+          },
+          {
+            "tier": "T2",
+            "min": 4,
+            "weight": 46
+          },
+          {
+            "tier": "T3",
+            "min": 3,
+            "weight": 24
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 4,
+          "weight": 56
+        },
+        {
+          "tier": "T2",
+          "min": 3,
+          "weight": 40
+        },
+        {
+          "tier": "T3",
+          "min": 2,
+          "weight": 24
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+уровню\\s+вс[её]х\\s+камн[её]й\\s+ум[её]ний\\s+присп[её]шников$"
+    },
+    {
+      "name": "+Charm Slots (Global)",
+      "tradeStatId": "explicit.stat_554899692",
+      "regex": "^\\+(\\d+)\\s+Charm\\s+Slots?$",
+      "archetype": "utility",
+      "exactRoll": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 52
+        }
+      ],
+      "regexRu": "^\\+?(\\d+)\\s+(?:ячейк[аиу]|дополнительн\\S+\\s+ячейк\\S+)\\s+для\\s+оберег"
+    },
+    {
+      "name": "Has Charm Slots (Belt)",
+      "tradeStatId": "explicit.stat_2582079000",
+      "regex": "^Has\\s+(\\d+)\\s+Charm\\s+Slots?$",
+      "archetype": "utility",
+      "slots": [
+        "BELT"
+      ],
+      "exactRoll": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 3,
+          "weight": 52
+        },
+        {
+          "tier": "T2",
+          "min": 2,
+          "weight": 22
+        }
+      ],
+      "regexRu": "^(?:Имеет\\s+|\\+?)(\\d+)\\s+(?:к\\s+)?ячейк\\S*\\s+(?:для\\s+)?оберег"
+    },
+    {
+      "name": "Bloodforged Sevira Left Ring Bonus",
+      "tradeStatId": "explicit.stat_513747733",
+      "regex": "^(\\d+)%\\s+increased\\s+bonuses\\s+gained\\s+from\\s+left\\s+Equipped\\s+Ring$",
+      "archetype": "utility",
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 18,
+          "weight": 65
+        },
+        {
+          "tier": "T2",
+          "min": 15,
+          "weight": 52
+        }
+      ],
+      "regexRu": "^(\\d+(?:\\.\\d+)?)%\\s+усил[её]ни[её]\\s+бонусов,\\s+получ[её]нных\\s+от\\s+л[её]вого\\s+над[её]того\\s+кольца$"
+    },
+    {
+      "name": "Bloodforged Sevira Right Ring Bonus",
+      "tradeStatId": "explicit.stat_3885501357",
+      "regex": "^(\\d+)%\\s+increased\\s+bonuses\\s+gained\\s+from\\s+right\\s+Equipped\\s+Ring$",
+      "archetype": "utility",
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 18,
+          "weight": 65
+        },
+        {
+          "tier": "T2",
+          "min": 15,
+          "weight": 52
+        }
+      ],
+      "regexRu": "^(\\d+(?:\\.\\d+)?)%\\s+усил[её]ни[её]\\s+бонусов,\\s+получ[её]нных\\s+от\\s+правого\\s+над[её]того\\s+кольца$"
+    },
+    {
+      "name": "Bloodforged Cannot be Frozen",
+      "tradeStatId": "explicit.stat_876831634",
+      "regex": "^Cannot\\s+be\\s+Frozen$",
+      "archetype": "defense",
+      "isBoolean": true,
+      "exactRoll": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 50
+        }
+      ],
+      "regexRu": "^Н[её]\\s+мож[её]т\\s+быть\\s+заморож[её]н$"
+    },
+    {
+      "name": "Bloodforged Corrupted Blood Immune",
+      "tradeStatId": "explicit.stat_1658498488",
+      "regex": "^Corrupted\\s+Blood\\s+cannot\\s+be\\s+inflicted\\s+on\\s+you$",
+      "archetype": "defense",
+      "isBoolean": true,
+      "exactRoll": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 48
+        }
+      ],
+      "regexRu": "^На\\s+вас\\s+н[её]льзя\\s+наложить\\s+эфф[её]кт\\s+Оскв[её]рн[её]нной\\s+крови$"
+    },
+    {
+      "name": "Bloodforged Vampiric Sand Disks",
+      "tradeStatId": "explicit.stat_2092597503",
+      "regex": "^Your\\s+Sand\\s+Disks\\s+are\\s+Vampiric",
+      "archetype": "attack",
+      "isBoolean": true,
+      "minPdpsGate": 480,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 48
+        }
+      ],
+      "regexRu": "^Ваши\\s+п[её]счаны[её]\\s+диски\\s+становятся\\s+вампирскими$"
+    },
+    {
+      "name": "Bloodforged Trigger Blood Pool",
+      "tradeStatId": "explicit.stat_4084872391",
+      "regex": "^Trigger\\s+Blood\\s+Poo[lv\\w]{0,2}\\s*when\\s+your\\s+Sand\\s+Disks\\s+expire",
+      "archetype": "attack",
+      "isBoolean": true,
+      "minPdpsGate": 480,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 46
+        }
+      ],
+      "regexRu": "^Вызыва[её]т\\s+срабатывани[её]\\s+Лужи\\s+крови\\s+при\\s+ист[её]ч[её]нии\\s+длит[её]льности\\s+ваших\\s+п[её]счаных\\s+дисков$"
+    },
+    {
+      "name": "Bloodforged Trigger Flesh Chunks",
+      "tradeStatId": "explicit.stat_1549421412",
+      "regex": "^Trigger\\s+Flesh\\s+Chunks",
+      "archetype": "attack",
+      "isBoolean": true,
+      "minPdpsGate": 480,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 46
+        }
+      ],
+      "regexRu": "^Вызыва[её]т\\s+срабатывани[её]\\s+Кусков\\s+плоти\\s+при\\s+убийств[её]$"
+    },
+    {
+      "name": "Bloodforged Strikes Splash",
+      "tradeStatId": "explicit.stat_3675300253",
+      "regex": "^Strikes\\s+deal\\s+Splash\\s+Damage$",
+      "archetype": "attack",
+      "isBoolean": true,
+      "minPdpsGate": 450,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 44
+        }
+      ],
+      "regexRu": "^Удары\\s+наносят\\s+урон\\s+по\\s+площади$"
+    },
+    {
+      "name": "Bloodforged Reservation Efficiency",
+      "tradeStatId": "explicit.stat_53386210",
+      "regex": "^(\\d+)%\\s+increased\\s+(?:Spirit\\s+)?Reservation\\s+Efficiency\\s+of\\s+Skills$",
+      "archetype": "utility",
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 8,
+          "weight": 48
+        },
+        {
+          "tier": "T2",
+          "min": 5,
+          "weight": 32
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+эфф[её]ктивности\\s+уд[её]ржания\\s+духа\\s+ум[её]ниями$"
+    },
+    {
+      "name": "Additional Arrows (Bow)",
+      "tradeStatId": "explicit.stat_3885405204",
+      "regex": "^Bow\\s+Attacks\\s+fire\\s+(\\d+)\\s+additional\\s+Arrows?$",
+      "archetype": "attack",
+      "slots": [
+        "BOW"
+      ],
+      "exactRoll": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 2,
+          "weight": 65
+        },
+        {
+          "tier": "T2",
+          "min": 1,
+          "weight": 44
+        }
+      ],
+      "regexRu": "^Атаки\\s+луками\\s+выпускают\\s+дополнит[её]льных\\s+стр[её]л:\\s+(\\d+(?:\\.\\d+)?)$"
+    },
+    {
+      "name": "Effect of Socketed Augment Items %",
+      "tradeStatId": "explicit.stat_2081918629",
+      "regex": "^(\\d+)%\\s+increased\\s+effect\\s+of\\s+Socketed\\s+Augment\\s+Items$",
+      "archetype": "utility",
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 30,
+          "weight": 48
+        },
+        {
+          "tier": "T2",
+          "min": 20,
+          "weight": 32
+        },
+        {
+          "tier": "T3",
+          "min": 12,
+          "weight": 18
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+усил[её]ни[её]\\s+эфф[её]кта\\s+разм[её]щ[её]нных\\s+пр[её]дм[её]тов$"
+    },
+    {
+      "name": "Spirit % (Sceptre)",
+      "tradeStatId": "explicit.stat_3984865854",
+      "regex": "^(\\d+)%\\s+increased\\s+Spirit$",
+      "archetype": "minion",
+      "slots": [
+        "SCEPTRE"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 50,
+          "weight": 48
+        },
+        {
+          "tier": "T2",
+          "min": 38,
+          "weight": 32
+        },
+        {
+          "tier": "T3",
+          "min": 25,
+          "weight": 16
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+духа$"
+    },
+    {
+      "name": "Allies in Presence Damage %",
+      "tradeStatId": "explicit.stat_1798257884",
+      "regex": "^Allies\\s+in\\s+your\\s+Presence\\s+deal\\s+(\\d+)%\\s+increased\\s+Damage$",
+      "archetype": "minion",
+      "slots": [
+        "SCEPTRE"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 50,
+          "weight": 34
+        },
+        {
+          "tier": "T2",
+          "min": 35,
+          "weight": 22
+        },
+        {
+          "tier": "T3",
+          "min": 20,
+          "weight": 10
+        }
+      ],
+      "regexRu": "^Союзники\\s+в\\s+ваш[её]м\\s+присутствии\\s+наносят\\s+ув[её]лич[её]нный\\s+на\\s+(\\d+(?:\\.\\d+)?)%\\s+урон$"
+    },
+    {
+      "name": "Armour applies to Elemental Damage %",
+      "tradeStatId": "explicit.stat_3362812763",
+      "regex": "^\\+?(\\d+)%\\s+of\\s+Armour\\s+also\\s+applies\\s+to\\s+Elemental\\s+Damage$",
+      "archetype": "defense",
+      "slots": [
+        "BODY ARMOUR",
+        "HELMET",
+        "BOOTS",
+        "GLOVES",
+        "SHIELD"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 35,
+          "weight": 38
+        },
+        {
+          "tier": "T2",
+          "min": 25,
+          "weight": 24
+        },
+        {
+          "tier": "T3",
+          "min": 18,
+          "weight": 12
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+брони\\s+такж[её]\\s+прим[её]ня[её]тся\\s+к\\s+получа[её]мому\\s+урону\\s+от\\s+стихий$"
+    },
+    {
+      "name": "Deflection Rating from Evasion %",
+      "tradeStatId": "explicit.stat_3033371881",
+      "regex": "^Gain\\s+Deflection\\s+Rating\\s+equal\\s+to\\s+(\\d+)%\\s+of\\s+Evasion\\s+Rating$",
+      "archetype": "defense",
+      "slots": [
+        "ARMOUR_ALL"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 22,
+          "weight": 32
+        },
+        {
+          "tier": "T2",
+          "min": 15,
+          "weight": 18
+        },
+        {
+          "tier": "T3",
+          "min": 10,
+          "weight": 9
+        }
+      ],
+      "regexRu": "^Дару[её]т\\s+отклон[её]ни[её]\\s+урона\\s+в\\s+разм[её]р[её]\\s+(\\d+(?:\\.\\d+)?)%\\s+от\\s+уклон[её]ния$"
+    },
+    {
+      "name": "Deflection Rating from Armour %",
+      "tradeStatId": "explicit.stat_1752419596",
+      "regex": "^Gain\\s+Deflection\\s+Rating\\s+equal\\s+to\\s+(\\d+)%\\s+of\\s+Armour$",
+      "archetype": "defense",
+      "slots": [
+        "ARMOUR_ALL"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 22,
+          "weight": 32
+        },
+        {
+          "tier": "T2",
+          "min": 15,
+          "weight": 18
+        },
+        {
+          "tier": "T3",
+          "min": 10,
+          "weight": 9
+        }
+      ],
+      "regexRu": "^Получа[её]т\\s+отклон[её]ни[её]\\s+урона\\s+в\\s+разм[её]р[её]\\s+(\\d+(?:\\.\\d+)?)%\\s+от\\s+брони$"
+    },
+    {
+      "name": "Gain % Damage as Extra Fire",
+      "tradeStatId": "explicit.stat_3015669065",
+      "regex": "^Gain\\s+(\\d+)%\\s+of\\s+Damage\\s+as\\s+Extra\\s+Fire\\s+Damage$",
+      "archetype": "utility",
+      "slots": [
+        "WAND",
+        "STAFF",
+        "TALISMAN",
+        "BOW",
+        "CROSSBOW",
+        "SCEPTRE",
+        "WEAPON_2H",
+        "WEAPON_1H"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 25,
+          "weight": 38
+        },
+        {
+          "tier": "T2",
+          "min": 18,
+          "weight": 24
+        },
+        {
+          "tier": "T3",
+          "min": 12,
+          "weight": 12
+        }
+      ],
+      "regexRu": "^Наносит\\s+(\\d+(?:\\.\\d+)?)%\\s+урона\\s+в\\s+вид[её]\\s+дополнит[её]льного\\s+урона\\s+от\\s+огня$"
+    },
+    {
+      "name": "Gain % Damage as Extra Cold",
+      "tradeStatId": "explicit.stat_2505884597",
+      "regex": "^Gain\\s+(\\d+)%\\s+of\\s+Damage\\s+as\\s+Extra\\s+Cold\\s+Damage$",
+      "archetype": "utility",
+      "slots": [
+        "WAND",
+        "STAFF",
+        "TALISMAN",
+        "BOW",
+        "CROSSBOW",
+        "SCEPTRE",
+        "WEAPON_2H",
+        "WEAPON_1H"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 25,
+          "weight": 38
+        },
+        {
+          "tier": "T2",
+          "min": 18,
+          "weight": 24
+        },
+        {
+          "tier": "T3",
+          "min": 12,
+          "weight": 12
+        }
+      ],
+      "regexRu": "^Наносит\\s+(\\d+(?:\\.\\d+)?)%\\s+урона\\s+в\\s+вид[её]\\s+дополнит[её]льного\\s+урона\\s+от\\s+холода$"
+    },
+    {
+      "name": "Gain % Damage as Extra Lightning",
+      "tradeStatId": "explicit.stat_3278136794",
+      "regex": "^Gain\\s+(\\d+)%\\s+of\\s+Damage\\s+as\\s+Extra\\s+Lightning\\s+Damage$",
+      "archetype": "utility",
+      "slots": [
+        "WAND",
+        "STAFF",
+        "TALISMAN",
+        "BOW",
+        "CROSSBOW",
+        "SCEPTRE",
+        "WEAPON_2H",
+        "WEAPON_1H"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 25,
+          "weight": 38
+        },
+        {
+          "tier": "T2",
+          "min": 18,
+          "weight": 24
+        },
+        {
+          "tier": "T3",
+          "min": 12,
+          "weight": 12
+        }
+      ],
+      "regexRu": "^Наносит\\s+(\\d+(?:\\.\\d+)?)%\\s+урона\\s+в\\s+вид[её]\\s+дополнит[её]льного\\s+урона\\s+от\\s+молнии$"
+    },
+    {
+      "name": "Gain % Damage as Extra Chaos",
+      "tradeStatId": "explicit.stat_3398787959",
+      "regex": "^Gain\\s+(\\d+)%\\s+of\\s+Damage\\s+as\\s+Extra\\s+Chaos\\s+Damage$",
+      "archetype": "utility",
+      "slots": [
+        "WAND",
+        "STAFF",
+        "TALISMAN",
+        "BOW",
+        "CROSSBOW",
+        "SCEPTRE",
+        "WEAPON_2H",
+        "WEAPON_1H"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 25,
+          "weight": 38
+        },
+        {
+          "tier": "T2",
+          "min": 18,
+          "weight": 24
+        },
+        {
+          "tier": "T3",
+          "min": 12,
+          "weight": 12
+        }
+      ],
+      "regexRu": "^Наносит\\s+(\\d+(?:\\.\\d+)?)%\\s+урона\\s+в\\s+вид[её]\\s+дополнит[её]льного\\s+урона\\s+хаосом$"
+    },
+    {
+      "name": "Physical Damage %",
+      "tradeStatId": "explicit.stat_1509134228",
+      "regex": "^(\\d+)%\\s+increased\\s+Physical\\s+Damage$",
+      "archetype": "attack",
+      "slots": [
+        "WEAPON_2H",
+        "WEAPON_1H",
+        "QUIVER"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 150,
+          "weight": 42
+        },
+        {
+          "tier": "T2",
+          "min": 110,
+          "weight": 26
+        },
+        {
+          "tier": "T3",
+          "min": 75,
+          "weight": 12
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+физич[её]ского\\s+урона$"
+    },
+    {
+      "name": "Movement Speed %",
+      "tradeStatId": "explicit.stat_2250533757",
+      "regex": "^(\\d+)%\\s+increased\\s+Movement\\s+Speed$",
+      "archetype": "defense",
+      "slotTiers": {
+        "JEWEL": [
+          {
+            "tier": "T1",
+            "min": 2,
+            "weight": 36
+          },
+          {
+            "tier": "T2",
+            "min": 1,
+            "weight": 22
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 35,
+          "weight": 50
+        },
+        {
+          "tier": "T2",
+          "min": 30,
+          "weight": 34
+        },
+        {
+          "tier": "T3",
+          "min": 25,
+          "weight": 16
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+повыш[её]ни[её]\\s+скорости\\s+п[её]р[её]движ[её]ния$"
+    },
+    {
+      "name": "Spirit",
+      "tradeStatId": "explicit.stat_3981240776",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Spirit$",
+      "archetype": "utility",
+      "slotMultipliers": {
+        "AMULET": 1.25,
+        "BODY ARMOUR": 1.15
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 50,
+          "weight": 42
+        },
+        {
+          "tier": "T2",
+          "min": 35,
+          "weight": 26
+        },
+        {
+          "tier": "T3",
+          "min": 25,
+          "weight": 12
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+духу$"
+    },
+    {
+      "name": "Maximum Life",
+      "tradeStatId": "explicit.stat_3299347043",
+      "regex": "^\\+?(\\d+)\\s+to\\s+maximum\\s+Life$",
+      "archetype": "defense",
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 120,
+          "weight": 32
+        },
+        {
+          "tier": "T2",
+          "min": 90,
+          "weight": 20
+        },
+        {
+          "tier": "T3",
+          "min": 65,
+          "weight": 9
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+максимуму\\s+здоровья$"
+    },
+    {
+      "name": "All Elemental Resistances",
+      "tradeStatId": "explicit.stat_2901986750",
+      "regex": "^\\+?(\\d+)%\\s+to\\s+all\\s+Elemental\\s+Resistances$",
+      "archetype": "defense",
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 15,
+          "weight": 34
+        },
+        {
+          "tier": "T2",
+          "min": 11,
+          "weight": 22
+        },
+        {
+          "tier": "T3",
+          "min": 8,
+          "weight": 11
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+к\\s+сопротивл[её]нию\\s+вс[её]м\\s+стихиям$"
+    },
+    {
+      "name": "Chaos Resistance",
+      "tradeStatId": "explicit.stat_2923486259",
+      "regex": "^\\+?(\\d+)%\\s+to\\s+Chaos\\s+Resistance$",
+      "archetype": "defense",
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 22,
+          "weight": 32
+        },
+        {
+          "tier": "T2",
+          "min": 16,
+          "weight": 20
+        },
+        {
+          "tier": "T3",
+          "min": 11,
+          "weight": 10
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+к\\s+сопротивл[её]нию\\s+хаосу$"
+    },
+    {
+      "name": "Fire Resistance",
+      "tradeStatId": "explicit.stat_3372524247",
+      "regex": "^\\+?(\\d+)%\\s+to\\s+Fire\\s+Resistance$",
+      "archetype": "defense",
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 36,
+          "weight": 24
+        },
+        {
+          "tier": "T2",
+          "min": 28,
+          "weight": 15
+        },
+        {
+          "tier": "T3",
+          "min": 22,
+          "weight": 8
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+к\\s+сопротивл[её]нию\\s+огню$"
+    },
+    {
+      "name": "Cold Resistance",
+      "tradeStatId": "explicit.stat_4220027924",
+      "regex": "^\\+?(\\d+)%\\s+to\\s+Cold\\s+Resistance$",
+      "archetype": "defense",
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 36,
+          "weight": 24
+        },
+        {
+          "tier": "T2",
+          "min": 28,
+          "weight": 15
+        },
+        {
+          "tier": "T3",
+          "min": 22,
+          "weight": 8
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+к\\s+сопротивл[её]нию\\s+холоду$"
+    },
+    {
+      "name": "Lightning Resistance",
+      "tradeStatId": "explicit.stat_1671376347",
+      "regex": "^\\+?(\\d+)%\\s+to\\s+Lightning\\s+Resistance$",
+      "archetype": "defense",
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 36,
+          "weight": 24
+        },
+        {
+          "tier": "T2",
+          "min": 28,
+          "weight": 15
+        },
+        {
+          "tier": "T3",
+          "min": 22,
+          "weight": 8
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+к\\s+сопротивл[её]нию\\s+молнии$"
+    },
+    {
+      "name": "Item Rarity %",
+      "tradeStatId": "explicit.stat_3917489142",
+      "regex": "^(\\d+)%\\s+increased\\s+Rarity\\s+of\\s+Items\\s+found$",
+      "archetype": "utility",
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 22,
+          "weight": 32
+        },
+        {
+          "tier": "T2",
+          "min": 18,
+          "weight": 18
+        },
+        {
+          "tier": "T3",
+          "min": 13,
+          "weight": 8
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+повыш[её]ни[её]\\s+р[её]дкости\\s+найд[её]нных\\s+пр[её]дм[её]тов$"
+    },
+    {
+      "name": "Flat Physical Damage to Attacks",
+      "tradeStatId": "explicit.stat_3032590688",
+      "regex": "^Adds\\s+(\\d+)\\s+to\\s+(\\d+)\\s+Physical\\s+Damage\\s+to\\s+Attacks$",
+      "archetype": "attack",
+      "slots": [
+        "RING",
+        "GLOVES",
+        "QUIVER"
+      ],
+      "isRange": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 18,
+          "weight": 34
+        },
+        {
+          "tier": "T2",
+          "min": 13,
+          "weight": 22
+        },
+        {
+          "tier": "T3",
+          "min": 9,
+          "weight": 11
+        }
+      ],
+      "regexRu": "^Добавля[её]т\\s+от\\s+(\\d+(?:\\.\\d+)?)\\s+до\\s+(\\d+(?:\\.\\d+)?)\\s+физич[её]ского\\s+урона\\s+к\\s+атакам$"
+    },
+    {
+      "name": "Flat Cold Damage to Attacks",
+      "tradeStatId": "explicit.stat_4067062424",
+      "regex": "^Adds\\s+(\\d+)\\s+to\\s+(\\d+)\\s+Cold\\s+Damage\\s+to\\s+Attacks$",
+      "archetype": "attack",
+      "slots": [
+        "RING",
+        "GLOVES",
+        "QUIVER"
+      ],
+      "isRange": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 24,
+          "weight": 30
+        },
+        {
+          "tier": "T2",
+          "min": 17,
+          "weight": 18
+        },
+        {
+          "tier": "T3",
+          "min": 12,
+          "weight": 9
+        }
+      ],
+      "regexRu": "^Добавля[её]т\\s+от\\s+(\\d+(?:\\.\\d+)?)\\s+до\\s+(\\d+(?:\\.\\d+)?)\\s+урона\\s+от\\s+холода\\s+к\\s+атакам$"
+    },
+    {
+      "name": "Flat Fire Damage to Attacks",
+      "tradeStatId": "explicit.stat_1573130764",
+      "regex": "^Adds\\s+(\\d+)\\s+to\\s+(\\d+)\\s+Fire\\s+Damage\\s+to\\s+Attacks$",
+      "archetype": "attack",
+      "slots": [
+        "RING",
+        "GLOVES",
+        "QUIVER"
+      ],
+      "isRange": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 26,
+          "weight": 30
+        },
+        {
+          "tier": "T2",
+          "min": 18,
+          "weight": 18
+        },
+        {
+          "tier": "T3",
+          "min": 13,
+          "weight": 9
+        }
+      ],
+      "regexRu": "^Добавля[её]т\\s+от\\s+(\\d+(?:\\.\\d+)?)\\s+до\\s+(\\d+(?:\\.\\d+)?)\\s+урона\\s+от\\s+огня\\s+к\\s+атакам$"
+    },
+    {
+      "name": "Flat Lightning Damage to Attacks",
+      "tradeStatId": "explicit.stat_1754445556",
+      "regex": "^Adds\\s+(\\d+)\\s+to\\s+(\\d+)\\s+Lightning\\s+Damage\\s+to\\s+Attacks$",
+      "archetype": "attack",
+      "slots": [
+        "RING",
+        "GLOVES",
+        "QUIVER"
+      ],
+      "isRange": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 28,
+          "weight": 30
+        },
+        {
+          "tier": "T2",
+          "min": 19,
+          "weight": 18
+        },
+        {
+          "tier": "T3",
+          "min": 13,
+          "weight": 9
+        }
+      ],
+      "regexRu": "^Добавля[её]т\\s+от\\s+(\\d+(?:\\.\\d+)?)\\s+до\\s+(\\d+(?:\\.\\d+)?)\\s+урона\\s+от\\s+молнии\\s+к\\s+атакам$"
+    },
+    {
+      "name": "Flat Chaos Damage to Attacks",
+      "tradeStatId": "explicit.stat_674553446",
+      "regex": "^Adds\\s+(\\d+)\\s+to\\s+(\\d+)\\s+Chaos\\s+Damage\\s+to\\s+Attacks$",
+      "archetype": "attack",
+      "slots": [
+        "RING",
+        "GLOVES",
+        "QUIVER"
+      ],
+      "isRange": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 22,
+          "weight": 32
+        },
+        {
+          "tier": "T2",
+          "min": 15,
+          "weight": 20
+        },
+        {
+          "tier": "T3",
+          "min": 10,
+          "weight": 10
+        }
+      ],
+      "regexRu": "^Добавля[её]т\\s+от\\s+(\\d+(?:\\.\\d+)?)\\s+до\\s+(\\d+(?:\\.\\d+)?)\\s+урона\\s+хаосом\\s+к\\s+атакам$"
+    },
+    {
+      "name": "Flat Physical Weapon Damage",
+      "tradeStatId": "explicit.stat_1940865751",
+      "regex": "^Adds\\s+(\\d+)\\s+to\\s+(\\d+)\\s+Physical\\s+Damage$",
+      "archetype": "attack",
+      "slots": [
+        "WEAPON_2H",
+        "WEAPON_1H"
+      ],
+      "isRange": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 35,
+          "weight": 32
+        },
+        {
+          "tier": "T2",
+          "min": 22,
+          "weight": 20
+        },
+        {
+          "tier": "T3",
+          "min": 14,
+          "weight": 10
+        }
+      ],
+      "regexRu": "^Добавля[её]т\\s+от\\s+(\\d+(?:\\.\\d+)?)\\s+до\\s+(\\d+(?:\\.\\d+)?)\\s+физич[её]ского\\s+урона$"
+    },
+    {
+      "name": "Flat Lightning Weapon Damage",
+      "tradeStatId": "explicit.stat_3336890334",
+      "regex": "^Adds\\s+(\\d+)\\s+to\\s+(\\d+)\\s+Lightning\\s+Damage$",
+      "archetype": "attack",
+      "slots": [
+        "WEAPON_2H",
+        "WEAPON_1H"
+      ],
+      "isRange": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 42,
+          "weight": 28
+        },
+        {
+          "tier": "T2",
+          "min": 26,
+          "weight": 17
+        },
+        {
+          "tier": "T3",
+          "min": 15,
+          "weight": 9
+        }
+      ],
+      "regexRu": "^Добавля[её]т\\s+от\\s+(\\d+(?:\\.\\d+)?)\\s+до\\s+(\\d+(?:\\.\\d+)?)\\s+урона\\s+от\\s+молнии$"
+    },
+    {
+      "name": "Flat Fire Weapon Damage",
+      "tradeStatId": "explicit.stat_709508406",
+      "regex": "^Adds\\s+(\\d+)\\s+to\\s+(\\d+)\\s+Fire\\s+Damage$",
+      "archetype": "attack",
+      "slots": [
+        "WEAPON_2H",
+        "WEAPON_1H"
+      ],
+      "isRange": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 42,
+          "weight": 28
+        },
+        {
+          "tier": "T2",
+          "min": 26,
+          "weight": 17
+        },
+        {
+          "tier": "T3",
+          "min": 15,
+          "weight": 9
+        }
+      ],
+      "regexRu": "^Добавля[её]т\\s+от\\s+(\\d+(?:\\.\\d+)?)\\s+до\\s+(\\d+(?:\\.\\d+)?)\\s+урона\\s+от\\s+огня$"
+    },
+    {
+      "name": "Flat Cold Weapon Damage",
+      "tradeStatId": "explicit.stat_1037193709",
+      "regex": "^Adds\\s+(\\d+)\\s+to\\s+(\\d+)\\s+Cold\\s+Damage$",
+      "archetype": "attack",
+      "slots": [
+        "WEAPON_2H",
+        "WEAPON_1H"
+      ],
+      "isRange": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 42,
+          "weight": 28
+        },
+        {
+          "tier": "T2",
+          "min": 26,
+          "weight": 17
+        },
+        {
+          "tier": "T3",
+          "min": 15,
+          "weight": 9
+        }
+      ],
+      "regexRu": "^Добавля[её]т\\s+от\\s+(\\d+(?:\\.\\d+)?)\\s+до\\s+(\\d+(?:\\.\\d+)?)\\s+урона\\s+от\\s+холода$"
+    },
+    {
+      "name": "Attack Speed % (Local)",
+      "tradeStatId": "explicit.stat_210067635",
+      "regex": "^(\\d+)%\\s+increased\\s+Attack\\s+Speed$",
+      "archetype": "attack",
+      "slots": [
+        "WEAPON_2H",
+        "WEAPON_1H"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 20,
+          "weight": 34
+        },
+        {
+          "tier": "T2",
+          "min": 15,
+          "weight": 22
+        },
+        {
+          "tier": "T3",
+          "min": 11,
+          "weight": 10
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+повыш[её]ни[её]\\s+скорости\\s+атаки$"
+    },
+    {
+      "name": "Attack Speed % (Global)",
+      "tradeStatId": "explicit.stat_681332047",
+      "regex": "^(\\d+)%\\s+increased\\s+Attack\\s+Speed$",
+      "archetype": "attack",
+      "slots": [
+        "GLOVES",
+        "QUIVER",
+        "RING",
+        "AMULET",
+        "JEWEL"
+      ],
+      "slotTiers": {
+        "JEWEL": [
+          {
+            "tier": "T1",
+            "min": 5,
+            "weight": 28
+          },
+          {
+            "tier": "T2",
+            "min": 4,
+            "weight": 18
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 14,
+          "weight": 34
+        },
+        {
+          "tier": "T2",
+          "min": 10,
+          "weight": 20
+        },
+        {
+          "tier": "T3",
+          "min": 7,
+          "weight": 10
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+повыш[её]ни[её]\\s+скорости\\s+атаки$"
+    },
+    {
+      "name": "Cast Speed %",
+      "tradeStatId": "explicit.stat_2891184298",
+      "regex": "^(\\d+)%\\s+increased\\s+Cast\\s+Speed$",
+      "archetype": "caster",
+      "slotTiers": {
+        "WAND": [
+          {
+            "tier": "T1",
+            "min": 24,
+            "weight": 34
+          },
+          {
+            "tier": "T2",
+            "min": 18,
+            "weight": 22
+          }
+        ],
+        "STAFF": [
+          {
+            "tier": "T1",
+            "min": 24,
+            "weight": 34
+          },
+          {
+            "tier": "T2",
+            "min": 18,
+            "weight": 22
+          }
+        ],
+        "JEWEL": [
+          {
+            "tier": "T1",
+            "min": 5,
+            "weight": 28
+          },
+          {
+            "tier": "T2",
+            "min": 4,
+            "weight": 18
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 18,
+          "weight": 32
+        },
+        {
+          "tier": "T2",
+          "min": 13,
+          "weight": 19
+        },
+        {
+          "tier": "T3",
+          "min": 9,
+          "weight": 9
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+повыш[её]ни[её]\\s+скорости\\s+сотвор[её]ния\\s+чар$"
+    },
+    {
+      "name": "Maximum Energy Shield % (Global)",
+      "tradeStatId": "explicit.stat_2482852589",
+      "regex": "^(\\d+)%\\s+increased\\s+maximum\\s+Energy\\s+Shield$",
+      "archetype": "defense",
+      "slots": [
+        "AMULET",
+        "JEWEL"
+      ],
+      "slotTiers": {
+        "JEWEL": [
+          {
+            "tier": "T1",
+            "min": 15,
+            "weight": 34
+          },
+          {
+            "tier": "T2",
+            "min": 11,
+            "weight": 22
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 45,
+          "weight": 42
+        },
+        {
+          "tier": "T2",
+          "min": 35,
+          "weight": 28
+        },
+        {
+          "tier": "T3",
+          "min": 25,
+          "weight": 14
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+максимума\\s+эн[её]рг[её]тич[её]ского\\s+щита$"
+    },
+    {
+      "name": "Maximum Energy Shield (Global)",
+      "tradeStatId": "explicit.stat_3489782002",
+      "regex": "^\\+?(\\d+)\\s+to\\s+maximum\\s+Energy\\s+Shield$",
+      "archetype": "defense",
+      "slots": [
+        "AMULET",
+        "RING"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 55,
+          "weight": 28
+        },
+        {
+          "tier": "T2",
+          "min": 40,
+          "weight": 18
+        },
+        {
+          "tier": "T3",
+          "min": 28,
+          "weight": 9
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+максимуму\\s+эн[её]рг[её]тич[её]ского\\s+щита$"
+    },
+    {
+      "name": "Maximum Energy Shield (Local)",
+      "tradeStatId": "explicit.stat_4052037485",
+      "regex": "^\\+?(\\d+)\\s+to\\s+maximum\\s+Energy\\s+Shield$",
+      "archetype": "defense",
+      "slots": [
+        "ARMOUR_ALL"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 75,
+          "weight": 30
+        },
+        {
+          "tier": "T2",
+          "min": 50,
+          "weight": 18
+        },
+        {
+          "tier": "T3",
+          "min": 32,
+          "weight": 9
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+максимуму\\s+эн[её]рг[её]тич[её]ского\\s+щита$"
+    },
+    {
+      "name": "Energy Shield % (Local)",
+      "tradeStatId": "explicit.stat_4015621042",
+      "regex": "^(\\d+)%\\s+increased\\s+Energy\\s+Shield$",
+      "archetype": "defense",
+      "slots": [
+        "ARMOUR_ALL"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 100,
+          "weight": 32
+        },
+        {
+          "tier": "T2",
+          "min": 75,
+          "weight": 20
+        },
+        {
+          "tier": "T3",
+          "min": 55,
+          "weight": 10
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+эн[её]рг[её]тич[её]ского\\s+щита$"
+    },
+    {
+      "name": "Armour & Evasion %",
+      "tradeStatId": "explicit.stat_2451402625",
+      "regex": "^(\\d+)%\\s+increased\\s+Armour\\s+and\\s+Evasion$",
+      "archetype": "defense",
+      "slots": [
+        "ARMOUR_ALL"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 200,
+          "weight": 36
+        },
+        {
+          "tier": "T2",
+          "min": 120,
+          "weight": 22
+        },
+        {
+          "tier": "T3",
+          "min": 80,
+          "weight": 12
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+повыш[её]ни[её]\\s+брони\\s+и\\s+уклон[её]ния$"
+    },
+    {
+      "name": "Evasion Rating % (Local)",
+      "tradeStatId": "explicit.stat_124859000",
+      "regex": "^(\\d+)%\\s+increased\\s+Evasion\\s+Rating$",
+      "archetype": "defense",
+      "slots": [
+        "ARMOUR_ALL"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 120,
+          "weight": 30
+        },
+        {
+          "tier": "T2",
+          "min": 85,
+          "weight": 20
+        },
+        {
+          "tier": "T3",
+          "min": 55,
+          "weight": 10
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+(?:увеличение|повышение)\\s+уклонения$"
+    },
+    {
+      "name": "Armour % (Local)",
+      "tradeStatId": "explicit.stat_1062208444",
+      "regex": "^(\\d+)%\\s+increased\\s+Armour$",
+      "archetype": "defense",
+      "slots": [
+        "ARMOUR_ALL"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 120,
+          "weight": 30
+        },
+        {
+          "tier": "T2",
+          "min": 85,
+          "weight": 20
+        },
+        {
+          "tier": "T3",
+          "min": 55,
+          "weight": 10
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+(?:повышение|увеличение)\\s+брони$"
+    },
+    {
+      "name": "Armour & Energy Shield %",
+      "tradeStatId": "explicit.stat_3321629045",
+      "regex": "^(\\d+)%\\s+increased\\s+Armour\\s+and\\s+Energy\\s+Shield$",
+      "archetype": "defense",
+      "slots": [
+        "ARMOUR_ALL"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 120,
+          "weight": 30
+        },
+        {
+          "tier": "T2",
+          "min": 85,
+          "weight": 20
+        },
+        {
+          "tier": "T3",
+          "min": 55,
+          "weight": 10
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+(?:повышение|увеличение)\\s+брони\\s+и\\s+энергетического\\s+щита$"
+    },
+    {
+      "name": "Evasion & Energy Shield %",
+      "tradeStatId": "explicit.stat_1999113824",
+      "regex": "^(\\d+)%\\s+increased\\s+Evasion\\s+and\\s+Energy\\s+Shield$",
+      "archetype": "defense",
+      "slots": [
+        "ARMOUR_ALL"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 120,
+          "weight": 30
+        },
+        {
+          "tier": "T2",
+          "min": 85,
+          "weight": 20
+        },
+        {
+          "tier": "T3",
+          "min": 55,
+          "weight": 10
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+(?:увеличение|повышение)\\s+уклонения\\s+и\\s+энергетического\\s+щита$"
+    },
+    {
+      "name": "Armour, Evasion & ES %",
+      "tradeStatId": "explicit.stat_3523867985",
+      "regex": "^(\\d+)%\\s+increased\\s+Armour,\\s+Evasion\\s+and\\s+Energy\\s+Shield$",
+      "archetype": "defense",
+      "slots": [
+        "ARMOUR_ALL"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 120,
+          "weight": 32
+        },
+        {
+          "tier": "T2",
+          "min": 85,
+          "weight": 20
+        },
+        {
+          "tier": "T3",
+          "min": 55,
+          "weight": 10
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+(?:повышение|увеличение)\\s+брони,\\s+уклонения\\s+и\\s+энергетического\\s+щита$"
+    },
+    {
+      "name": "Flat Evasion Rating (Local)",
+      "tradeStatId": "explicit.stat_53045048",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Evasion\\s+Rating$",
+      "archetype": "defense",
+      "slots": [
+        "ARMOUR_ALL"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 120,
+          "weight": 24
+        },
+        {
+          "tier": "T2",
+          "min": 70,
+          "weight": 16
+        },
+        {
+          "tier": "T3",
+          "min": 40,
+          "weight": 9
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+уклонению$"
+    },
+    {
+      "name": "Flat Armour (Local)",
+      "tradeStatId": "explicit.stat_3484657501",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Armour$",
+      "archetype": "defense",
+      "slots": [
+        "ARMOUR_ALL"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 120,
+          "weight": 24
+        },
+        {
+          "tier": "T2",
+          "min": 70,
+          "weight": 16
+        },
+        {
+          "tier": "T3",
+          "min": 40,
+          "weight": 9
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+броне$"
+    },
+    {
+      "name": "Critical Hit Chance (Local Flat)",
+      "tradeStatId": "explicit.stat_518292764",
+      "regex": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+to\\s+Critical\\s+Hit\\s+Chance$",
+      "archetype": "attack",
+      "slots": [
+        "WEAPON_2H",
+        "WEAPON_1H"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 3.5,
+          "weight": 38
+        },
+        {
+          "tier": "T2",
+          "min": 2.5,
+          "weight": 24
+        },
+        {
+          "tier": "T3",
+          "min": 1.5,
+          "weight": 12
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+к\\s+шансу\\s+критич[её]ского\\s+удара$"
+    },
+    {
+      "name": "Critical Damage Bonus %",
+      "tradeStatId": "explicit.stat_2694482655",
+      "regex": "^\\+?(\\d+)%\\s+to\\s+Critical\\s+Damage\\s+Bonus$",
+      "archetype": "utility",
+      "slotTiers": {
+        "JEWEL": [
+          {
+            "tier": "T1",
+            "min": 14,
+            "weight": 32
+          },
+          {
+            "tier": "T2",
+            "min": 10,
+            "weight": 20
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 32,
+          "weight": 32
+        },
+        {
+          "tier": "T2",
+          "min": 24,
+          "weight": 19
+        },
+        {
+          "tier": "T3",
+          "min": 16,
+          "weight": 9
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+к\\s+бонусу\\s+критич[её]ского\\s+урона$"
+    },
+    {
+      "name": "Critical Damage Bonus % (Jewel)",
+      "tradeStatId": "explicit.stat_3556824919",
+      "regex": "^(\\d+)%\\s+increased\\s+Critical\\s+Damage\\s+Bonus$",
+      "archetype": "utility",
+      "slots": [
+        "JEWEL",
+        "AMULET",
+        "RING",
+        "GLOVES",
+        "QUIVER"
+      ],
+      "slotTiers": {
+        "JEWEL": [
+          {
+            "tier": "T1",
+            "min": 14,
+            "weight": 32
+          },
+          {
+            "tier": "T2",
+            "min": 10,
+            "weight": 20
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 32,
+          "weight": 32
+        },
+        {
+          "tier": "T2",
+          "min": 24,
+          "weight": 19
+        },
+        {
+          "tier": "T3",
+          "min": 16,
+          "weight": 9
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+бонуса\\s+к\\s+критич[её]скому\\s+урону$"
+    },
+    {
+      "name": "Spell Damage %",
+      "tradeStatId": "explicit.stat_2974417149",
+      "regex": "^(\\d+)%\\s+increased\\s+Spell\\s+Damage$",
+      "archetype": "caster",
+      "slotTiers": {
+        "JEWEL": [
+          {
+            "tier": "T1",
+            "min": 12,
+            "weight": 22
+          },
+          {
+            "tier": "T2",
+            "min": 9,
+            "weight": 12
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 90,
+          "weight": 32
+        },
+        {
+          "tier": "T2",
+          "min": 65,
+          "weight": 20
+        },
+        {
+          "tier": "T3",
+          "min": 45,
+          "weight": 10
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+урона\\s+от\\s+чар$"
+    },
+    {
+      "name": "Strength",
+      "tradeStatId": "explicit.stat_4080418644",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Strength$",
+      "archetype": "defense",
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 30,
+          "weight": 22
+        },
+        {
+          "tier": "T2",
+          "min": 22,
+          "weight": 13
+        },
+        {
+          "tier": "T3",
+          "min": 16,
+          "weight": 6
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+сил[её]$"
+    },
+    {
+      "name": "Dexterity",
+      "tradeStatId": "explicit.stat_3261801346",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Dexterity$",
+      "archetype": "utility",
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 30,
+          "weight": 20
+        },
+        {
+          "tier": "T2",
+          "min": 22,
+          "weight": 12
+        },
+        {
+          "tier": "T3",
+          "min": 16,
+          "weight": 6
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+ловкости$"
+    },
+    {
+      "name": "Intelligence",
+      "tradeStatId": "explicit.stat_328541901",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Intelligence$",
+      "archetype": "utility",
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 30,
+          "weight": 20
+        },
+        {
+          "tier": "T2",
+          "min": 22,
+          "weight": 12
+        },
+        {
+          "tier": "T3",
+          "min": 16,
+          "weight": 6
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+инт[её]лл[её]кту$"
+    },
+    {
+      "name": "All Attributes",
+      "tradeStatId": "explicit.stat_1379411836",
+      "regex": "^\\+?(\\d+)\\s+to\\s+all\\s+Attributes$",
+      "archetype": "utility",
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 16,
+          "weight": 28
+        },
+        {
+          "tier": "T2",
+          "min": 11,
+          "weight": 18
+        },
+        {
+          "tier": "T3",
+          "min": 8,
+          "weight": 9
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+ко\\s+вс[её]м\\s+характ[её]ристикам$"
+    },
+    {
+      "name": "Maximum Mana",
+      "tradeStatId": "explicit.stat_1050105434",
+      "regex": "^\\+?(\\d+)\\s+to\\s+maximum\\s+Mana$",
+      "archetype": "utility",
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 140,
+          "weight": 22
+        },
+        {
+          "tier": "T2",
+          "min": 100,
+          "weight": 13
+        },
+        {
+          "tier": "T3",
+          "min": 75,
+          "weight": 6
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+максимуму\\s+маны$"
+    },
+    {
+      "name": "Mana Regeneration Rate %",
+      "tradeStatId": "explicit.stat_789117908",
+      "regex": "^(\\d+)%\\s+increased\\s+Mana\\s+Regeneration\\s+Rate$",
+      "archetype": "caster",
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 55,
+          "weight": 24
+        },
+        {
+          "tier": "T2",
+          "min": 40,
+          "weight": 14
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+повыш[её]ни[её]\\s+скорости\\s+р[её]г[её]н[её]рации\\s+маны$"
+    },
+    {
+      "name": "Delirium Jewel Effect of Prefixes",
+      "tradeStatId": "explicit.stat_1443502073",
+      "regex": "^(\\d+)%\\s+increased\\s+Effect\\s+of\\s+Prefixes$",
+      "archetype": "utility",
+      "slots": [
+        "JEWEL"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 50,
+          "weight": 55
+        },
+        {
+          "tier": "T2",
+          "min": 40,
+          "weight": 42
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+усил[её]ни[её]\\s+эфф[её]кта\\s+свойств-пр[её]фиксов$"
+    },
+    {
+      "name": "Delirium Jewel Effect of Suffixes",
+      "tradeStatId": "explicit.stat_2475221757",
+      "regex": "^(\\d+)%\\s+increased\\s+Effect\\s+of\\s+Suffixes$",
+      "archetype": "utility",
+      "slots": [
+        "JEWEL"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 50,
+          "weight": 55
+        },
+        {
+          "tier": "T2",
+          "min": 40,
+          "weight": 42
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+усил[её]ни[её]\\s+эфф[её]кта\\s+свойств-суффиксов$"
+    },
+    {
+      "name": "Delirium Jewel +1 Prefix/Suffix Allowed",
+      "tradeStatId": "",
+      "regex": "^\\+1\\s+(?:Prefix|Suffix)\\s+Modifier\\s+allowed$",
+      "archetype": "utility",
+      "slots": [
+        "JEWEL"
+      ],
+      "isBoolean": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 58
+        }
+      ],
+      "regexRu": "^(?:\\+1\\s+дополнительное\\s+свойство|Разрешено\\s+на\\s+1\\s+свойство|Можно\\s+иметь\\s+\\+1\\s+свойство)"
+    },
+    {
+      "name": "Delirium Jewel +1% Max Fire Res",
+      "tradeStatId": "explicit.stat_4095671657",
+      "regex": "^\\+?(\\d+)%\\s+to\\s+Maximum\\s+Fire\\s+Resistance$",
+      "archetype": "defense",
+      "slots": [
+        "JEWEL"
+      ],
+      "exactRoll": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 44
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+к\\s+максимальному\\s+сопротивл[её]нию\\s+огню$"
+    },
+    {
+      "name": "Delirium Jewel +1% Max Cold Res",
+      "tradeStatId": "explicit.stat_3676141501",
+      "regex": "^\\+?(\\d+)%\\s+to\\s+Maximum\\s+Cold\\s+Resistance$",
+      "archetype": "defense",
+      "slots": [
+        "JEWEL"
+      ],
+      "exactRoll": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 44
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+к\\s+максимальному\\s+сопротивл[её]нию\\s+холоду$"
+    },
+    {
+      "name": "Delirium Jewel +1% Max Lightning Res",
+      "tradeStatId": "explicit.stat_1011760251",
+      "regex": "^\\+?(\\d+)%\\s+to\\s+Maximum\\s+Lightning\\s+Resistance$",
+      "archetype": "defense",
+      "slots": [
+        "JEWEL"
+      ],
+      "exactRoll": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 44
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+к\\s+максимальному\\s+сопротивл[её]нию\\s+молнии$"
+    },
+    {
+      "name": "Delirium Jewel +1% Max Chaos Res",
+      "tradeStatId": "explicit.stat_1301765461",
+      "regex": "^\\+?(\\d+)%\\s+to\\s+Maximum\\s+Chaos\\s+Resistance$",
+      "archetype": "defense",
+      "slots": [
+        "JEWEL"
+      ],
+      "exactRoll": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 48
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+к\\s+максимальному\\s+сопротивл[её]нию\\s+хаосу$"
+    },
+    {
+      "name": "Jewel Quiver Bonus %",
+      "tradeStatId": "explicit.stat_1200678966",
+      "regex": "^(\\d+)%\\s+increased\\s+Bonuses\\s+gained\\s+from\\s+Equipped\\s+Quiver$",
+      "archetype": "attack",
+      "slots": [
+        "JEWEL"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 12,
+          "weight": 38
+        },
+        {
+          "tier": "T2",
+          "min": 8,
+          "weight": 22
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+бонусов,\\s+получ[её]нных\\s+от\\s+над[её]того\\s+колчана$"
+    },
+    {
+      "name": "Time-Lost Large Radius",
+      "tradeStatId": "explicit.stat_3891355829|2",
+      "regex": "^Upgrades\\s+Radius\\s+to\\s+(?:Large|Very\\s+Large)$",
+      "archetype": "utility",
+      "slots": [
+        "JEWEL"
+      ],
+      "isBoolean": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 55
+        }
+      ],
+      "regexRu": "^Улучшает\\s+радиус\\s+до\\s+(?:большого|очень\\s+большого)$"
+    },
+    {
+      "name": "Time-Lost Medium Radius",
+      "tradeStatId": "explicit.stat_3891355829|1",
+      "regex": "^Upgrades\\s+Radius\\s+to\\s+Medium$",
+      "archetype": "utility",
+      "slots": [
+        "JEWEL"
+      ],
+      "isBoolean": true,
+      "tiers": [
+        {
+          "tier": "T2",
+          "min": 1,
+          "weight": 32
+        }
+      ],
+      "regexRu": "^Улучшает\\s+радиус\\s+до\\s+среднего$"
+    },
+    {
+      "name": "Time-Lost Small Passive Effect %",
+      "tradeStatId": "explicit.stat_1060572482",
+      "regex": "^(\\d+)%\\s+increased\\s+Effect\\s+of\\s+Small\\s+Passive\\s+Skills\\s+in\\s+Radius$",
+      "archetype": "utility",
+      "slots": [
+        "JEWEL"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 20,
+          "weight": 48
+        },
+        {
+          "tier": "T2",
+          "min": 14,
+          "weight": 30
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+усил[её]ни[её]\\s+эфф[её]кта\\s+малых\\s+пассивных\\s+ум[её]ний\\s+в\\s+радиус[её]$"
+    },
+    {
+      "name": "Delirium Allocates Notable",
+      "tradeStatId": "",
+      "regex": "^Allocates\\s+[A-Za-z]",
+      "archetype": "utility",
+      "slots": [
+        "BODY ARMOUR",
+        "AMULET",
+        "HELMET"
+      ],
+      "isBoolean": true,
+      "slotMultipliers": {
+        "BODY ARMOUR": 1.35,
+        "HELMET": 1.15,
+        "AMULET": 0.65
+      },
+      "tiers": [
+        {
+          "tier": "T2",
+          "min": 1,
+          "weight": 28
+        }
+      ],
+      "regexRu": "^(?:Позволяет\\s+выбрать|Назначает)\\s+"
+    },
+    {
+      "name": "Rage on Melee Hit (Jewel)",
+      "tradeStatId": "explicit.stat_2709367754",
+      "regex": "Rage\\s+on\\s+Melee\\s+Hit",
+      "archetype": "attack",
+      "slots": [
+        "JEWEL"
+      ],
+      "isBoolean": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 34
+        }
+      ],
+      "regexRu": "свирепости\\s+при\\s+нанесении\\s+удара\\s+в\\s+ближнем\\s+бою"
+    },
+    {
+      "name": "Melee Damage % (Jewel)",
+      "tradeStatId": "explicit.stat_1002362373",
+      "regex": "^(\\d+)%\\s+increased\\s+Melee\\s+Damage$",
+      "archetype": "attack",
+      "slots": [
+        "JEWEL"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 11,
+          "weight": 24
+        },
+        {
+          "tier": "T2",
+          "min": 8,
+          "weight": 15
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+урона\\s+в\\s+ближн[её]м\\s+бою$"
+    },
+    {
+      "name": "Global Physical Damage % (Jewel)",
+      "tradeStatId": "explicit.stat_1310194496",
+      "regex": "^(\\d+)%\\s+increased\\s+Global\\s+Physical\\s+Damage$",
+      "archetype": "attack",
+      "slots": [
+        "JEWEL"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 11,
+          "weight": 24
+        },
+        {
+          "tier": "T2",
+          "min": 8,
+          "weight": 15
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+глобального\\s+физич[её]ского\\s+урона$"
+    },
+    {
+      "name": "Damage with Swords % (Jewel)",
+      "tradeStatId": "explicit.stat_83050999",
+      "regex": "^(\\d+)%\\s+increased\\s+Damage\\s+with\\s+Swords$",
+      "archetype": "attack",
+      "slots": [
+        "JEWEL"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 11,
+          "weight": 26
+        },
+        {
+          "tier": "T2",
+          "min": 9,
+          "weight": 16
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+урона\\s+м[её]чами$"
+    },
+    {
+      "name": "Attack Damage % (Jewel)",
+      "tradeStatId": "explicit.stat_2843214518",
+      "regex": "^(\\d+)%\\s+increased\\s+Attack\\s+Damage$",
+      "archetype": "attack",
+      "slots": [
+        "JEWEL"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 11,
+          "weight": 22
+        },
+        {
+          "tier": "T2",
+          "min": 8,
+          "weight": 14
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+урона\\s+от\\s+атак$"
+    },
+    {
+      "name": "+Level of All Skills",
+      "tradeStatId": "explicit.stat_4283407333",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Level\\s+of\\s+all\\s+Skills$",
+      "archetype": "utility",
+      "exactRoll": true,
+      "slotTiers": {
+        "AMULET": [
+          {
+            "tier": "T1",
+            "min": 2,
+            "weight": 70
+          },
+          {
+            "tier": "T2",
+            "min": 1,
+            "weight": 42
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 2,
+          "weight": 65
+        },
+        {
+          "tier": "T2",
+          "min": 1,
+          "weight": 38
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+уровню\\s+вс[её]х\\s+камн[её]й\\s+ум[её]ний$"
+    },
+    {
+      "name": "+Level of All Trap Skills",
+      "tradeStatId": "explicit.stat_239953100",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Level\\s+of\\s+all\\s+Trap\\s+Skills$",
+      "archetype": "utility",
+      "exactRoll": true,
+      "slotTiers": {
+        "AMULET": [
+          {
+            "tier": "T1",
+            "min": 3,
+            "weight": 58
+          },
+          {
+            "tier": "T2",
+            "min": 2,
+            "weight": 42
+          },
+          {
+            "tier": "T3",
+            "min": 1,
+            "weight": 18
+          }
+        ],
+        "WEAPON_2H": [
+          {
+            "tier": "T1",
+            "min": 5,
+            "weight": 56
+          },
+          {
+            "tier": "T2",
+            "min": 4,
+            "weight": 40
+          },
+          {
+            "tier": "T3",
+            "min": 3,
+            "weight": 24
+          }
+        ],
+        "WEAPON_1H": [
+          {
+            "tier": "T1",
+            "min": 4,
+            "weight": 50
+          },
+          {
+            "tier": "T2",
+            "min": 3,
+            "weight": 34
+          },
+          {
+            "tier": "T3",
+            "min": 2,
+            "weight": 16
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 3,
+          "weight": 52
+        },
+        {
+          "tier": "T2",
+          "min": 2,
+          "weight": 36
+        },
+        {
+          "tier": "T3",
+          "min": 1,
+          "weight": 16
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+уровню\\s+вс[её]х\\s+ум[её]ний\\s+ловуш[её]к$"
+    },
+    {
+      "name": "+Level of All Elemental Skills",
+      "tradeStatId": "explicit.stat_2901213448",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Level\\s+of\\s+all\\s+Elemental\\s+Skills$",
+      "archetype": "utility",
+      "exactRoll": true,
+      "slotTiers": {
+        "AMULET": [
+          {
+            "tier": "T1",
+            "min": 3,
+            "weight": 62
+          },
+          {
+            "tier": "T2",
+            "min": 2,
+            "weight": 46
+          },
+          {
+            "tier": "T3",
+            "min": 1,
+            "weight": 18
+          }
+        ],
+        "STAFF": [
+          {
+            "tier": "T1",
+            "min": 5,
+            "weight": 58
+          },
+          {
+            "tier": "T2",
+            "min": 4,
+            "weight": 42
+          },
+          {
+            "tier": "T3",
+            "min": 3,
+            "weight": 24
+          }
+        ],
+        "WEAPON_2H": [
+          {
+            "tier": "T1",
+            "min": 5,
+            "weight": 58
+          },
+          {
+            "tier": "T2",
+            "min": 4,
+            "weight": 42
+          },
+          {
+            "tier": "T3",
+            "min": 3,
+            "weight": 24
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 3,
+          "weight": 54
+        },
+        {
+          "tier": "T2",
+          "min": 2,
+          "weight": 38
+        },
+        {
+          "tier": "T3",
+          "min": 1,
+          "weight": 16
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+уровню\\s+вс[её]х\\s+ум[её]ний\\s+стихий$"
+    },
+    {
+      "name": "+Level of All Fire Skills",
+      "tradeStatId": "explicit.stat_599749213",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Level\\s+of\\s+all\\s+Fire\\s+Skills$",
+      "archetype": "utility",
+      "exactRoll": true,
+      "slotTiers": {
+        "AMULET": [
+          {
+            "tier": "T1",
+            "min": 3,
+            "weight": 58
+          },
+          {
+            "tier": "T2",
+            "min": 2,
+            "weight": 42
+          },
+          {
+            "tier": "T3",
+            "min": 1,
+            "weight": 16
+          }
+        ],
+        "STAFF": [
+          {
+            "tier": "T1",
+            "min": 5,
+            "weight": 56
+          },
+          {
+            "tier": "T2",
+            "min": 4,
+            "weight": 40
+          },
+          {
+            "tier": "T3",
+            "min": 3,
+            "weight": 22
+          }
+        ],
+        "WEAPON_2H": [
+          {
+            "tier": "T1",
+            "min": 5,
+            "weight": 56
+          },
+          {
+            "tier": "T2",
+            "min": 4,
+            "weight": 40
+          },
+          {
+            "tier": "T3",
+            "min": 3,
+            "weight": 22
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 4,
+          "weight": 52
+        },
+        {
+          "tier": "T2",
+          "min": 3,
+          "weight": 36
+        },
+        {
+          "tier": "T3",
+          "min": 2,
+          "weight": 18
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+уровню\\s+вс[её]х\\s+камн[её]й\\s+ум[её]ний\\s+огня$"
+    },
+    {
+      "name": "+Level of All Cold Skills",
+      "tradeStatId": "explicit.stat_1078455967",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Level\\s+of\\s+all\\s+Cold\\s+Skills$",
+      "archetype": "utility",
+      "exactRoll": true,
+      "slotTiers": {
+        "AMULET": [
+          {
+            "tier": "T1",
+            "min": 3,
+            "weight": 58
+          },
+          {
+            "tier": "T2",
+            "min": 2,
+            "weight": 42
+          },
+          {
+            "tier": "T3",
+            "min": 1,
+            "weight": 16
+          }
+        ],
+        "STAFF": [
+          {
+            "tier": "T1",
+            "min": 5,
+            "weight": 56
+          },
+          {
+            "tier": "T2",
+            "min": 4,
+            "weight": 40
+          },
+          {
+            "tier": "T3",
+            "min": 3,
+            "weight": 22
+          }
+        ],
+        "WEAPON_2H": [
+          {
+            "tier": "T1",
+            "min": 5,
+            "weight": 56
+          },
+          {
+            "tier": "T2",
+            "min": 4,
+            "weight": 40
+          },
+          {
+            "tier": "T3",
+            "min": 3,
+            "weight": 22
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 4,
+          "weight": 52
+        },
+        {
+          "tier": "T2",
+          "min": 3,
+          "weight": 36
+        },
+        {
+          "tier": "T3",
+          "min": 2,
+          "weight": 18
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+уровню\\s+вс[её]х\\s+камн[её]й\\s+ум[её]ний\\s+холода$"
+    },
+    {
+      "name": "+Level of All Lightning Skills",
+      "tradeStatId": "explicit.stat_1147690586",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Level\\s+of\\s+all\\s+Lightning\\s+Skills$",
+      "archetype": "utility",
+      "exactRoll": true,
+      "slotTiers": {
+        "AMULET": [
+          {
+            "tier": "T1",
+            "min": 3,
+            "weight": 58
+          },
+          {
+            "tier": "T2",
+            "min": 2,
+            "weight": 42
+          },
+          {
+            "tier": "T3",
+            "min": 1,
+            "weight": 16
+          }
+        ],
+        "STAFF": [
+          {
+            "tier": "T1",
+            "min": 5,
+            "weight": 56
+          },
+          {
+            "tier": "T2",
+            "min": 4,
+            "weight": 40
+          },
+          {
+            "tier": "T3",
+            "min": 3,
+            "weight": 22
+          }
+        ],
+        "WEAPON_2H": [
+          {
+            "tier": "T1",
+            "min": 5,
+            "weight": 56
+          },
+          {
+            "tier": "T2",
+            "min": 4,
+            "weight": 40
+          },
+          {
+            "tier": "T3",
+            "min": 3,
+            "weight": 22
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 4,
+          "weight": 52
+        },
+        {
+          "tier": "T2",
+          "min": 3,
+          "weight": 36
+        },
+        {
+          "tier": "T3",
+          "min": 2,
+          "weight": 18
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+уровню\\s+вс[её]х\\s+камн[её]й\\s+ум[её]ний\\s+молнии$"
+    },
+    {
+      "name": "+Level of All INT-Req Skills",
+      "tradeStatId": "explicit.stat_493812998",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Level\\s+of\\s+all\\s+Skills\\s+with\\s+an\\s+Intelligence\\s+requirement$",
+      "archetype": "caster",
+      "exactRoll": true,
+      "slotTiers": {
+        "AMULET": [
+          {
+            "tier": "T1",
+            "min": 3,
+            "weight": 62
+          },
+          {
+            "tier": "T2",
+            "min": 2,
+            "weight": 46
+          },
+          {
+            "tier": "T3",
+            "min": 1,
+            "weight": 18
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 3,
+          "weight": 54
+        },
+        {
+          "tier": "T2",
+          "min": 2,
+          "weight": 38
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+уровню\\s+вс[её]х\\s+ум[её]ний\\s+с\\s+тр[её]бовани[её]м\\s+к\\s+инт[её]лл[её]кта$"
+    },
+    {
+      "name": "+Level of All DEX-Req Skills",
+      "tradeStatId": "explicit.stat_146924886",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Level\\s+of\\s+all\\s+Skills\\s+with\\s+a\\s+Dexterity\\s+requirement$",
+      "archetype": "attack",
+      "exactRoll": true,
+      "slotTiers": {
+        "AMULET": [
+          {
+            "tier": "T1",
+            "min": 3,
+            "weight": 62
+          },
+          {
+            "tier": "T2",
+            "min": 2,
+            "weight": 46
+          },
+          {
+            "tier": "T3",
+            "min": 1,
+            "weight": 18
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 3,
+          "weight": 54
+        },
+        {
+          "tier": "T2",
+          "min": 2,
+          "weight": 38
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+уровню\\s+вс[её]х\\s+ум[её]ний\\s+с\\s+тр[её]бовани[её]м\\s+к\\s+ловкости$"
+    },
+    {
+      "name": "+Level of All STR-Req Skills",
+      "tradeStatId": "explicit.stat_2339012908",
+      "regex": "^\\+?(\\d+)\\s+to\\s+Level\\s+of\\s+all\\s+Skills\\s+with\\s+a\\s+Strength\\s+requirement$",
+      "archetype": "attack",
+      "exactRoll": true,
+      "slotTiers": {
+        "AMULET": [
+          {
+            "tier": "T1",
+            "min": 3,
+            "weight": 62
+          },
+          {
+            "tier": "T2",
+            "min": 2,
+            "weight": 46
+          },
+          {
+            "tier": "T3",
+            "min": 1,
+            "weight": 18
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 3,
+          "weight": 54
+        },
+        {
+          "tier": "T2",
+          "min": 2,
+          "weight": 38
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)\\s+к\\s+уровню\\s+вс[её]х\\s+ум[её]ний\\s+с\\s+тр[её]бовани[её]м\\s+к\\s+силы$"
+    },
+    {
+      "name": "Fire Damage %",
+      "tradeStatId": "explicit.stat_3962278098",
+      "regex": "^(\\d+)%\\s+increased\\s+Fire\\s+Damage$",
+      "archetype": "utility",
+      "slots": [
+        "RING",
+        "WAND",
+        "STAFF",
+        "FOCUS",
+        "AMULET",
+        "JEWEL",
+        "QUIVER"
+      ],
+      "slotTiers": {
+        "RING": [
+          {
+            "tier": "T1",
+            "min": 35,
+            "weight": 18
+          },
+          {
+            "tier": "T2",
+            "min": 25,
+            "weight": 11
+          },
+          {
+            "tier": "T3",
+            "min": 16,
+            "weight": 5
+          }
+        ],
+        "AMULET": [
+          {
+            "tier": "T1",
+            "min": 35,
+            "weight": 18
+          },
+          {
+            "tier": "T2",
+            "min": 25,
+            "weight": 11
+          },
+          {
+            "tier": "T3",
+            "min": 16,
+            "weight": 5
+          }
+        ],
+        "QUIVER": [
+          {
+            "tier": "T1",
+            "min": 35,
+            "weight": 18
+          },
+          {
+            "tier": "T2",
+            "min": 25,
+            "weight": 11
+          },
+          {
+            "tier": "T3",
+            "min": 16,
+            "weight": 5
+          }
+        ],
+        "JEWEL": [
+          {
+            "tier": "T1",
+            "min": 12,
+            "weight": 20
+          },
+          {
+            "tier": "T2",
+            "min": 9,
+            "weight": 12
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 80,
+          "weight": 34
+        },
+        {
+          "tier": "T2",
+          "min": 55,
+          "weight": 20
+        },
+        {
+          "tier": "T3",
+          "min": 35,
+          "weight": 10
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+урона\\s+от\\s+огня$"
+    },
+    {
+      "name": "Cold Damage %",
+      "tradeStatId": "explicit.stat_3291658075",
+      "regex": "^(\\d+)%\\s+increased\\s+Cold\\s+Damage$",
+      "archetype": "utility",
+      "slots": [
+        "RING",
+        "WAND",
+        "STAFF",
+        "FOCUS",
+        "AMULET",
+        "JEWEL",
+        "QUIVER"
+      ],
+      "slotTiers": {
+        "RING": [
+          {
+            "tier": "T1",
+            "min": 35,
+            "weight": 18
+          },
+          {
+            "tier": "T2",
+            "min": 25,
+            "weight": 11
+          },
+          {
+            "tier": "T3",
+            "min": 16,
+            "weight": 5
+          }
+        ],
+        "AMULET": [
+          {
+            "tier": "T1",
+            "min": 35,
+            "weight": 18
+          },
+          {
+            "tier": "T2",
+            "min": 25,
+            "weight": 11
+          },
+          {
+            "tier": "T3",
+            "min": 16,
+            "weight": 5
+          }
+        ],
+        "QUIVER": [
+          {
+            "tier": "T1",
+            "min": 35,
+            "weight": 18
+          },
+          {
+            "tier": "T2",
+            "min": 25,
+            "weight": 11
+          },
+          {
+            "tier": "T3",
+            "min": 16,
+            "weight": 5
+          }
+        ],
+        "JEWEL": [
+          {
+            "tier": "T1",
+            "min": 12,
+            "weight": 20
+          },
+          {
+            "tier": "T2",
+            "min": 9,
+            "weight": 12
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 80,
+          "weight": 34
+        },
+        {
+          "tier": "T2",
+          "min": 55,
+          "weight": 20
+        },
+        {
+          "tier": "T3",
+          "min": 35,
+          "weight": 10
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+урона\\s+от\\s+холода$"
+    },
+    {
+      "name": "Lightning Damage %",
+      "tradeStatId": "explicit.stat_2231156303",
+      "regex": "^(\\d+)%\\s+increased\\s+Lightning\\s+Damage$",
+      "archetype": "utility",
+      "slots": [
+        "RING",
+        "WAND",
+        "STAFF",
+        "FOCUS",
+        "AMULET",
+        "JEWEL",
+        "QUIVER"
+      ],
+      "slotTiers": {
+        "RING": [
+          {
+            "tier": "T1",
+            "min": 35,
+            "weight": 18
+          },
+          {
+            "tier": "T2",
+            "min": 25,
+            "weight": 11
+          },
+          {
+            "tier": "T3",
+            "min": 16,
+            "weight": 5
+          }
+        ],
+        "AMULET": [
+          {
+            "tier": "T1",
+            "min": 35,
+            "weight": 18
+          },
+          {
+            "tier": "T2",
+            "min": 25,
+            "weight": 11
+          },
+          {
+            "tier": "T3",
+            "min": 16,
+            "weight": 5
+          }
+        ],
+        "QUIVER": [
+          {
+            "tier": "T1",
+            "min": 35,
+            "weight": 18
+          },
+          {
+            "tier": "T2",
+            "min": 25,
+            "weight": 11
+          },
+          {
+            "tier": "T3",
+            "min": 16,
+            "weight": 5
+          }
+        ],
+        "JEWEL": [
+          {
+            "tier": "T1",
+            "min": 12,
+            "weight": 20
+          },
+          {
+            "tier": "T2",
+            "min": 9,
+            "weight": 12
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 80,
+          "weight": 34
+        },
+        {
+          "tier": "T2",
+          "min": 55,
+          "weight": 20
+        },
+        {
+          "tier": "T3",
+          "min": 35,
+          "weight": 10
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+урона\\s+от\\s+молнии$"
+    },
+    {
+      "name": "Chaos Damage %",
+      "tradeStatId": "explicit.stat_736967255",
+      "regex": "^(\\d+)%\\s+increased\\s+Chaos\\s+Damage$",
+      "archetype": "utility",
+      "slots": [
+        "RING",
+        "WAND",
+        "STAFF",
+        "FOCUS",
+        "AMULET",
+        "JEWEL",
+        "QUIVER"
+      ],
+      "slotTiers": {
+        "RING": [
+          {
+            "tier": "T1",
+            "min": 35,
+            "weight": 18
+          },
+          {
+            "tier": "T2",
+            "min": 25,
+            "weight": 11
+          },
+          {
+            "tier": "T3",
+            "min": 16,
+            "weight": 5
+          }
+        ],
+        "AMULET": [
+          {
+            "tier": "T1",
+            "min": 35,
+            "weight": 18
+          },
+          {
+            "tier": "T2",
+            "min": 25,
+            "weight": 11
+          },
+          {
+            "tier": "T3",
+            "min": 16,
+            "weight": 5
+          }
+        ],
+        "JEWEL": [
+          {
+            "tier": "T1",
+            "min": 12,
+            "weight": 20
+          },
+          {
+            "tier": "T2",
+            "min": 9,
+            "weight": 12
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 80,
+          "weight": 34
+        },
+        {
+          "tier": "T2",
+          "min": 55,
+          "weight": 20
+        },
+        {
+          "tier": "T3",
+          "min": 35,
+          "weight": 10
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+урона\\s+хаосом$"
+    },
+    {
+      "name": "Elemental Damage %",
+      "tradeStatId": "explicit.stat_3141070085",
+      "regex": "^(\\d+)%\\s+increased\\s+Elemental\\s+Damage$",
+      "archetype": "utility",
+      "slots": [
+        "RING",
+        "WAND",
+        "STAFF",
+        "FOCUS",
+        "AMULET",
+        "JEWEL",
+        "QUIVER"
+      ],
+      "slotTiers": {
+        "RING": [
+          {
+            "tier": "T1",
+            "min": 30,
+            "weight": 22
+          },
+          {
+            "tier": "T2",
+            "min": 20,
+            "weight": 14
+          },
+          {
+            "tier": "T3",
+            "min": 12,
+            "weight": 7
+          }
+        ],
+        "AMULET": [
+          {
+            "tier": "T1",
+            "min": 30,
+            "weight": 22
+          },
+          {
+            "tier": "T2",
+            "min": 20,
+            "weight": 14
+          },
+          {
+            "tier": "T3",
+            "min": 12,
+            "weight": 7
+          }
+        ],
+        "JEWEL": [
+          {
+            "tier": "T1",
+            "min": 12,
+            "weight": 22
+          },
+          {
+            "tier": "T2",
+            "min": 9,
+            "weight": 13
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 65,
+          "weight": 34
+        },
+        {
+          "tier": "T2",
+          "min": 45,
+          "weight": 20
+        },
+        {
+          "tier": "T3",
+          "min": 28,
+          "weight": 10
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+урона\\s+от\\s+стихий$"
+    },
+    {
+      "name": "Elemental Damage with Attacks %",
+      "tradeStatId": "explicit.stat_387439868",
+      "regex": "^(\\d+)%\\s+increased\\s+Elemental\\s+Damage\\s+with\\s+Attacks$",
+      "archetype": "attack",
+      "slots": [
+        "WEAPON_2H",
+        "WEAPON_1H",
+        "QUIVER",
+        "RING",
+        "BELT",
+        "GLOVES",
+        "JEWEL"
+      ],
+      "slotTiers": {
+        "WEAPON_2H": [
+          {
+            "tier": "T1",
+            "min": 90,
+            "weight": 38
+          },
+          {
+            "tier": "T2",
+            "min": 65,
+            "weight": 24
+          },
+          {
+            "tier": "T3",
+            "min": 40,
+            "weight": 12
+          }
+        ],
+        "WEAPON_1H": [
+          {
+            "tier": "T1",
+            "min": 70,
+            "weight": 36
+          },
+          {
+            "tier": "T2",
+            "min": 50,
+            "weight": 22
+          },
+          {
+            "tier": "T3",
+            "min": 30,
+            "weight": 11
+          }
+        ],
+        "JEWEL": [
+          {
+            "tier": "T1",
+            "min": 12,
+            "weight": 22
+          },
+          {
+            "tier": "T2",
+            "min": 9,
+            "weight": 13
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 35,
+          "weight": 28
+        },
+        {
+          "tier": "T2",
+          "min": 25,
+          "weight": 18
+        },
+        {
+          "tier": "T3",
+          "min": 16,
+          "weight": 9
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+урона\\s+от\\s+стихий\\s+от\\s+ум[её]ний\\s+атак$"
+    },
+    {
+      "name": "Physical Attack Mana Leech %",
+      "tradeStatId": "explicit.stat_707457662",
+      "regex": "^Leech\\s+(\\d+(?:\\.\\d+)?)%\\s+of\\s+Physical\\s+Attack\\s+Damage\\s+as\\s+Mana$",
+      "archetype": "attack",
+      "slots": [
+        "RING",
+        "GLOVES",
+        "QUIVER"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 6,
+          "weight": 22
+        },
+        {
+          "tier": "T2",
+          "min": 4,
+          "weight": 14
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+физич[её]ского\\s+урона\\s+от\\s+атак\\s+похища[её]тся\\s+в\\s+вид[её]\\s+маны$"
+    },
+    {
+      "name": "Physical Attack Life Leech %",
+      "tradeStatId": "explicit.stat_2557965901",
+      "regex": "^Leech\\s+(\\d+(?:\\.\\d+)?)%\\s+of\\s+Physical\\s+Attack\\s+Damage\\s+as\\s+Life$",
+      "archetype": "attack",
+      "slots": [
+        "RING",
+        "GLOVES",
+        "QUIVER"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 6,
+          "weight": 20
+        },
+        {
+          "tier": "T2",
+          "min": 4,
+          "weight": 12
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+физич[её]ского\\s+урона\\s+от\\s+атак\\s+похища[её]тся\\s+в\\s+вид[её]\\s+здоровья$"
+    },
+    {
+      "name": "Weapon Physical Mana Leech %",
+      "tradeStatId": "explicit.stat_669069897",
+      "regex": "^Leeches\\s+(\\d+(?:\\.\\d+)?)%\\s+of\\s+Physical\\s+Damage\\s+as\\s+Mana$",
+      "archetype": "attack",
+      "slots": [
+        "WEAPON_2H",
+        "WEAPON_1H"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 6,
+          "weight": 18
+        },
+        {
+          "tier": "T2",
+          "min": 4,
+          "weight": 10
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+физич[её]ского\\s+урона\\s+от\\s+атак\\s+похища[её]тся\\s+в\\s+вид[её]\\s+маны$"
+    },
+    {
+      "name": "Weapon Physical Life Leech %",
+      "tradeStatId": "explicit.stat_55876295",
+      "regex": "^Leeches\\s+(\\d+(?:\\.\\d+)?)%\\s+of\\s+Physical\\s+Damage\\s+as\\s+Life$",
+      "archetype": "attack",
+      "slots": [
+        "WEAPON_2H",
+        "WEAPON_1H"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 6,
+          "weight": 16
+        },
+        {
+          "tier": "T2",
+          "min": 4,
+          "weight": 9
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+физич[её]ского\\s+урона\\s+от\\s+атак\\s+похища[её]тся\\s+в\\s+вид[её]\\s+здоровья$"
+    },
+    {
+      "name": "Bleeding Magnitude %",
+      "tradeStatId": "explicit.stat_3166958180",
+      "regex": "^(\\d+)%\\s+increased\\s+Magnitude\\s+of\\s+Bleeding\\s+you\\s+inflict$",
+      "archetype": "attack",
+      "slots": [
+        "WEAPON_2H",
+        "WEAPON_1H",
+        "JEWEL",
+        "GLOVES",
+        "RING",
+        "AMULET"
+      ],
+      "slotTiers": {
+        "JEWEL": [
+          {
+            "tier": "T1",
+            "min": 12,
+            "weight": 22
+          },
+          {
+            "tier": "T2",
+            "min": 9,
+            "weight": 13
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 25,
+          "weight": 24
+        },
+        {
+          "tier": "T2",
+          "min": 16,
+          "weight": 14
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+силы\\s+накладыва[её]мого\\s+вами\\s+кровот[её]ч[её]ния$"
+    },
+    {
+      "name": "Shock Magnitude %",
+      "tradeStatId": "explicit.stat_2527686725",
+      "regex": "^(\\d+)%\\s+increased\\s+Magnitude\\s+of\\s+Shock\\s+you\\s+inflict$",
+      "archetype": "utility",
+      "slots": [
+        "WEAPON_ALL",
+        "JEWEL",
+        "RING",
+        "AMULET",
+        "FOCUS",
+        "QUIVER"
+      ],
+      "slotTiers": {
+        "JEWEL": [
+          {
+            "tier": "T1",
+            "min": 12,
+            "weight": 22
+          },
+          {
+            "tier": "T2",
+            "min": 9,
+            "weight": 13
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 25,
+          "weight": 22
+        },
+        {
+          "tier": "T2",
+          "min": 16,
+          "weight": 13
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+силы\\s+накладыва[её]мого\\s+вами\\s+шока$"
+    },
+    {
+      "name": "Cooldown Recovery Rate %",
+      "tradeStatId": "explicit.stat_1004011302",
+      "regex": "^(\\d+)%\\s+increased\\s+Cooldown\\s+Recovery\\s+Rate$",
+      "archetype": "utility",
+      "slots": [
+        "BELT",
+        "BOOTS",
+        "JEWEL",
+        "AMULET"
+      ],
+      "slotTiers": {
+        "JEWEL": [
+          {
+            "tier": "T1",
+            "min": 6,
+            "weight": 26
+          },
+          {
+            "tier": "T2",
+            "min": 4,
+            "weight": 16
+          }
+        ]
+      },
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 12,
+          "weight": 32
+        },
+        {
+          "tier": "T2",
+          "min": 8,
+          "weight": 20
+        }
+      ],
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+повыш[её]ни[её]\\s+скорости\\s+п[её]р[её]зарядки\\s+ум[её]ний$"
+    }
+  ]
+}

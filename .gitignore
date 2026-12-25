@@ -1,0 +1,18 @@
+# Runtime logs, caches, and local debug dumps
+logs/
+cache/
+mcp-debug/
+
+# Compiled binaries and packaged zips (CI builds & attaches them to Releases!)
+bin/
+*.zip
+*.exe
+
+# Personal user build profile (kept local only, never leaked to portable release!)
+build_profile.json
+
+# OS / IDE clutter
+.DS_Store
+Thumbs.db
+*.user
+*.suo
