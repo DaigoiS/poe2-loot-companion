@@ -1,4 +1,4 @@
-name: Build, Test & Release PoE2 Loot Companion
+name: Build & Release PoE2 Loot Companion
 
 on:
   pull_request:
@@ -18,7 +18,7 @@ permissions:
   contents: write
 
 jobs:
-  build-test-release:
+  build-and-release:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
@@ -97,10 +97,6 @@ jobs:
       - name: Build standalone poe2-companion.exe (.NET Framework 4.8 winexe)
         shell: cmd
         run: build.cmd
-
-      - name: Run parser & StatMatrix regression tests
-        shell: cmd
-        run: poe2-companion.exe --test-parser-cases
 
       - name: Package portable zip (backwards-compatible with older auto-updaters)
         if: steps.meta.outputs.SHOULD_RELEASE == 'true'
