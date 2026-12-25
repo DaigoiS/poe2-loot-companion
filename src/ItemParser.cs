@@ -47,10 +47,35 @@ namespace Poe2LootCompanion {
         private static readonly Regex RxTrailingBadgeNoise = new Regex(@"\s+(?:COW|C0W|UNSCALABLE\s+VALUE)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex RxUnscalableDash = new Regex(@"\s*[—–\-]+\s*UNSCALABLE\s+VALUE\b.*$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex RxStandaloneTier = new Regex(@"^T([1-9])$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-        private static readonly Regex RxOcrPercent96 = new Regex(@"([+-]?\d{1,3})96(?=\s+(?:INCREASED|REDUCED|MORE|LESS|TO\s+(?:ALL|FIRE|COLD|LIGHTNING|CHAOS)|OF\s+|CHANCE|ADDITIONAL))", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxOcrPercent96 = new Regex(@"([+-]?\d{1,3})96(?=\s+(?:INCREASED|REDUCED|MORE|LESS|TO\s+(?:ALL|FIRE|COLD|LIGHTNING|CHAOS)|OF\s+|CHANCE|ADDITIONAL|ELEMENTAL))", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex RxLatencyNoise = new Regex(@"^(?:LATENCY|\d+\s*MS)$", RegexOptions.IgnoreCase);
         private static readonly Regex RxModLike = new Regex(@"([+-]?\d+(?:\.\d+)?%?\s+(?:TO|INCREASED|REDUCED|MORE|LESS|OF|ADDITIONAL)|ADDS\s+\d+\s+TO\s+\d+|\+\d+\s+CHARM\s+SLOTS|GRANTS\s+|HAS\s+\d+\s+CHARM\s+SLOTS|ALLOCATES\s+)", RegexOptions.IgnoreCase);
         private static readonly Regex RxUniqueSignature = new Regex(@"(?:CAN BE MODIFIED WHILE CORRUPTED|CHAOS RESISTANCE IS ZERO|CHARMS CANNOT BE USED|GRANTS WILDWOOD|100% OF .+ CONVERTED TO|CAN BE SHATTERED AS THOUGH FROZEN|ENEMIES CHILLED BY YOUR HITS CAN BE SHATTERED)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxWaystoneTierOcr = new Regex(@"WAYSTONE\s*\(\s*TIER\s*(\d[\s\d]{0,2})\s*\)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxMonsterLevelOcr = new Regex(@"MONSTER\s+LEVEL\s*[:\-]?\s*(\d{2})", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxMapRevivesOcr = new Regex(@"REVIVES\s+AVAILABLE\s*[:\-]?\s*([0-9O])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxMapIirOcr = new Regex(@"ITEM\s+RARITY\s*[:\-]?\s*\+?(\d+)%", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxMapPackOcr = new Regex(@"PACK\s+SIZE\s*[:\-]?\s*\+?(\d+)%", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxMapMonRarOcr = new Regex(@"MONSTER\s+RARITY\s*[:\-]?\s*\+?(\d+)%", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxMapMonEffOcr = new Regex(@"MONSTER\s+EFFECTIVENESS\s*[:\-]?\s*\+?(\d+)%", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxMapWaystoneDropOcr = new Regex(@"WAYSTONE\s+DROP\s+CHANCE\s*[:\-]?\s*\+?(\d+)%", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxMapDeliriumOcr = new Regex(@"(\d+)%\s+DELIRIOUS", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxTabletUsesOcr = new Regex(@"(\d{1,2})\s+USES?\s+REMAINING", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxDeadlyMapMod = new Regex(@"(?:PENETRATES\s+\d+%\s+ELEMENTAL|-\d+%\s+MAXIMUM\s+PLAYER\s+RESISTANCES|TEMPORAL\s+CHAINS|PLAYERS\s+HAVE\s+\d+%\s+LESS\s+RECOVERY\s+RATE|LESS\s+COOLDOWN\s+RECOVERY|NO\s+LIFE\s+OR\s+MANA\s+REGEN|пробивает\s+\d+%\s+сопротивления|Путы\s+времени)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        public static string InferTabletBaseType(string text) {
+            if (string.IsNullOrEmpty(text)) return null;
+            string up = text.ToUpperInvariant().Replace('Ё', 'Е');
+            if (up.Contains("IRRADIATED") || up.Contains("ЗАРАЖЕН") || up.Contains("ОБЛУЧ")) return "Irradiated Tablet";
+            if (up.Contains("BREACH") || up.Contains("РАЗЛОМ")) return "Breach Tablet";
+            if (up.Contains("DELIRIUM") || up.Contains("ДЕЛИРИУМ")) return "Delirium Tablet";
+            if (up.Contains("EXPEDITION") || up.Contains("KALGUURAN") || up.Contains("ЭКСПЕДИЦ")) return "Expedition Tablet";
+            if (up.Contains("RITUAL") || up.Contains("РИТУАЛ")) return "Ritual Tablet";
+            if (up.Contains("ABYSS") || up.Contains("БЕЗДН")) return "Abyss Tablet";
+            if (up.Contains("OVERSEER") || up.Contains("EMPOWERS THE MAP BOSS") || up.Contains("НАДЗИРАТ") || up.Contains("УСИЛИВАЕТ БОССА КАРТЫ")) return "Overseer Tablet";
+            if (up.Contains("TEMPLE") || up.Contains("VAAL BEACON") || up.Contains("ХРАМ") || up.Contains("МАЯКИ ВААЛ")) return "Temple Tablet";
+            return null;
+        }
 
         public static void GetCategorySlotSize(string category, out int w, out int h) {
             w = 1; h = 1;
@@ -89,6 +114,38 @@ namespace Poe2LootCompanion {
                 case "TWO HAND AXE": w = 2; h = 4; break;
                 default: w = 1; h = 1; break;
             }
+        }
+
+        private static int TryReadSameRowInt(List<string> lines, List<OcrLineInfo> infos, int idx, int minIdx) {
+            int cy = infos[idx].CenterY;
+            bool synthetic = (infos[idx].TextColor == OcrLineColorClass.Unknown);
+            if (idx + 1 < lines.Count && (synthetic || Math.Abs(infos[idx + 1].CenterY - cy) <= 10)) {
+                var m = RxBareInt.Match(lines[idx + 1].Trim());
+                int v;
+                if (m.Success && int.TryParse(m.Groups[1].Value, out v)) return v;
+            }
+            if (!synthetic && idx - 1 >= minIdx && Math.Abs(infos[idx - 1].CenterY - cy) <= 10) {
+                var m = RxBareInt.Match(lines[idx - 1].Trim());
+                int v;
+                if (m.Success && int.TryParse(m.Groups[1].Value, out v)) return v;
+            }
+            return -1;
+        }
+
+        private static int TryReadSameRowPercent(List<string> lines, List<OcrLineInfo> infos, int idx, int minIdx) {
+            int cy = infos[idx].CenterY;
+            bool synthetic = (infos[idx].TextColor == OcrLineColorClass.Unknown);
+            if (idx + 1 < lines.Count && (synthetic || Math.Abs(infos[idx + 1].CenterY - cy) <= 10)) {
+                var m = RxBarePercent.Match(lines[idx + 1].Trim());
+                int v;
+                if (m.Success && int.TryParse(m.Groups[1].Value, out v)) return v;
+            }
+            if (!synthetic && idx - 1 >= minIdx && Math.Abs(infos[idx - 1].CenterY - cy) <= 10) {
+                var m = RxBarePercent.Match(lines[idx - 1].Trim());
+                int v;
+                if (m.Success && int.TryParse(m.Groups[1].Value, out v)) return v;
+            }
+            return 0;
         }
 
         private static int TryReadAdjacentInt(List<string> lines, int idx, int minIdx) {
@@ -140,6 +197,7 @@ namespace Poe2LootCompanion {
             var clean = new List<string>();
             var cleanInfo = new List<OcrLineInfo>();
             int firstExplicitMarkerY = int.MaxValue;
+            int uniqueMarkerY = -1;
 
             foreach (var rawInfo in ocrLineInfos) {
                 if (rawInfo == null || string.IsNullOrEmpty(rawInfo.Text)) continue;
@@ -172,6 +230,7 @@ namespace Poe2LootCompanion {
                 if (alphaOnly == "UNIQUE" || alphaOnly == "UNIOUE" || alphaOnly == "UNIQE") {
                     item.HasUniqueMarker = true;
                     item.Rarity = ItemRarity.Unique;
+                    if (uniqueMarkerY < 0) uniqueMarkerY = rawInfo.CenterY;
                     if (rawInfo.CenterY < firstExplicitMarkerY) firstExplicitMarkerY = rawInfo.CenterY;
                     continue;
                 }
@@ -201,6 +260,8 @@ namespace Poe2LootCompanion {
                     up.Contains("PLACE INTO") || up.Contains("SOCKET ON") || up.Contains("JEWEL SOCKET") ||
                     up.Contains("PASSIVE SKILL TREE") || up.Contains("RIGHT CLICK") || up.Contains("RIGHT CUCK") ||
                     up.Contains("FROM SOCKET") || up.Contains("FROM THE SOCKET") ||
+                    up.Contains("CAN BE USED IN A") || up.Contains("ALLOWING YOU TO ENTER A MAP") ||
+                    up.Contains("WAYSTONES CAN ONLY BE USED") || up.Contains("MODIFIERS TO A MAP") ||
                     RxLatencyNoise.IsMatch(up)) {
                     continue;
                 }
@@ -297,10 +358,33 @@ namespace Poe2LootCompanion {
                 }
             }
 
+            // Special Waystone / Tablet header pass before generic fallback:
+            // Waystones carry "(TIER 15)" inline in header/base with no bare "WAYSTONE" category line!
+            if (catIdx < 0) {
+                for (int i = 0; i < Math.Min(clean.Count, 8); i++) {
+                    var mWt = RxWaystoneTierOcr.Match(clean[i]);
+                    if (mWt.Success) {
+                        item.Category = "WAYSTONE";
+                        catIdx = i;
+                        string digits = Regex.Replace(mWt.Groups[1].Value, @"\s+", "");
+                        int tv;
+                        if (int.TryParse(digits, out tv)) item.WaystoneTier = tv;
+                        item.HasItemBodyIndicators = true;
+                        break;
+                    }
+                }
+            }
+
             // Third pass fallback if top header/category got clipped on a tall or edge tooltip
             if (catIdx < 0) {
                 string allUp = string.Join("\n", clean.ToArray()).ToUpperInvariant();
-                if (allUp.Contains("TWOHANDSWORD") || (allUp.Contains("TWO HAND") && allUp.Contains("ATTACKS PER")) ||
+                if (allUp.Contains("WAYSTONE DROP CHANCE") || (allUp.Contains("MONSTER LEVEL") && allUp.Contains("REVIVES AVAILABLE"))) {
+                    item.Category = "WAYSTONE";
+                    item.HasItemBodyIndicators = true;
+                } else if (allUp.Contains("USES REMAINING") && (allUp.Contains("TO A MAP") || allUp.Contains("MAP BOSS") || allUp.Contains("TABLET"))) {
+                    item.Category = "TABLET";
+                    item.HasItemBodyIndicators = true;
+                } else if (allUp.Contains("TWOHANDSWORD") || (allUp.Contains("TWO HAND") && allUp.Contains("ATTACKS PER")) ||
                     allUp.Contains("MELEE STRIKE RANGE WITH THIS WEAPON")) {
                     item.Category = "TWO HAND SWORD";
                 } else if ((allUp.Contains("PHYSICAL DAMA") || allUp.Contains("PHYSICAL DAMAGE:")) && allUp.Contains("ATTACKS PER")) {
@@ -323,10 +407,22 @@ namespace Poe2LootCompanion {
 
             if (catIdx >= 1) {
                 var hdr = new List<string>();
+                // For Uniques where Alt-Inspect 'UNIQUE' marker was found, prefer header lines at/below that marker
+                // so hideout/NPC world labels above the tooltip (e.g. 'Reforgugt8erich') never replace the Unique's real title!
+                int minHdrY = (uniqueMarkerY > 0) ? (uniqueMarkerY - 8) : int.MinValue;
                 for (int h = 0; h < catIdx; h++) {
+                    if (cleanInfo[h].CenterY < minHdrY) continue;
                     string cleaned = CleanHeaderLine(clean[h]);
                     if (cleaned.Length >= 4 && !IsHeaderUiNoise(cleaned)) {
                         hdr.Add(cleaned);
+                    }
+                }
+                if (hdr.Count == 0 && minHdrY > int.MinValue) {
+                    for (int h = 0; h < catIdx; h++) {
+                        string cleaned = CleanHeaderLine(clean[h]);
+                        if (cleaned.Length >= 4 && !IsHeaderUiNoise(cleaned)) {
+                            hdr.Add(cleaned);
+                        }
                     }
                 }
                 if (hdr.Count >= 1) {
@@ -353,6 +449,20 @@ namespace Poe2LootCompanion {
             } else if (clean.Count >= 1) {
                 item.Title = CleanHeaderLine(clean[0]);
                 item.BaseType = clean.Count >= 2 ? CleanHeaderLine(clean[1]) : item.Title;
+            }
+            if (item.Category == "WAYSTONE" && catIdx >= 0) {
+                // On Waystones, clean[catIdx] is either "PENETRATING WAYSTONE (TIER 15) OF EVASION" (Magic/Normal)
+                // or "WAYSTONE (TIER 15)" (Rare, where title is above it)
+                string catLineClean = CleanHeaderLine(clean[catIdx]);
+                if (item.WaystoneTier > 0) {
+                    item.BaseType = "Waystone (Tier " + item.WaystoneTier + ")";
+                }
+                if (string.IsNullOrEmpty(item.Title) || item.Title == item.Category || catLineClean.IndexOf(" OF ", StringComparison.OrdinalIgnoreCase) >= 0) {
+                    item.Title = catLineClean;
+                }
+            } else if (item.Category == "TABLET") {
+                string inferred = InferTabletBaseType((item.Title ?? "") + " " + (item.BaseType ?? ""));
+                if (!string.IsNullOrEmpty(inferred)) item.BaseType = inferred;
             }
 
             if (string.IsNullOrEmpty(item.Category)) {
@@ -563,6 +673,100 @@ namespace Poe2LootCompanion {
                     item.HasItemBodyIndicators = true;
                     continue;
                 }
+
+                // Waystone & Tablet property lines (both inline and OCR split-line!)
+                if (item.Category == "WAYSTONE" || item.Category == "TABLET") {
+                    var mMl = RxMonsterLevelOcr.Match(line);
+                    if (mMl.Success) {
+                        int v;
+                        if (int.TryParse(mMl.Groups[1].Value, out v)) {
+                            item.MonsterLevel = v;
+                            if (item.WaystoneTier <= 0 && v >= 65) item.WaystoneTier = v - 64;
+                        }
+                        item.HasItemBodyIndicators = true;
+                        continue;
+                    }
+                    if (up == "MONSTER LEVEL:" || up == "MONSTER LEVEL") {
+                        int v = TryReadSameRowInt(clean, cleanInfo, i, startMods);
+                        if (v >= 65 && v <= 90) { item.MonsterLevel = v; if (item.WaystoneTier <= 0) item.WaystoneTier = v - 64; }
+                        item.HasItemBodyIndicators = true;
+                        continue;
+                    }
+                    var mRev = RxMapRevivesOcr.Match(line);
+                    if (mRev.Success) {
+                        string rv = mRev.Groups[1].Value.ToUpperInvariant() == "O" ? "0" : mRev.Groups[1].Value;
+                        int v;
+                        if (int.TryParse(rv, out v)) item.MapRevives = v;
+                        item.HasItemBodyIndicators = true;
+                        continue;
+                    }
+                    if (up == "REVIVES AVAILABLE:" || up == "REVIVES AVAILABLE") {
+                        int v = TryReadSameRowInt(clean, cleanInfo, i, startMods);
+                        if (v >= 0 && v <= 10) item.MapRevives = v;
+                        item.HasItemBodyIndicators = true;
+                        continue;
+                    }
+                    var mIir = RxMapIirOcr.Match(line);
+                    if (mIir.Success) { int v; if (int.TryParse(mIir.Groups[1].Value, out v)) item.MapItemRarity = v; item.HasItemBodyIndicators = true; continue; }
+                    if (up == "ITEM RARITY:" || up == "ITEM RARITY") {
+                        int v = TryReadSameRowPercent(clean, cleanInfo, i, startMods);
+                        if (v > 0) item.MapItemRarity = v;
+                        item.HasItemBodyIndicators = true;
+                        continue;
+                    }
+                    var mPs = RxMapPackOcr.Match(line);
+                    if (mPs.Success) { int v; if (int.TryParse(mPs.Groups[1].Value, out v)) item.MapPackSize = v; item.HasItemBodyIndicators = true; continue; }
+                    if (up == "PACK SIZE:" || up == "PACK SIZE") {
+                        int v = TryReadSameRowPercent(clean, cleanInfo, i, startMods);
+                        if (v > 0) item.MapPackSize = v;
+                        item.HasItemBodyIndicators = true;
+                        continue;
+                    }
+                    var mMr = RxMapMonRarOcr.Match(line);
+                    if (mMr.Success) { int v; if (int.TryParse(mMr.Groups[1].Value, out v)) item.MapMonsterRarity = v; item.HasItemBodyIndicators = true; continue; }
+                    if (up == "MONSTER RARITY:" || up == "MONSTER RARITY") {
+                        int v = TryReadSameRowPercent(clean, cleanInfo, i, startMods);
+                        if (v > 0) item.MapMonsterRarity = v;
+                        item.HasItemBodyIndicators = true;
+                        continue;
+                    }
+                    var mMe = RxMapMonEffOcr.Match(line);
+                    if (mMe.Success) { int v; if (int.TryParse(mMe.Groups[1].Value, out v)) item.MapMonsterEffectiveness = v; item.HasItemBodyIndicators = true; continue; }
+                    if (up == "MONSTER EFFECTIVENESS:" || up == "MONSTER EFFECTIVENESS") {
+                        int v = TryReadSameRowPercent(clean, cleanInfo, i, startMods);
+                        if (v > 0) item.MapMonsterEffectiveness = v;
+                        item.HasItemBodyIndicators = true;
+                        continue;
+                    }
+                    var mWd = RxMapWaystoneDropOcr.Match(line);
+                    if (mWd.Success) { int v; if (int.TryParse(mWd.Groups[1].Value, out v)) item.MapWaystoneDropChance = v; item.HasItemBodyIndicators = true; continue; }
+                    if (up == "WAYSTONE DROP CHANCE:" || up == "WAYSTONE DROP CHANCE") {
+                        int v = TryReadSameRowPercent(clean, cleanInfo, i, startMods);
+                        if (v > 0) item.MapWaystoneDropChance = v;
+                        item.HasItemBodyIndicators = true;
+                        continue;
+                    }
+                    var mDel = RxMapDeliriumOcr.Match(line);
+                    if (mDel.Success) { int dv; if (int.TryParse(mDel.Groups[1].Value, out dv) && dv > item.MapDeliriumPct) item.MapDeliriumPct = dv; }
+                    var mUses = RxTabletUsesOcr.Match(line);
+                    if (mUses.Success) {
+                        int uv;
+                        if (int.TryParse(mUses.Groups[1].Value, out uv)) item.TabletUsesRemaining = uv;
+                        item.HasItemBodyIndicators = true;
+                        continue;
+                    }
+                    if (item.Category == "TABLET") {
+                        string inferred = InferTabletBaseType(line);
+                        if (!string.IsNullOrEmpty(inferred) &&
+                            (string.IsNullOrEmpty(item.BaseType) || item.BaseType.Equals("TABLET", StringComparison.OrdinalIgnoreCase) || item.BaseType.IndexOf(" OF ", StringComparison.OrdinalIgnoreCase) >= 0)) {
+                            item.BaseType = inferred;
+                        }
+                        if ((up.StartsWith("ADDS ") && up.EndsWith("TO A MAP")) || up.StartsWith("EMPOWERS THE MAP BOSS")) {
+                            item.HasItemBodyIndicators = true;
+                            continue;
+                        }
+                    }
+                }
                 if (RxBareInt.IsMatch(line) || RxBareDecimal.IsMatch(line)) {
                     continue;
                 }
@@ -598,7 +802,15 @@ namespace Poe2LootCompanion {
                         up.Contains("VAMPIRIC") || up.Contains("ALLOCATES") || up.Contains("DEFLECTION") ||
                         up.Contains("RESERVATION") || up.Contains("SPLASH") || up.Contains("UPGRADES RADIUS") ||
                         up.Contains("FRENZY CHARGE") || up.Contains("RAGE") || up.Contains("WARCRIES") ||
-                        up.Contains("BANNER")) {
+                        up.Contains("BANNER") || up.Contains("QUANTITY") || up.Contains("PACK SIZE") ||
+                        up.Contains("BREACH") || up.Contains("DELIRIUM") || up.Contains("RITUAL") ||
+                        up.Contains("EXPEDITION") || up.Contains("ABYSS") || up.Contains("LOGBOOK") ||
+                        up.Contains("SPLINTER") || up.Contains("OMEN") || up.Contains("TRIBUTE") ||
+                        up.Contains("REMNANT") || up.Contains("SHRINE") || up.Contains("STRONGBOX") ||
+                        up.Contains("ESSENCE") || up.Contains("EXILE") || up.Contains("BEACON") ||
+                        up.Contains("BOSS") || up.Contains("AZMERI") || up.Contains("EXPERIENCE") ||
+                        up.Contains("GOLD") || up.Contains("WAYSTONE") || up.Contains("PENETRATES") ||
+                        up.Contains("EVASIVE") || up.Contains("ARMOURED") || up.Contains("MONSTERS")) {
                         looksLikeMod = true;
                     }
                 }
@@ -672,6 +884,23 @@ namespace Poe2LootCompanion {
             bool hasAltExplicit = (item.PrefixCount > 0 || item.SuffixCount > 0);
             bool hasAltOnlyImplicit = (item.ImplicitCount > 0 && item.PrefixCount == 0 && item.SuffixCount == 0);
             bool clippedHeader = (catIdx <= 0);
+
+            // Waystone & Tablet structural rarity cleanup:
+            if (item.Category == "TABLET") {
+                if (item.ModLines.Count == 0 && !hasUniqueSig) {
+                    item.Rarity = ItemRarity.Normal;
+                    if (!string.IsNullOrEmpty(item.BaseType)) item.Title = item.BaseType;
+                    return item;
+                }
+                if (tUp.Contains("FRAGMENTS") || tUp.Contains("TABLETS") || tUp.Contains("TRIALS")) {
+                    if (!string.IsNullOrEmpty(item.BaseType)) item.Title = item.BaseType;
+                }
+            }
+            if (item.Category == "WAYSTONE" && tUp.Contains("WAYSTONE") && tUp.Contains("TIER")) {
+                // Single-line Waystone header ("PENETRATING WAYSTONE (TIER 15) OF EVASION" or "WAYSTONE (TIER 15)") -> Normal or Magic, NEVER Rare!
+                item.Rarity = (item.ModLines.Count > 0 || tUp.Contains(" OF ")) ? ItemRarity.Magic : ItemRarity.Normal;
+                return item;
+            }
 
             // -1) PoE2 Alt-Inspect Golden Rule: Uniques show 'UNIQUE' (never PREFIX/SUFFIX)!
             //     If header color falsely looked orange/brown (e.g. Ruby Jewel / warm Stash background) but Alt-Inspect
@@ -917,11 +1146,11 @@ namespace Poe2LootCompanion {
                 return best;
             }
 
-            // Cross-check against official PoE2 Unique catalog (fixes miscolored headers & OCR-truncated Unique names!)
+            // Cross-check against official PoE2 Unique catalog (fixes miscolored headers & OCR-truncated/shifted Unique names!)
             bool matchedOfficialUnique = false;
             if (tradeService != null) {
                 string officialUnique;
-                if (tradeService.TryMatchOfficialUnique(item.Title, item.BaseType, out officialUnique)) {
+                if (tradeService.TryMatchOfficialUniqueFromItem(item, out officialUnique)) {
                     item.Rarity = ItemRarity.Unique;
                     item.Title = officialUnique;
                     matchedOfficialUnique = true;
@@ -933,7 +1162,6 @@ namespace Poe2LootCompanion {
                     item.Rarity = hasExplicit ? ItemRarity.Magic : ItemRarity.Normal;
                 }
             }
-            if (matchedOfficialUnique) { /* confirmed official Unique */ }
 
             List<string> usefulMods;
             int usefulCount = CountUsefulMods(item, out usefulMods);
@@ -948,8 +1176,18 @@ namespace Poe2LootCompanion {
                 ? rules[0].League
                 : "Conquerors of Wraeclast";
 
-            // 0. Unique item: fast roll-matched live price check (1-2 API calls max, never blocks on 429!)
+            // 0. Unique item: fast roll-matched live price check (1-2 API calls max, never sends unverified OCR garbage -> 0 HTTP 400!)
             if (item.Rarity == ItemRarity.Unique) {
+                bool verifiedOrNoCatalog = matchedOfficialUnique || tradeService == null || tradeService.UniqueCatalogCount <= 100;
+                if (!verifiedOrNoCatalog) {
+                    best.Verdict = EvalVerdict.Check;
+                    best.ShortSlotTag = "CHK";
+                    best.PriceBig = UiText.T("Unique", "Уник");
+                    best.PriceSub = UiText.T("Unverified name", "Имя не опознано");
+                    best.Reason = "Unique '" + item.Title + "' not in official catalog (OCR noise) -> CHECK (no 400 API call)";
+                    best.FriendlyTip = UiText.T("Unique name had OCR noise ('" + item.Title + "') - re-hover and press F2.", "Шум OCR в названии уника ('" + item.Title + "') — наведи точнее и повтори F2.");
+                    return best;
+                }
                 if (tradeService != null && config != null && config.Pricing != null && config.Pricing.LookupUniquePricesLive && !string.IsNullOrEmpty(item.Title)) {
                     double strictTol = statMatrix != null ? statMatrix.RollMatchTolerance : 0.90;
                     double relaxTol = statMatrix != null ? statMatrix.RelaxedTolerance : 0.80;
@@ -1009,6 +1247,16 @@ namespace Poe2LootCompanion {
                 best.Reason = "Unique " + item.Title + " [" + matrix.ToShortBreakdown() + "] -> CHECK";
                 best.FriendlyTip = UiText.T("No exact trade listings found - check this unique manually.", "Не нашлось точных лотов на трейде — проверь уник вручную");
                 return best;
+            }
+
+            // 0B. Waystones (Maps) offline evaluation (0 API calls on F2/Alt+D; Alt+W queries official PoE2 map_filters!)
+            if (string.Equals(item.Category, "WAYSTONE", StringComparison.OrdinalIgnoreCase)) {
+                return EvaluateWaystone(item, best);
+            }
+
+            // 0C. Precursor Tablets (all 8 base types, Normal/Magic/Rare; Unique Tablets already handled in block 0 with uses remaining!)
+            if (string.Equals(item.Category, "TABLET", StringComparison.OrdinalIgnoreCase)) {
+                return EvaluateTablet(item, matrix, best);
             }
 
             // 1. Evaluate against configured Trade Rules (only rules with live price >= minPriceChaos)
@@ -1277,6 +1525,148 @@ namespace Poe2LootCompanion {
             else if (item.HasFracturedMod && item.HasDesecratedMod) parts.Add(UiText.T("Fractured+Abyss slots locked", "слоты Fractured+Abyss заняты"));
 
             return string.Join(" • ", parts.ToArray());
+        }
+
+        private static CellEvalResult EvaluateWaystone(ParsedItem item, CellEvalResult best) {
+            int tier = item.WaystoneTier > 0 ? item.WaystoneTier : (item.MonsterLevel >= 65 ? item.MonsterLevel - 64 : 0);
+            item.WaystoneTier = tier;
+
+            var deadlyMods = new List<string>();
+            if (item.MapRevives.HasValue && item.MapRevives.Value == 0) deadlyMods.Add("0 Revives");
+            foreach (string ml in item.ModLines) {
+                if (RxDeadlyMapMod.IsMatch(ml)) {
+                    deadlyMods.Add(ml.Length > 34 ? ml.Substring(0, 34) + "..." : ml);
+                    if (deadlyMods.Count >= 2) break;
+                }
+            }
+            string dangerSuffix = deadlyMods.Count > 0 ? (" • ⚠ " + string.Join(", ", deadlyMods.ToArray())) : "";
+
+            if (tier > 0 && tier <= 13) {
+                best.Verdict = EvalVerdict.Junk;
+                best.ShortSlotTag = "";
+                best.PriceBig = "T" + tier;
+                best.PriceSub = UiText.T("Low tier • junk", "Низкий тир • мусор");
+                best.JunkReview = string.Format(UiText.T("Low Waystone tier (T{0} < T14) - below market demand", "Низкий тир карты (T{0} < T14) — неликвид"), tier);
+                best.FriendlyTip = best.JunkReview;
+                best.Reason = string.Format("Waystone T{0} < T14 -> JUNK", tier);
+                return best;
+            }
+
+            // T16 (Corrupted T15 -> T16, Monster Level 80) always has strong baseline value!
+            if (tier >= 16) {
+                best.Verdict = EvalVerdict.Check;
+                best.ShortSlotTag = "T16";
+                best.PriceBig = "T" + tier;
+                best.PriceSub = string.Format("IIR +{0}% • Pack +{1}%", item.MapItemRarity, item.MapPackSize);
+                best.FriendlyTip = UiText.T("Valuable T16 Waystone - price check with Alt+W or run.", "Ценная T16 карта — проверь цену (Alt+W) или беги сам.") + dangerSuffix;
+                best.Reason = string.Format("Waystone T{0} (IIR={1}% Pack={2}% Del={3}%) -> CHECK", tier, item.MapItemRarity, item.MapPackSize, item.MapDeliriumPct);
+                return best;
+            }
+
+            // Clean T14-T15 Normal / Magic base -> CRAFT (alch / regal / exalt / instill)
+            if ((item.Rarity == ItemRarity.Normal || item.Rarity == ItemRarity.Magic) && !item.IsCorrupted && !item.IsMirrored) {
+                best.Verdict = EvalVerdict.Craft;
+                best.ShortSlotTag = "T" + tier;
+                best.PriceBig = UiText.T("CRAFT", "КРАФТ");
+                best.PriceSub = string.Format("T{0} • {1}", tier, item.Rarity);
+                best.FriendlyTip = string.Format(UiText.T("Clean T{0} {1} Waystone - craft with Alchemy/Exalts or Delirium.", "Чистая T{0} {1} карта — стоит закрафтить (Alch/Ex/Delirium)."), tier, item.Rarity) + dangerSuffix;
+                best.Reason = string.Format("Craftable {0} Waystone T{1} -> CRAFT", item.Rarity, tier);
+                return best;
+            }
+
+            // T14-T15 Rare (or Corrupted) -> Juice Score
+            double juice = item.MapItemRarity * 1.0
+                         + item.MapPackSize * 1.8
+                         + item.MapMonsterRarity * 0.6
+                         + item.MapMonsterEffectiveness * 0.8
+                         + item.MapWaystoneDropChance * 0.25
+                         + item.MapDeliriumPct * 1.2;
+
+            bool highJuice = (tier >= 15 && (juice >= 80 || item.MapItemRarity >= 60 || item.MapPackSize >= 25 || item.MapDeliriumPct >= 20))
+                          || (tier == 14 && (juice >= 115 || item.MapDeliriumPct >= 30));
+
+            if (highJuice) {
+                string grade = juice >= 140 ? "S" : (juice >= 105 ? "A" : "B");
+                best.Verdict = EvalVerdict.Check;
+                best.ShortSlotTag = "T" + tier + ":" + grade;
+                best.PriceBig = "T" + tier + " (" + grade + ")";
+                best.PriceSub = string.Format("IIR +{0}% • Pack +{1}%", item.MapItemRarity, item.MapPackSize);
+                best.FriendlyTip = string.Format(UiText.T("Juicy T{0} Waystone (score {1:0}) - check price or run.", "Жирная T{0} карта (сок {1:0}) — проверь цену или беги."), tier, juice) + dangerSuffix;
+                best.Reason = string.Format("Juicy Waystone T{0} (juice={1:0} IIR={2}% Pack={3}%) -> CHECK", tier, juice, item.MapItemRarity, item.MapPackSize);
+                return best;
+            }
+
+            best.Verdict = EvalVerdict.Junk;
+            best.ShortSlotTag = "";
+            best.PriceBig = UiText.T("Junk", "Мусор");
+            best.PriceSub = string.Format("T{0} • IIR +{1}%", tier, item.MapItemRarity);
+            best.JunkReview = string.Format(UiText.T("Low-juice T{0} Waystone (IIR +{1}%, Pack +{2}%, MRar +{3}%)", "Слабая T{0} карта (IIR +{1}%, Pack +{2}%, MRar +{3}%)"),
+                tier, item.MapItemRarity, item.MapPackSize, item.MapMonsterRarity) + dangerSuffix;
+            best.FriendlyTip = best.JunkReview;
+            best.Reason = string.Format("Low-juice Waystone T{0} (juice={1:0}) -> JUNK", tier, juice);
+            return best;
+        }
+
+        private static CellEvalResult EvaluateTablet(ParsedItem item, MatrixAssessment matrix, CellEvalResult best) {
+            int uses = item.TabletUsesRemaining.HasValue ? item.TabletUsesRemaining.Value : 0;
+            string usesTxt = item.TabletUsesRemaining.HasValue
+                ? string.Format(UiText.T("{0} uses", "{0} исп."), uses)
+                : UiText.T("? uses", "? исп.");
+            string tabName = !string.IsNullOrEmpty(item.BaseType) ? item.BaseType : "Tablet";
+
+            // Normal (white) Tablet: craftable only with high remaining uses (>= 8)!
+            if (item.Rarity == ItemRarity.Normal) {
+                if (!item.IsCorrupted && !item.IsMirrored && (!item.TabletUsesRemaining.HasValue || uses >= 8)) {
+                    best.Verdict = EvalVerdict.Craft;
+                    best.ShortSlotTag = uses > 0 ? (uses + "u") : "CRFT";
+                    best.PriceBig = UiText.T("CRAFT", "КРАФТ");
+                    best.PriceSub = tabName + " • " + usesTxt;
+                    best.FriendlyTip = string.Format(UiText.T("Clean {0} ({1}) - worth rolling for Quant/Rarity/mechanic mods.", "Чистая {0} ({1}) — стоит роллить под Quant/Rarity/моды механики."), tabName, usesTxt);
+                    best.Reason = string.Format("Craftable Normal {0} ({1} uses) -> CRAFT", tabName, uses);
+                    return best;
+                }
+                best.Verdict = EvalVerdict.Junk;
+                best.ShortSlotTag = "";
+                best.PriceBig = UiText.T("Junk", "Мусор");
+                best.PriceSub = tabName + " • " + usesTxt;
+                best.JunkReview = item.IsCorrupted
+                    ? UiText.T("Corrupted Normal Tablet - cannot craft", "Corrupted табличка — нельзя закрафтить")
+                    : string.Format(UiText.T("Low uses ({0}/10) - Tablet value drops sharply with fewer uses", "Мало зарядов ({0}/10) — цена таблички кратно падает"), uses);
+                best.FriendlyTip = best.JunkReview;
+                best.Reason = string.Format("Normal {0} low uses ({1}) -> JUNK", tabName, uses);
+                return best;
+            }
+
+            // Magic / Rare Tablet: StatMatrix ALREADY applies steep uses-remaining decay!
+            if (matrix.Grade == "S" || matrix.Grade == "A" || matrix.Grade == "B") {
+                best.Verdict = EvalVerdict.Check;
+                best.ShortSlotTag = uses > 0 ? (matrix.Grade + ":" + uses + "u") : (matrix.Grade + ":CHK");
+                best.PriceBig = matrix.Grade + "-Tier";
+                best.PriceSub = string.Format("{0:0} pts • {1}", matrix.TotalScore, usesTxt);
+                best.FriendlyTip = string.Format(UiText.T("{0} ({1}-Tier, {2}) - press Alt+W to price check at {2}.", "{0} ({1}-Tier, {2}) — жми Alt+W для прайсчека с учётом зарядов."), tabName, matrix.Grade, usesTxt);
+                best.Reason = string.Format("Valuable {0} ({1}-Tier, {2} uses) {3} -> CHECK", tabName, matrix.Grade, uses, matrix.ToShortBreakdown());
+                return best;
+            }
+
+            // Clean Magic Tablet with high uses (>= 8) and open affix room -> CRAFT (worth regaling/reforging)
+            if (item.Rarity == ItemRarity.Magic && !item.IsCorrupted && !item.IsMirrored && (!item.TabletUsesRemaining.HasValue || uses >= 8)) {
+                best.Verdict = EvalVerdict.Craft;
+                best.ShortSlotTag = uses > 0 ? (uses + "u") : "CRFT";
+                best.PriceBig = UiText.T("CRAFT", "КРАФТ");
+                best.PriceSub = tabName + " • " + usesTxt;
+                best.FriendlyTip = string.Format(UiText.T("High-charge Magic {0} ({1}) - augment/regal or reforge 3-to-1.", "Полная Magic {0} ({1}) — можно докрафтить (Aug/Regal) или перековать 3-в-1."), tabName, usesTxt);
+                best.Reason = string.Format("High-use Magic {0} ({1} uses) -> CRAFT", tabName, uses);
+                return best;
+            }
+
+            best.Verdict = EvalVerdict.Junk;
+            best.ShortSlotTag = "";
+            best.PriceBig = UiText.T("Junk", "Мусор");
+            best.PriceSub = string.Format("{0:0} pts • {1}", matrix.TotalScore, usesTxt);
+            best.JunkReview = BuildRareJunkReview(item, matrix, best.UsefulModCount);
+            best.FriendlyTip = best.JunkReview;
+            best.Reason = string.Format("Tablet {0} ({1} uses, {2:0}pts): [{3}] -> JUNK", tabName, uses, matrix.TotalScore, best.JunkReview);
+            return best;
         }
     }
 }

@@ -1,7 +1,7 @@
 {
   "league": "Conquerors of Wraeclast",
   "patch": "1.0",
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-25",
   "rollMatchTolerance": 0.9,
   "relaxedTolerance": 0.8,
   "livePriceRareMinScore": 65,
@@ -4110,6 +4110,937 @@
         }
       ],
       "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+повыш[её]ни[её]\\s+скорости\\s+п[её]р[её]зарядки\\s+ум[её]ний$"
+    },
+    {
+      "name": "Map Item Quantity %",
+      "tradeStatId": "explicit.stat_2390685262",
+      "regex": "(\\d+)%\\s+increased\\s+Quantity\\s+of\\s+Items\\s+found\\s+in\\s+(?:your\\s+)?Maps?",
+      "regexRu": "(\\d+)%\\s+увеличение\\s+количества\\s+находимых\\s+на\\s+карте\\s+предметов",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 6,
+          "weight": 52
+        },
+        {
+          "tier": "T2",
+          "min": 4,
+          "weight": 32
+        },
+        {
+          "tier": "T3",
+          "min": 2,
+          "weight": 18
+        }
+      ]
+    },
+    {
+      "name": "Map Item Rarity %",
+      "tradeStatId": "explicit.stat_2306002879",
+      "regex": "(\\d+)%\\s+increased\\s+Rarity\\s+of\\s+Items\\s+found\\s+in\\s+(?:your\\s+)?Maps?",
+      "regexRu": "(\\d+)%\\s+увеличение\\s+редкости\\s+находимых\\s+на\\s+карте\\s+предметов",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 15,
+          "weight": 36
+        },
+        {
+          "tier": "T2",
+          "min": 10,
+          "weight": 22
+        },
+        {
+          "tier": "T3",
+          "min": 6,
+          "weight": 12
+        }
+      ]
+    },
+    {
+      "name": "Map Pack Size %",
+      "tradeStatId": "explicit.stat_2017682521",
+      "regex": "(\\d+)%\\s+increased\\s+Pack\\s+Size\\s+in\\s+(?:your\\s+)?Maps?",
+      "regexRu": "(\\d+)%\\s+увеличение\\s+размера\\s+групп\\s+монстров\\s+на\\s+карте",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 6,
+          "weight": 36
+        },
+        {
+          "tier": "T2",
+          "min": 4,
+          "weight": 22
+        },
+        {
+          "tier": "T3",
+          "min": 2,
+          "weight": 12
+        }
+      ]
+    },
+    {
+      "name": "Map Rare Monsters %",
+      "tradeStatId": "explicit.stat_3793155082",
+      "regex": "Map\\s+has\\s+(\\d+)%\\s+increased\\s+number\\s+of\\s+Rare\\s+Monsters",
+      "regexRu": "(\\d+)%\\s+увеличение\\s+количества\\s+редких\\s+монстров\\s+на\\s+карте",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 20,
+          "weight": 38
+        },
+        {
+          "tier": "T2",
+          "min": 14,
+          "weight": 24
+        },
+        {
+          "tier": "T3",
+          "min": 8,
+          "weight": 12
+        }
+      ]
+    },
+    {
+      "name": "Map Magic Monsters %",
+      "tradeStatId": "explicit.stat_3873704640",
+      "regex": "Map\\s+has\\s+(\\d+)%\\s+increased\\s+Magic\\s+Monsters",
+      "regexRu": "(\\d+)%\\s+увеличение\\s+количества\\s+волшебных\\s+монстров\\s+на\\s+карте",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 25,
+          "weight": 26
+        },
+        {
+          "tier": "T2",
+          "min": 16,
+          "weight": 16
+        }
+      ]
+    },
+    {
+      "name": "Rare Monsters Extra Mod %",
+      "tradeStatId": "explicit.stat_3732878551",
+      "regex": "Rare\\s+Monsters\\s+in\\s+Map\\s+have\\s+a\\s+(\\d+)%\\s+Surpassing\\s+chance\\s+to\\s+have\\s+an\\s+additional\\s+Modifier",
+      "regexRu": "Редкие\\s+монстры\\s+имеют\\s+(\\d+)%\\s+к\\s+превосходящему\\s+шансу\\s+обладать\\s+дополнительным\\s+свойством",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 20,
+          "weight": 42
+        },
+        {
+          "tier": "T2",
+          "min": 12,
+          "weight": 24
+        }
+      ]
+    },
+    {
+      "name": "Map Experience Gain %",
+      "tradeStatId": "explicit.stat_57434274",
+      "regex": "(\\d+)%\\s+increased\\s+Experience\\s+gain\\s+in\\s+(?:your\\s+)?Maps?",
+      "regexRu": "(\\d+)%\\s+увеличение\\s+получаемого\\s+опыта",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 8,
+          "weight": 24
+        },
+        {
+          "tier": "T2",
+          "min": 5,
+          "weight": 14
+        }
+      ]
+    },
+    {
+      "name": "Map Waystone Quantity %",
+      "tradeStatId": "explicit.stat_2777224821",
+      "regex": "(\\d+)%\\s+increased\\s+Quantity\\s+of\\s+Waystones\\s+found\\s+in\\s+(?:your\\s+)?Maps?",
+      "regexRu": "(\\d+)%\\s+увеличение\\s+количества\\s+находимых\\s+на\\s+карте\\s+путевых\\s+камней",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 15,
+          "weight": 22
+        },
+        {
+          "tier": "T2",
+          "min": 10,
+          "weight": 12
+        }
+      ]
+    },
+    {
+      "name": "Additional Strongbox",
+      "tradeStatId": "explicit.stat_3240183538",
+      "regex": "(?:Area|Map)\\s+contains\\s+an\\s+additional\\s+Strongbox",
+      "regexRu": "можно\\s+найти\\s+дополнительный\\s+ларец",
+      "isBoolean": true,
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 26
+        }
+      ]
+    },
+    {
+      "name": "Additional Shrine",
+      "tradeStatId": "explicit.stat_1468737867",
+      "regex": "(?:Area|Map)\\s+contains\\s+an\\s+additional\\s+Shrine",
+      "regexRu": "можно\\s+найти\\s+дополнительный\\s+алтарь",
+      "isBoolean": true,
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T2",
+          "min": 1,
+          "weight": 20
+        }
+      ]
+    },
+    {
+      "name": "Additional Essence",
+      "tradeStatId": "explicit.stat_395808938",
+      "regex": "(?:Area|Map)\\s+contains\\s+an\\s+additional\\s+Essence",
+      "regexRu": "можно\\s+встретить\\s+дополнительную\\s+Сущность",
+      "isBoolean": true,
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T2",
+          "min": 1,
+          "weight": 22
+        }
+      ]
+    },
+    {
+      "name": "Additional Rogue Exile",
+      "tradeStatId": "explicit.stat_3550168289",
+      "regex": "(?:Area|Map)\\s+is\\s+inhabited\\s+by\\s+(\\d+)\\s+additional\\s+Rogue\\s+Exile",
+      "regexRu": "(\\d+)\\s+дополнительн(?:ый|ых)\\s+бродяч(?:ий|их)\\s+изгнанник",
+      "exactRoll": true,
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 28
+        }
+      ]
+    },
+    {
+      "name": "Breach Splinter Quantity %",
+      "tradeStatId": "explicit.stat_624534143",
+      "regex": "(\\d+)%\\s+increased\\s+Quantity\\s+of\\s+Breach\\s+Splinters",
+      "regexRu": "(\\d+)%\\s+увеличение\\s+количества\\s+осколков\\s+Разлома",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 15,
+          "weight": 42
+        },
+        {
+          "tier": "T2",
+          "min": 10,
+          "weight": 26
+        },
+        {
+          "tier": "T3",
+          "min": 6,
+          "weight": 14
+        }
+      ]
+    },
+    {
+      "name": "Breach Monster Pack Size %",
+      "tradeStatId": "explicit.stat_1210760818",
+      "regex": "Breaches\\s+in\\s+(?:Map|Area)\\s+have\\s+(\\d+)%\\s+increased\\s+(?:Pack\\s+Size|Monster\\s+Density)",
+      "regexRu": "(\\d+)%\\s+увеличение\\s+плотности\\s+монстров\\s+в\\s+Разломах",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 15,
+          "weight": 40
+        },
+        {
+          "tier": "T2",
+          "min": 10,
+          "weight": 24
+        },
+        {
+          "tier": "T3",
+          "min": 6,
+          "weight": 14
+        }
+      ]
+    },
+    {
+      "name": "Three Additional Breaches %",
+      "tradeStatId": "explicit.stat_2440265466",
+      "regex": "(\\d+)%\\s+chance\\s+to\\s+contain\\s+three\\s+additional\\s+Breaches",
+      "regexRu": "с\\s+(\\d+)%\\s+шансом\\s+можно\\s+встретить\\s+три\\s+дополнительных\\s+Разлома",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 4,
+          "weight": 46
+        },
+        {
+          "tier": "T2",
+          "min": 2,
+          "weight": 28
+        }
+      ]
+    },
+    {
+      "name": "Additional Breach Chance %",
+      "tradeStatId": "explicit.stat_3049505189",
+      "regex": "(\\d+)%\\s+chance\\s+to\\s+contain\\s+an\\s+additional\\s+Breach",
+      "regexRu": "с\\s+(\\d+)%\\s+шансом\\s+можно\\s+встретить\\s+дополнительный\\s+Разлом",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 15,
+          "weight": 34
+        },
+        {
+          "tier": "T2",
+          "min": 8,
+          "weight": 20
+        }
+      ]
+    },
+    {
+      "name": "Breach Vruun Boss Chance %",
+      "tradeStatId": "explicit.stat_2433436306",
+      "regex": "Unstable\\s+Breaches\\s+in\\s+Map\\s+have\\s+(\\d+)%\\s+increased\\s+chance\\s+to\\s+contain\\s+Vruun",
+      "regexRu": "В\\s+нестабильных\\s+Разломах\\s+на\\s+карте\\s+с\\s+увеличенным\\s+на\\s+(\\d+)%\\s+шансом\\s+может\\s+появиться\\s+Руун",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 15,
+          "weight": 36
+        },
+        {
+          "tier": "T2",
+          "min": 8,
+          "weight": 20
+        }
+      ]
+    },
+    {
+      "name": "Delirium Fog Never Dissipates",
+      "tradeStatId": "explicit.stat_1084853859",
+      "regex": "Delirium\\s+Fog\\s+in\\s+your\\s+Maps\\s+never\\s+dissipates",
+      "regexRu": "Туман\\s+Делириума\\s+на\\s+ваших\\s+картах\\s+никогда\\s+не\\s+рассеивается",
+      "isBoolean": true,
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 56
+        }
+      ]
+    },
+    {
+      "name": "Delirium Additional Reward %",
+      "tradeStatId": "explicit.stat_1770833858",
+      "regex": "Delirium\\s+Encounters\\s+in\\s+(?:Area|Map)\\s+have\\s+(\\d+)%\\s+chance\\s+to\\s+generate\\s+an\\s+additional\\s+Reward",
+      "regexRu": "Схватки\\s+с\\s+Делириумом\\s+в\\s+области\\s+с\\s+(\\d+)%\\s+шансом\\s+могут\\s+сгенерировать\\s+дополнительную\\s+награду",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 20,
+          "weight": 42
+        },
+        {
+          "tier": "T2",
+          "min": 12,
+          "weight": 24
+        }
+      ]
+    },
+    {
+      "name": "Delirium Fracturing Mirrors %",
+      "tradeStatId": "explicit.stat_551040294",
+      "regex": "Delirium\\s+Fog\\s+in\\s+(?:Area|Map)\\s+spawns\\s+(\\d+)%\\s+increased\\s+Fracturing\\s+Mirrors",
+      "regexRu": "(\\d+)%\\s+увеличение\\s+количества\\s+хрупких\\s+зеркал",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 20,
+          "weight": 36
+        },
+        {
+          "tier": "T2",
+          "min": 12,
+          "weight": 22
+        }
+      ]
+    },
+    {
+      "name": "Delirium Pack Size %",
+      "tradeStatId": "explicit.stat_3465791711",
+      "regex": "Delirium\\s+Monsters\\s+in\\s+(?:Area|Map)\\s+have\\s+(\\d+)%\\s+increased\\s+Pack\\s+Size",
+      "regexRu": "(\\d+)%\\s+увеличение\\s+размера\\s+групп\\s+монстров\\s+Делириума",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 15,
+          "weight": 34
+        },
+        {
+          "tier": "T2",
+          "min": 10,
+          "weight": 20
+        }
+      ]
+    },
+    {
+      "name": "Delirium Pause Timer on Rare",
+      "tradeStatId": "explicit.stat_2323782229",
+      "regex": "Slaying\\s+Rare\\s+Monsters\\s+in\\s+(?:Area|Map)\\s+pauses\\s+the\\s+Delirium\\s+Mirror\\s+Timer",
+      "regexRu": "Убийство\\s+редких\\s+монстров\\s+.*останавливает\\s+таймер\\s+зеркала\\s+Делириума",
+      "isBoolean": true,
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 38
+        }
+      ]
+    },
+    {
+      "name": "Ritual Omen Chance %",
+      "tradeStatId": "explicit.stat_4219853180",
+      "regex": "Ritual\\s+Favours\\s+in\\s+(?:Area|Map)\\s+have\\s+(\\d+)%\\s+increased\\s+chance\\s+to\\s+be\\s+Omens",
+      "regexRu": "Наградами\\s+Ритуала\\s+.*увеличенным\\s+на\\s+(\\d+)%\\s+шансом\\s+могут\\s+оказаться\\s+предзнаменования",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 30,
+          "weight": 48
+        },
+        {
+          "tier": "T2",
+          "min": 18,
+          "weight": 28
+        },
+        {
+          "tier": "T3",
+          "min": 10,
+          "weight": 16
+        }
+      ]
+    },
+    {
+      "name": "Ritual Extra Reroll",
+      "tradeStatId": "explicit.stat_120737942",
+      "regex": "Ritual\\s+Altars\\s+in\\s+(?:Area|Map)\\s+allow\\s+rerolling\\s+Favours\\s+an\\s+additional\\s+time",
+      "regexRu": "Алтари\\s+Ритуала\\s+.*позволяют\\s+обновить\\s+дары\\s+ещ[её]\\s+1\\s+раз",
+      "isBoolean": true,
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 46
+        }
+      ]
+    },
+    {
+      "name": "Ritual Free Reroll Chance %",
+      "tradeStatId": "explicit.stat_937291386",
+      "regex": "Favours\\s+Rerolled\\s+at\\s+Ritual\\s+Altars\\s+.*have\\s+(\\d+)%\\s+chance\\s+to\\s+cost\\s+no\\s+Tribute",
+      "regexRu": "Обновленные\\s+награды\\s+на\\s+алтарях\\s+Ритуала\\s+.*с\\s+(\\d+)%\\s+шансом\\s+могут\\s+не\\s+стоить\\s+дани",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 20,
+          "weight": 38
+        },
+        {
+          "tier": "T2",
+          "min": 12,
+          "weight": 22
+        }
+      ]
+    },
+    {
+      "name": "Ritual Tribute %",
+      "tradeStatId": "explicit.stat_159726667",
+      "regex": "Monsters\\s+Sacrificed\\s+at\\s+Ritual\\s+Altars\\s+.*grant\\s+(\\d+)%\\s+increased\\s+Tribute",
+      "regexRu": "Монстры,\\s+принесенные\\s+в\\s+жертву\\s+на\\s+алтарях\\s+Ритуала\\s+.*увеличенную\\s+на\\s+(\\d+)%\\s+дань",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 20,
+          "weight": 32
+        },
+        {
+          "tier": "T2",
+          "min": 12,
+          "weight": 18
+        }
+      ]
+    },
+    {
+      "name": "Expedition Logbook Quantity %",
+      "tradeStatId": "explicit.stat_1083387327",
+      "regex": "(\\d+)%\\s+increased\\s+Quantity\\s+of\\s+Expedition\\s+Logbooks",
+      "regexRu": "(\\d+)%\\s+увеличение\\s+количества\\s+журналов\\s+Экспедиции",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 20,
+          "weight": 48
+        },
+        {
+          "tier": "T2",
+          "min": 12,
+          "weight": 28
+        },
+        {
+          "tier": "T3",
+          "min": 8,
+          "weight": 16
+        }
+      ]
+    },
+    {
+      "name": "Expedition Duplicated Runic",
+      "tradeStatId": "explicit.stat_2816104578",
+      "regex": "Runic\\s+Monsters\\s+in\\s+your\\s+Maps\\s+are\\s+Duplicated",
+      "regexRu": "Рунические\\s+монстры\\s+дублируются",
+      "isBoolean": true,
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 50
+        }
+      ]
+    },
+    {
+      "name": "Expedition Duplicate Runic %",
+      "tradeStatId": "explicit.stat_779964546",
+      "regex": "Expeditions\\s+have\\s+\\+?(\\d+)%\\s+Surpassing\\s+chance\\s+to\\s+Duplicate\\s+Runic\\s+Monsters",
+      "regexRu": "Экспедиции\\s+.*\\+?(\\d+)%\\s+превосходящим\\s+шансом\\s+могут\\s+продублировать\\s+рунических\\s+монстров",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 15,
+          "weight": 40
+        },
+        {
+          "tier": "T2",
+          "min": 8,
+          "weight": 24
+        }
+      ]
+    },
+    {
+      "name": "Expedition Verisium Remnant %",
+      "tradeStatId": "explicit.stat_3653794255",
+      "regex": "Expeditions\\s+have\\s+\\+?(\\d+)%\\s+Surpassing\\s+chance\\s+to\\s+contain\\s+an\\s+additional\\s+Verisium\\s+Remnant",
+      "regexRu": "Экспедиции\\s+.*\\+?(\\d+)%\\s+превосходящим\\s+шансом\\s+могут\\s+с?содержать\\s+дополнительный\\s+веризиевый\\s+реликт",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 15,
+          "weight": 36
+        },
+        {
+          "tier": "T2",
+          "min": 8,
+          "weight": 22
+        }
+      ]
+    },
+    {
+      "name": "Expedition Remnant Effect %",
+      "tradeStatId": "explicit.stat_3078574625",
+      "regex": "(\\d+)%\\s+increased\\s+Effect\\s+of\\s+Expedition\\s+Remnants",
+      "regexRu": "(\\d+)%\\s+усиление\\s+эффекта\\s+сгустков\\s+в\\s+области",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 12,
+          "weight": 32
+        },
+        {
+          "tier": "T2",
+          "min": 7,
+          "weight": 18
+        }
+      ]
+    },
+    {
+      "name": "Abysses Lead to Depths",
+      "tradeStatId": "explicit.stat_2278777540",
+      "regex": "Abysses\\s+lead\\s+to\\s+an\\s+Abyssal\\s+Depths",
+      "regexRu": "Бездны\\s+ведут\\s+к\\s+Глубинам\\s+Бездны",
+      "isBoolean": true,
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 50
+        }
+      ]
+    },
+    {
+      "name": "Abyss Desecrated Currency %",
+      "tradeStatId": "explicit.stat_1710200734",
+      "regex": "(\\d+)%\\s+increased\\s+chance\\s+for\\s+Desecrated\\s+Currency\\s+from\\s+Abysses",
+      "regexRu": "(\\d+)%\\s+увеличение\\s+шанса\\s+получения\\s+очерняющей\\s+валюты\\s+из\\s+Бездн",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 20,
+          "weight": 46
+        },
+        {
+          "tier": "T2",
+          "min": 12,
+          "weight": 28
+        }
+      ]
+    },
+    {
+      "name": "Abyss Pits Double Rewards",
+      "tradeStatId": "explicit.stat_4256531808",
+      "regex": "Abyss\\s+Pits\\s+in\\s+(?:Area|Map)\\s+are\\s+twice\\s+as\\s+likely\\s+to\\s+have\\s+Rewards",
+      "regexRu": "В\\s+два\\s+раза\\s+выше\\s+шанс\\s+получнения\\s+наград\\s+в\\s+провалах\\s+Бездны",
+      "isBoolean": true,
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 44
+        }
+      ]
+    },
+    {
+      "name": "Abyssal Depths Chance %",
+      "tradeStatId": "explicit.stat_2722831300",
+      "regex": "Abysses\\s+in\\s+(?:Area|Map)\\s+have\\s+(\\d+)%\\s+increased\\s+chance\\s+to\\s+lead\\s+to\\s+an\\s+Abyssal\\s+Depths",
+      "regexRu": "Бездны\\s+.*увеличенным\\s+на\\s+(\\d+)%\\s+шансом\\s+могут\\s+привести\\s+к\\s+Глубинам\\s+Бездны",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 20,
+          "weight": 38
+        },
+        {
+          "tier": "T2",
+          "min": 12,
+          "weight": 22
+        }
+      ]
+    },
+    {
+      "name": "Four Additional Abysses %",
+      "tradeStatId": "explicit.stat_2890355696",
+      "regex": "(?:Area|Map)\\s+has\\s+(\\d+)%\\s+chance\\s+to\\s+contain\\s+four\\s+additional\\s+Abysses",
+      "regexRu": "с\\s+(\\d+)%\\s+шансом\\s+можно\\s+встретить\\s+четыре\\s+дополнительных\\s+Бездны",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 6,
+          "weight": 44
+        },
+        {
+          "tier": "T2",
+          "min": 3,
+          "weight": 26
+        }
+      ]
+    },
+    {
+      "name": "Additional Abysses",
+      "tradeStatId": "explicit.stat_3490187949",
+      "regex": "(?:Area|Map)\\s+contains\\s+(\\d+)\\s+additional\\s+Abyss",
+      "regexRu": "встретить\\s+дополнительных\\s+Бездн:\\s*(\\d+)",
+      "exactRoll": true,
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 36
+        }
+      ]
+    },
+    {
+      "name": "Abyss Additional Rares",
+      "tradeStatId": "explicit.stat_243380454",
+      "regex": "(\\d+)\\s+additional\\s+Rare\\s+Monsters\\s+are\\s+spawned\\s+from\\s+Abysses",
+      "regexRu": "Из\\s+Бездн\\s+появляется\\s+дополнительных\\s+редких\\s+монстров:\\s*(\\d+)",
+      "exactRoll": true,
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 2,
+          "weight": 36
+        },
+        {
+          "tier": "T2",
+          "min": 1,
+          "weight": 22
+        }
+      ]
+    },
+    {
+      "name": "Map Boss Additional Mod",
+      "tradeStatId": "explicit.stat_1458461453",
+      "regex": "Map\\s+Bosses\\s+have\\s+(\\d+)\\s+additional\\s+Modifier",
+      "regexRu": "Уникальные\\s+боссы\\s+обладают\\s+(\\d+)\\s+дополнительным\\s+свойством",
+      "exactRoll": true,
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 40
+        }
+      ]
+    },
+    {
+      "name": "Map Bosses Azmeri Spirits",
+      "tradeStatId": "explicit.stat_2588474575",
+      "regex": "Map\\s+Bosses\\s+are\\s+Hunted\\s+by\\s+Azmeri\\s+Spirits",
+      "regexRu": "Уникальные\\s+боссы\\s+одержимы\\s+духами\\s+азмири",
+      "isBoolean": true,
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 40
+        }
+      ]
+    },
+    {
+      "name": "Vaal Beacons Extra Crystal %",
+      "tradeStatId": "explicit.stat_1940774881",
+      "regex": "(\\d+)%\\s+chance\\s+to\\s+gain\\s+an\\s+additional\\s+Crystal\\s+from\\s+Vaal\\s+Beacons",
+      "regexRu": "(\\d+)%\\s+шанс\\s+получения\\s+дополнительного\\s+кристала\\s+от\\s+маяков\\s+ваал",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 15,
+          "weight": 42
+        },
+        {
+          "tier": "T2",
+          "min": 8,
+          "weight": 24
+        }
+      ]
+    },
+    {
+      "name": "Vaal Beacons Pack Size %",
+      "tradeStatId": "explicit.stat_890040946",
+      "regex": "(\\d+)%\\s+increased\\s+Pack\\s+Size\\s+for\\s+Monsters\\s+around\\s+Vaal\\s+Beacons",
+      "regexRu": "(\\d+)%\\s+увеличение\\s+размера\\s+групп\\s+монстров\\s+вокруг\\s+маяков\\s+ваал",
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 15,
+          "weight": 36
+        },
+        {
+          "tier": "T2",
+          "min": 10,
+          "weight": 20
+        }
+      ]
+    },
+    {
+      "name": "Vaal Beacons Extra Pack",
+      "tradeStatId": "explicit.stat_3294218801",
+      "regex": "(\\d+)\\s+extra\\s+pack\\s+of\\s+Monsters\\s+around\\s+Vaal\\s+Beacons",
+      "regexRu": "(\\d+)\\s+дополнительная\\s+группа\\s+монстров\\s+вокруг\\s+маяков\\s+ваал",
+      "exactRoll": true,
+      "archetype": "utility",
+      "slots": [
+        "TABLET"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 1,
+          "weight": 34
+        }
+      ]
     }
   ]
 }

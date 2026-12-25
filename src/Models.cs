@@ -527,6 +527,16 @@ namespace Poe2LootCompanion {
         public bool HasForgemarkedMod { get; set; }
         public bool HasUniqueMarker { get; set; }
         public bool HasItemBodyIndicators { get; set; }
+        public int WaystoneTier { get; set; }
+        public int MonsterLevel { get; set; }
+        public int MapItemRarity { get; set; }
+        public int MapPackSize { get; set; }
+        public int MapMonsterRarity { get; set; }
+        public int MapMonsterEffectiveness { get; set; }
+        public int MapWaystoneDropChance { get; set; }
+        public int? MapRevives { get; set; }
+        public int MapDeliriumPct { get; set; }
+        public int? TabletUsesRemaining { get; set; }
         public int SlotWidth { get; set; }
         public int SlotHeight { get; set; }
         public List<string> RawLines { get; set; }

@@ -202,8 +202,9 @@ namespace Poe2LootCompanion {
                                     }
                                     if (!isUniq || !e.ContainsKey("name")) continue;
                                     string name = Convert.ToString(e["name"]);
-                                    if (!string.IsNullOrEmpty(name) && !map.ContainsKey(name)) {
-                                        map[name] = name;
+                                    if (!string.IsNullOrEmpty(name)) {
+                                        if (!map.ContainsKey(name)) map[name] = name;
+                                        // Keep ALL base variants (including Runeforged / Runemastered / Enriched!) for accurate base-assisted OCR recovery
                                         list.Add(Tuple.Create(name, baseType));
                                     }
                                 }
@@ -270,7 +271,8 @@ namespace Poe2LootCompanion {
             if (!string.IsNullOrEmpty(categoryOption)) {
                 if (categoryOption.StartsWith("weapon.", StringComparison.OrdinalIgnoreCase)) return true;
                 if (categoryOption == "armour.quiver" || categoryOption == "armour.focus" ||
-                    categoryOption == "armour.buckler" || categoryOption == "armour.shield") return true;
+                    categoryOption == "armour.buckler" || categoryOption == "armour.shield" ||
+                    categoryOption == "map.tablet") return true;
             }
             string up = officialBase.ToUpperInvariant();
             string[] premiumBases = new[] {
@@ -307,38 +309,95 @@ namespace Poe2LootCompanion {
 
             string t = (title ?? "").Trim();
             string b = (baseType ?? "").Trim();
-            if (t.Length < 3) return false;
+            if (t.Length < 3 && b.Length < 3) return false;
 
-            // 1. Exact case-insensitive match
-            if (activeMap.ContainsKey(t)) {
+            // 1. Exact case-insensitive match on title OR baseType (recovers shifted 3-line headers like 'Reforgugt8erich' / 'GATECRASHER')
+            if (t.Length >= 3 && activeMap.ContainsKey(t)) {
                 officialName = activeMap[t];
                 return true;
             }
-
-            // 2. OCR prefix/substring recovery when baseType matches
-            if (b.Length >= 4) {
-                foreach (var u in activeList) {
-                    if (!string.IsNullOrEmpty(u.Item2) &&
-                        (u.Item2.IndexOf(b, StringComparison.OrdinalIgnoreCase) >= 0 ||
-                         b.IndexOf(u.Item2, StringComparison.OrdinalIgnoreCase) >= 0)) {
-                        if (u.Item1.StartsWith(t, StringComparison.OrdinalIgnoreCase) ||
-                            t.StartsWith(u.Item1, StringComparison.OrdinalIgnoreCase)) {
-                            officialName = u.Item1;
-                            return true;
-                        }
-                    }
-                }
+            if (b.Length >= 3 && activeMap.ContainsKey(b)) {
+                officialName = activeMap[b];
+                return true;
             }
 
-            // 3. Fuzzy OCR match (up to 2 char diffs on names >= 8 chars)
-            if (t.Length >= 8) {
-                string tUp = t.ToUpperInvariant();
+            // 2. Base-assisted recovery (including fuzzy OCR base match, e.g. 'DECREE OF FLIG+Rcy' + 'ANCIENT LEGGIN)CMS' -> 'Decree of Flight')
+            if (b.Length >= 4) {
+                string bUp = b.ToUpperInvariant();
+                string tUp0 = t.ToUpperInvariant();
+                string bestBaseCand = null;
+                int bestBaseScore = int.MaxValue;
                 foreach (var u in activeList) {
-                    if (Math.Abs(u.Item1.Length - tUp.Length) > 2) continue;
-                    if (LevenshteinSmall(tUp, u.Item1.ToUpperInvariant(), 2) <= 2) {
+                    if (string.IsNullOrEmpty(u.Item2)) continue;
+                    string uBaseUp = u.Item2.ToUpperInvariant();
+                    bool baseMatch = uBaseUp.IndexOf(bUp, StringComparison.Ordinal) >= 0 ||
+                                     bUp.IndexOf(uBaseUp, StringComparison.Ordinal) >= 0 ||
+                                     (bUp.Length >= 7 && Math.Abs(uBaseUp.Length - bUp.Length) <= 4 &&
+                                      LevenshteinSmall(bUp, uBaseUp, 4) <= 4);
+                    if (!baseMatch) continue;
+
+                    string uNameUp = u.Item1.ToUpperInvariant();
+                    if (uNameUp.StartsWith(tUp0, StringComparison.Ordinal) || tUp0.StartsWith(uNameUp, StringComparison.Ordinal)) {
                         officialName = u.Item1;
                         return true;
                     }
+                    // Common prefix >= 6 chars OR Levenshtein <= 5 when base matches (handles OCR noise like 'DECREE OF FLIG+Rcy')
+                    int commonPre = 0;
+                    int lim = Math.Min(tUp0.Length, uNameUp.Length);
+                    while (commonPre < lim && tUp0[commonPre] == uNameUp[commonPre]) commonPre++;
+                    int dist = LevenshteinSmall(tUp0, uNameUp, 5);
+                    if (commonPre >= 6 || dist <= 4) {
+                        int score = dist - commonPre;
+                        if (score < bestBaseScore) {
+                            bestBaseScore = score;
+                            bestBaseCand = u.Item1;
+                        }
+                    }
+                }
+                if (bestBaseCand != null) {
+                    officialName = bestBaseCand;
+                    return true;
+                }
+            }
+
+            // 3. Fuzzy OCR match on title (up to 2 char diffs on >= 8 chars, or up to 4 when >= 12 chars & first word matches)
+            if (t.Length >= 8) {
+                string tUp = t.ToUpperInvariant();
+                int spIdx = tUp.IndexOf(' ');
+                string firstWord = spIdx >= 4 ? tUp.Substring(0, spIdx) : "";
+                string bestFuzzy = null;
+                int bestDist = 5;
+                foreach (var u in activeList) {
+                    string uUp = u.Item1.ToUpperInvariant();
+                    int maxAllowed = (tUp.Length >= 12 && firstWord.Length >= 4 && uUp.StartsWith(firstWord + " ", StringComparison.Ordinal)) ? 4 : 2;
+                    if (Math.Abs(uUp.Length - tUp.Length) > maxAllowed) continue;
+                    int d = LevenshteinSmall(tUp, uUp, maxAllowed);
+                    if (d <= maxAllowed && d < bestDist) {
+                        bestDist = d;
+                        bestFuzzy = u.Item1;
+                        if (d <= 1) break;
+                    }
+                }
+                if (bestFuzzy != null) {
+                    officialName = bestFuzzy;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        public bool TryMatchOfficialUniqueFromItem(ParsedItem item, out string officialName) {
+            officialName = null;
+            if (item == null) return false;
+            if (TryMatchOfficialUnique(item.Title, item.BaseType, out officialName)) return true;
+            // Scan top raw header lines as fallback (recovers uniques when background text shifted Title/BaseType!)
+            if (item.RawLines != null) {
+                int scanLim = Math.Min(12, item.RawLines.Count);
+                for (int i = 0; i < scanLim; i++) {
+                    string line = (item.RawLines[i] ?? "").Trim();
+                    if (line.Length < 4 || line.Length > 45) continue;
+                    string next = (i + 1 < item.RawLines.Count) ? item.RawLines[i + 1] : item.BaseType;
+                    if (TryMatchOfficialUnique(line, next, out officialName)) return true;
                 }
             }
             return false;
@@ -660,9 +719,20 @@ namespace Poe2LootCompanion {
             if (item == null || string.IsNullOrEmpty(item.Title) || string.IsNullOrEmpty(league)) return null;
 
             string titleCased = ToPoeTitleCase(item.Title);
-            // Build deterministic cache key including rolled values so different rolls get their OWN market price!
-            var keyParts = new List<string> { league, "UNIQ", titleCased, "S" + item.SocketCount, item.IsCorrupted ? "C1" : "C0" };
+            // Build deterministic cache key including rolled values & tablet uses so different rolls/charges get their OWN market price!
+            int tabUses = item.TabletUsesRemaining.HasValue ? item.TabletUsesRemaining.Value : 0;
+            var keyParts = new List<string> { league, "UNIQ", titleCased, "S" + item.SocketCount, "U" + tabUses, item.IsCorrupted ? "C1" : "C0" };
             var rollMods = new List<ScoredMod>();
+            if (item.Category == "TABLET" && item.TabletUsesRemaining.HasValue && item.TabletUsesRemaining.Value > 0) {
+                rollMods.Add(new ScoredMod {
+                    Name = "Uses",
+                    TradeStatId = "pseudo.pseudo_number_of_uses_remaining",
+                    Tier = "T1",
+                    RolledValue = item.TabletUsesRemaining.Value,
+                    Weight = 99,
+                    ExactRoll = true
+                });
+            }
             if (assessment != null) {
                 foreach (var sm in assessment.ScoredMods) {
                     if (!string.IsNullOrEmpty(sm.TradeStatId)) {
@@ -685,9 +755,9 @@ namespace Poe2LootCompanion {
                 ? string.Format("{0:0.##} {1}", baseFloor.FloorPrice, baseFloor.Currency)
                 : "";
 
-            // Fast path: if unique floor is vendor trash (< 1c) and item isn't S-Tier, skip extra roll search!
+            // Fast path: if unique floor is vendor trash (< 1c) and item isn't S-Tier (and not a Tablet with uses scaling), skip extra roll search!
             bool worthRollSearch = rollMods.Count > 0 &&
-                (baseFloor == null || baseFloor.Samples.Count == 0 || baseFloor.FloorPriceChaos >= 1.0 || (assessment != null && assessment.Grade == "S"));
+                (item.Category == "TABLET" || baseFloor == null || baseFloor.Samples.Count == 0 || baseFloor.FloorPriceChaos >= 1.0 || (assessment != null && assessment.Grade == "S"));
 
             // Single fast roll-matched search (top 3 highest-weight mods at ~85% tol) -> 1 API call instead of 4!
             PriceSnapshot snap = null;
@@ -1020,15 +1090,38 @@ namespace Poe2LootCompanion {
             // Case 1: Unique item -> roll-matched search on top valued mods (~85%) with auto-fallback to base floor
             if (item.Rarity == ItemRarity.Unique) {
                 string officialName;
-                string lookupName = TryMatchOfficialUnique(item.Title, item.BaseType, out officialName) ? officialName : ToPoeTitleCase(item.Title);
+                bool matchedCatalog = TryMatchOfficialUniqueFromItem(item, out officialName);
+                if (!matchedCatalog && UniqueCatalogCount > 100) {
+                    empty.Error = UiText.T(
+                        "Unique name not verified in catalog ('" + (item.Title ?? "") + "') - re-hover and press F2",
+                        "Имя уника не найдено в каталоге ('" + (item.Title ?? "") + "') — наведи точнее и повтори F2");
+                    return empty;
+                }
+                string lookupName = matchedCatalog ? officialName : ToPoeTitleCase(item.Title);
                 var plan = BuildSmartFilterPlan(item, assessment);
                 PriceSnapshot baseFloor = LookupUniquePriceCached(lookupName, league);
                 string baseFloorTxt = (baseFloor != null && baseFloor.Samples.Count > 0)
                     ? string.Format("{0:0.##} {1}", baseFloor.FloorPrice, baseFloor.Currency)
                     : "";
 
-                if (plan.SelectedMods.Count > 0) {
-                    var rollMods = plan.SelectedMods.GetRange(0, Math.Min(3, plan.SelectedMods.Count));
+                var uniqueMods = new List<ScoredMod>();
+                if (item.Category == "TABLET" && item.TabletUsesRemaining.HasValue && item.TabletUsesRemaining.Value > 0) {
+                    uniqueMods.Add(new ScoredMod {
+                        Name = "Uses",
+                        TradeStatId = "pseudo.pseudo_number_of_uses_remaining",
+                        Tier = "T1",
+                        RolledValue = item.TabletUsesRemaining.Value,
+                        Weight = 99,
+                        ExactRoll = true
+                    });
+                }
+                foreach (var sm in plan.SelectedMods) {
+                    if (uniqueMods.Count >= 3) break;
+                    uniqueMods.Add(sm);
+                }
+
+                if (uniqueMods.Count > 0) {
+                    var rollMods = uniqueMods.GetRange(0, Math.Min(3, uniqueMods.Count));
                     var snap = ExecuteStatFilteredSearch(league, lookupName, null, item, rollMods, 0.85, true);
                     if (snap != null && snap.Samples.Count > 0) {
                         snap.IsRollMatched = true;
@@ -1067,6 +1160,16 @@ namespace Poe2LootCompanion {
                 }
                 empty.Error = UiText.T("Unique '" + lookupName + "' not found on trade", "Уник '" + lookupName + "' не найден на трейде");
                 return empty;
+            }
+
+            // Case 1B: Waystone (Map) -> official PoE2 map_filters (Tier, IIR, Pack Size, Monster Rarity/Effectiveness, Revives)
+            if (string.Equals(item.Category, "WAYSTONE", StringComparison.OrdinalIgnoreCase)) {
+                return ExecuteSmartWaystoneSearch(league, item);
+            }
+
+            // Case 1C: Tablet (Normal/Magic/Rare across all 8 types) -> exact base type + Uses remaining + top valued mods!
+            if (string.Equals(item.Category, "TABLET", StringComparison.OrdinalIgnoreCase)) {
+                return ExecuteSmartTabletSearch(league, item, assessment);
             }
 
             // Case 2: Normal / Magic high-iLvl crafting base -> search exact base type + iLvl!
@@ -1141,6 +1244,172 @@ namespace Poe2LootCompanion {
             }
 
             return empty;
+        }
+
+        private PriceSnapshot ExecuteSmartWaystoneSearch(string league, ParsedItem item) {
+            int tier = item.WaystoneTier > 0 ? item.WaystoneTier : (item.MonsterLevel >= 65 ? item.MonsterLevel - 64 : 15);
+            bool useRu = ShouldUseRussianTrade(item, item.BaseType);
+            string host = GetTradeBaseUrl(useRu);
+
+            for (int step = 1; step <= 3; step++) {
+                double tol = step == 1 ? 0.85 : (step == 2 ? 0.78 : 1.0);
+                var mapParts = new List<string>();
+                var labels = new List<string>();
+                mapParts.Add(string.Format("\"map_tier\":{{\"min\":{0},\"max\":{0}}}", tier));
+                labels.Add("T" + tier);
+
+                if (step <= 2) {
+                    if (item.MapItemRarity >= 30) {
+                        int v = (int)Math.Floor(item.MapItemRarity * tol);
+                        mapParts.Add("\"map_iir\":{\"min\":" + v + "}");
+                        labels.Add("IIR>=" + v + "%");
+                    }
+                    if (item.MapPackSize >= 15) {
+                        int v = (int)Math.Floor(item.MapPackSize * tol);
+                        mapParts.Add("\"map_packsize\":{\"min\":" + v + "}");
+                        labels.Add("Pack>=" + v + "%");
+                    }
+                }
+                if (step == 1) {
+                    if (item.MapMonsterRarity >= 40) {
+                        int v = (int)Math.Floor(item.MapMonsterRarity * tol);
+                        mapParts.Add("\"map_rare_monsters\":{\"min\":" + v + "}");
+                        labels.Add("MRar>=" + v + "%");
+                    }
+                    if (item.MapMonsterEffectiveness >= 20) {
+                        int v = (int)Math.Floor(item.MapMonsterEffectiveness * tol);
+                        mapParts.Add("\"map_magic_monsters\":{\"min\":" + v + "}");
+                        labels.Add("MEff>=" + v + "%");
+                    }
+                    if (item.MapRevives.HasValue && item.MapRevives.Value >= 2) {
+                        mapParts.Add("\"map_revives\":{\"min\":" + item.MapRevives.Value + "}");
+                        labels.Add("Rev>=" + item.MapRevives.Value);
+                    }
+                }
+
+                // Skip redundant step 1/2 if no extra juice filters exist beyond tier
+                if (step < 3 && mapParts.Count == 1) continue;
+
+                var miscParts = new List<string> { "\"mirrored\":{\"option\":\"false\"}" };
+                if (!item.IsCorrupted) miscParts.Add("\"corrupted\":{\"option\":\"false\"}");
+
+                string postBody = "{\"query\":{\"status\":{\"option\":\"securable\"},\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{"
+                    + "\"trade_filters\":{\"filters\":{\"collapse\":{\"option\":\"true\"}}},"
+                    + "\"type_filters\":{\"filters\":{\"category\":{\"option\":\"map.waystone\"}}},"
+                    + "\"map_filters\":{\"filters\":{" + string.Join(",", mapParts.ToArray()) + "}},"
+                    + "\"misc_filters\":{\"filters\":{" + string.Join(",", miscParts.ToArray()) + "}}"
+                    + "}},\"sort\":{\"price\":\"asc\"}}";
+
+                var snap = new PriceSnapshot { FetchedAt = DateTime.Now, AppliedFilters = labels, RelaxationStep = step, ToleranceUsed = tol };
+                try {
+                    string searchUrl = host + "/api/trade2/search/poe2/" + Uri.EscapeDataString(league);
+                    string searchRaw = HttpPostJsonWithRateLimit(searchUrl, postBody, "search");
+                    var searchObj = Json.DeserializeObject(searchRaw) as Dictionary<string, object>;
+                    if (searchObj != null && searchObj.ContainsKey("result")) {
+                        snap.TotalListings = searchObj.ContainsKey("total") ? Convert.ToInt32(searchObj["total"]) : 0;
+                        string qid = searchObj.ContainsKey("id") ? Convert.ToString(searchObj["id"]) : "";
+                        snap.QueryId = qid;
+                        if (!string.IsNullOrEmpty(qid)) {
+                            snap.TradeUrl = host + "/trade2/search/poe2/" + Uri.EscapeDataString(league) + "/" + Uri.EscapeDataString(qid);
+                        }
+                        var resultArr = searchObj["result"] as object[];
+                        if (resultArr != null && resultArr.Length > 0) {
+                            FetchTopListingsIntoSnapshot(qid, resultArr, "Waystone T" + tier, snap, host);
+                            if (snap.Samples.Count > 0) {
+                                snap.IsRollMatched = step < 3;
+                                return snap;
+                            }
+                        }
+                    }
+                } catch (RateLimitCooldownException rlex) {
+                    snap.CooldownSec = rlex.CooldownSeconds;
+                    snap.Error = rlex.Message;
+                    return snap;
+                } catch (Exception ex) {
+                    snap.Error = ex.Message;
+                    Logger.Warn("Waystone search failed: " + ex.Message);
+                    return snap;
+                }
+            }
+            return new PriceSnapshot {
+                FetchedAt = DateTime.Now,
+                AppliedFilters = new List<string> { "T" + tier },
+                Error = UiText.T("No comparable Waystone listings found", "Аналогичных карт на трейде не найдено")
+            };
+        }
+
+        private PriceSnapshot ExecuteSmartTabletSearch(string league, ParsedItem item, MatrixAssessment assessment) {
+            var plan = BuildSmartFilterPlan(item, assessment);
+            bool useRu = ShouldUseRussianTrade(item, item.BaseType);
+            string officialBase;
+            string exactBase = TryMatchOfficialBaseType(item.BaseType, useRu, out officialBase)
+                ? officialBase
+                : (useRu ? (item.BaseType ?? "").Trim() : ToPoeTitleCase((item.BaseType ?? "").Trim()));
+            if (string.IsNullOrEmpty(exactBase)) exactBase = null;
+
+            int uses = item.TabletUsesRemaining.HasValue ? item.TabletUsesRemaining.Value : 0;
+            Func<int, ScoredMod> makeUsesMod = (minU) => new ScoredMod {
+                Name = "Uses",
+                TradeStatId = "pseudo.pseudo_number_of_uses_remaining",
+                Tier = "T1",
+                RolledValue = Math.Max(1, minU),
+                Weight = 99,
+                ExactRoll = true
+            };
+
+            // Step 1: Exact Tablet type + exact Uses remaining + up to 3 top valued mods at 85%
+            var mods1 = new List<ScoredMod>();
+            if (uses > 0) mods1.Add(makeUsesMod(uses));
+            for (int i = 0; i < plan.SelectedMods.Count && mods1.Count < 4; i++) mods1.Add(plan.SelectedMods[i]);
+            if (mods1.Count > 0) {
+                var s1 = ExecuteStatFilteredSearch(league, null, "map.tablet", item, mods1, 0.85, false, exactBase);
+                if (s1 != null && (s1.Samples.Count > 0 || s1.CooldownSec > 0)) {
+                    s1.IsRollMatched = plan.SelectedMods.Count > 0;
+                    s1.MatchedFilterCount = mods1.Count;
+                    s1.AppliedFilters = FormatAppliedFilters(plan, mods1, 0.85, false, null, item, false, exactBase);
+                    s1.IgnoredModCount = plan.IgnoredModCount;
+                    s1.RelaxationStep = 1;
+                    s1.ToleranceUsed = 0.85;
+                    return s1;
+                }
+            }
+
+            // Step 2: Exact Tablet type + Uses (exact or -1 if >=4) + top 1-2 mods at 78%
+            if (plan.SelectedMods.Count >= 1) {
+                var mods2 = new List<ScoredMod>();
+                int u2 = uses >= 4 ? uses - 1 : uses;
+                if (u2 > 0) mods2.Add(makeUsesMod(u2));
+                int takeM = Math.Max(1, Math.Min(2, plan.SelectedMods.Count - 1));
+                for (int i = 0; i < takeM; i++) mods2.Add(plan.SelectedMods[i]);
+                var s2 = ExecuteStatFilteredSearch(league, null, "map.tablet", item, mods2, 0.78, false, exactBase);
+                if (s2 != null && (s2.Samples.Count > 0 || s2.CooldownSec > 0)) {
+                    s2.IsRollMatched = true;
+                    s2.MatchedFilterCount = mods2.Count;
+                    s2.AppliedFilters = FormatAppliedFilters(plan, mods2, 0.78, false, null, item, false, exactBase);
+                    s2.IgnoredModCount = plan.IgnoredModCount + Math.Max(0, plan.SelectedMods.Count - takeM);
+                    s2.RelaxationStep = 2;
+                    s2.ToleranceUsed = 0.78;
+                    return s2;
+                }
+            }
+
+            // Step 3: Base Tablet floor AT THE SAME REMAINING USES (never mix 1-use cheap tablets with 10-use!)
+            var mods3 = new List<ScoredMod>();
+            if (uses > 0) mods3.Add(makeUsesMod(uses));
+            var s3 = ExecuteStatFilteredSearch(league, null, "map.tablet", item, mods3, 1.0, false, exactBase);
+            if (s3 != null) {
+                s3.IsBaseCraftSearch = true;
+                s3.AppliedFilters = FormatAppliedFilters(plan, mods3, 1.0, false, null, item, false, exactBase);
+                s3.IgnoredModCount = plan.IgnoredModCount + plan.SelectedMods.Count;
+                s3.RelaxationStep = 3;
+                s3.ToleranceUsed = 1.0;
+                return s3;
+            }
+            return new PriceSnapshot {
+                FetchedAt = DateTime.Now,
+                AppliedFilters = new List<string> { exactBase ?? "Tablet" },
+                Error = UiText.T("No comparable Tablet listings found", "Аналогичных табличек на трейде не найдено")
+            };
         }
 
         private PriceSnapshot ExecuteCraftBaseSearch(string league, ParsedItem item) {
@@ -1461,6 +1730,8 @@ namespace Poe2LootCompanion {
                 case "DAGGER": return "weapon.dagger";
                 case "CLAW": return "weapon.claw";
                 case "JEWEL": return "jewel";
+                case "WAYSTONE": return "map.waystone";
+                case "TABLET": return "map.tablet";
                 default: return "";
             }
         }
