@@ -1492,6 +1492,74 @@ Item Level: 79
             }
             Console.WriteLine("[PASS] CategorySlotSize_SpearSceptre            | SPEAR=1x4, SCEPTRE=2x3");
 
+            // Verify FOE MARCH (15 div Boots): SmartFilterPlan MUST keep ALL 5 value drivers (Life + Armour->Ele + MS=30 exact + Chaos Res + Total Ele Res)
+            // and NEVER let Flat Armour steal a filter slot from Chaos Res / Fire Res!
+            var foeParsed = ItemParser.Parse(new List<string> {
+                "PREFIX", "SUFFIX", "FOE MARCH", "TOTEMIC GREAVES", "BOOTS: ITEM LEVEL 80",
+                "ARMOUR:", "REQUIRES: LEVEL 61, 81 STR",
+                "18% INCREASED ARMOUR, EVASION AND ENERGY SHIELD",
+                "+150(140-159) TO MAXIMUM LIFE", "+146(128-159) TO ARMOUR",
+                "30% INCREASED MOVEMENT SPEED", "+42(38-43)% OF ARMOUR ALSO APPLIES TO ELEMENTAL DAMAGE",
+                "+20(20-23)% TO CHAOS RESISTANCE", "+32(31-35)% TO FIRE RESISTANCE"
+            }, ItemRarity.Rare);
+            var foeMat = statMatrix.Assess(foeParsed);
+            var foePlan = TradeService.BuildSmartFilterPlan(foeParsed, foeMat);
+            bool foeLife = false, foeArmEle = false, foeMs30 = false, foeChaos = false, foeEleRes = false, foeFlatAr = false;
+            foreach (var sm in foePlan.SelectedMods) {
+                if (sm.TradeStatId == "pseudo.pseudo_total_life") foeLife = true;
+                if (sm.TradeStatId == "explicit.stat_3362812763") foeArmEle = true;
+                if (sm.TradeStatId == "explicit.stat_2250533757" && sm.ExactRoll && Math.Abs(sm.RolledValue - 30) < 0.1) foeMs30 = true;
+                if (sm.TradeStatId == "explicit.stat_2923486259") foeChaos = true;
+                if (sm.TradeStatId == "pseudo.pseudo_total_elemental_resistance") foeEleRes = true;
+                if (sm.TradeStatId == "explicit.stat_3484657501") foeFlatAr = true;
+            }
+            if (!foeLife || !foeArmEle || !foeMs30 || !foeChaos || !foeEleRes || foeFlatAr) {
+                Console.WriteLine(string.Format("[FAIL] FoeMarch_Boots_SmartFilterPlan | life={0} armEle={1} ms30={2} chaos={3} eleRes={4} flatAr={5}",
+                    foeLife, foeArmEle, foeMs30, foeChaos, foeEleRes, foeFlatAr));
+                return 1;
+            }
+            Console.WriteLine("[PASS] FoeMarch_Boots_SmartFilterPlan           | 5 stats: Life+ArmEle+MS(30 exact)+ChaosRes+TotalEleRes (FlatArmour evicted)");
+
+            // Verify CHIMERIC PACE (50 div Boots with "QUALITY:" line): MUST NOT be hijacked into Unique 'Duality' when tradeService catalog is active!
+            var chimParsed = ItemParser.Parse(new List<string> {
+                "ER's", "PREFIX", "SUFFIX", "CHIMERIC PACE", "TASALIAN GREAVES", "BOOTS: ITEM LEVEL 81",
+                "QUALITY:", "+20%", "ARMOUR: 1151", "REQUIRES: LEVEL 80, 108 STR",
+                "18% INCREASED ARMOUR, EVASION AND ENERGY SHIELD",
+                "87(80-91)% INCREASED ARMOUR", "+188(160-190) TO ARMOUR",
+                "30% INCREASED MOVEMENT SPEED", "+27(24-27)% TO CHAOS RESISTANCE",
+                "+41(38-43)% OF ARMOUR ALSO APPLIES TO ELEMENTAL DAMAGE",
+                "+33(31-35)% TO FIRE RESISTANCE"
+            }, ItemRarity.Rare);
+            var chimEval = ItemParser.EvaluateItem(chimParsed, rules, config, tradeService, statMatrix, "Inventory", 4, 2, 2, 2, Rectangle.Empty, buildProfile);
+            var chimPlan = TradeService.BuildSmartFilterPlan(chimParsed, chimEval.Matrix);
+            bool chimArmEle = false, chimChaos = false, chimEleRes = false, chimMs30 = false, chimLocalArPct = false;
+            foreach (var sm in chimPlan.SelectedMods) {
+                if (sm.TradeStatId == "explicit.stat_3362812763") chimArmEle = true;
+                if (sm.TradeStatId == "explicit.stat_2923486259") chimChaos = true;
+                if (sm.TradeStatId == "pseudo.pseudo_total_elemental_resistance") chimEleRes = true;
+                if (sm.TradeStatId == "explicit.stat_2250533757" && sm.ExactRoll && Math.Abs(sm.RolledValue - 30) < 0.1) chimMs30 = true;
+                if (sm.TradeStatId == "explicit.stat_1062208444") chimLocalArPct = true;
+            }
+            if (chimParsed.Rarity != ItemRarity.Rare || chimParsed.Title != "CHIMERIC PACE" || chimEval.Verdict != EvalVerdict.Check ||
+                !chimPlan.IncludeDefenses || !chimArmEle || !chimChaos || !chimEleRes || !chimMs30 || chimLocalArPct) {
+                Console.WriteLine(string.Format("[FAIL] ChimericPace_NoDualityHijack | rarity={0} title='{1}' verdict={2} incDef={3} armEle={4} chaos={5} eleRes={6} ms30={7} localArPct={8}",
+                    chimParsed.Rarity, chimParsed.Title, chimEval.Verdict, chimPlan.IncludeDefenses, chimArmEle, chimChaos, chimEleRes, chimMs30, chimLocalArPct));
+                return 1;
+            }
+            Console.WriteLine("[PASS] ChimericPace_NoDualityHijack             | Rare 'CHIMERIC PACE' -> Check (AR=1151+MS30+ArmEle+Chaos+EleRes, no Duality!)");
+
+            // Verify 1-mod Magic Delirium Tablet with noisy Rare header -> Craft (not Junk!)
+            var delTabParsed = ItemParser.Parse(new List<string> {
+                "IMPLICIT", "PREFIX", "STASH", "BREEDING DELIRIUM TABLET", "TABLET: ITEM LEVEL 81",
+                "ADDS A MIRROR OF DELIRIUM TO A MAP", "10 USES REMAINING", "7(5-7)% INCREASED PACK SIZE IN MAP"
+            }, ItemRarity.Rare);
+            var delTabEval = ItemParser.EvaluateItem(delTabParsed, rules, config, null, statMatrix, "StashQuad", 1, 9, 1, 1, Rectangle.Empty, null);
+            if (delTabParsed.Rarity != ItemRarity.Magic || delTabEval.Verdict != EvalVerdict.Craft) {
+                Console.WriteLine(string.Format("[FAIL] BreedingDeliriumTablet_Magic10Uses | rarity={0} verdict={1}", delTabParsed.Rarity, delTabEval.Verdict));
+                return 1;
+            }
+            Console.WriteLine("[PASS] BreedingDeliriumTablet_Magic10Uses       | Magic Delirium Tablet (10u, 7% Pack) -> Craft");
+
             int passed = 0, failed = 0;
             Console.WriteLine("=== PARSER, CRAFTING & BUILD-FIT REGRESSION SUITE (" + cases.Length + " REAL LOG CASES) ===");
             foreach (var tc in cases) {

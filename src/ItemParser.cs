@@ -1150,10 +1150,11 @@ namespace Poe2LootCompanion {
             }
 
             // Cross-check against official PoE2 Unique catalog (fixes miscolored headers & OCR-truncated/shifted Unique names!)
+            // NEVER override items with explicit PREFIX/SUFFIX Alt-Inspect headers — Uniques never have PREFIX/SUFFIX!
             bool matchedOfficialUnique = false;
             if (tradeService != null) {
                 string officialUnique;
-                if (tradeService.TryMatchOfficialUniqueFromItem(item, out officialUnique)) {
+                if (item.PrefixCount == 0 && item.SuffixCount == 0 && tradeService.TryMatchOfficialUniqueFromItem(item, out officialUnique)) {
                     item.Rarity = ItemRarity.Unique;
                     item.Title = officialUnique;
                     matchedOfficialUnique = true;
@@ -1164,6 +1165,13 @@ namespace Poe2LootCompanion {
                                        (item.ModLines.Count >= 2 && !(item.ImplicitCount > 0 && item.PrefixCount == 0 && item.SuffixCount == 0));
                     item.Rarity = hasExplicit ? ItemRarity.Magic : ItemRarity.Normal;
                 }
+            }
+
+            // Recover Magic 1-2 mod Tablets whose yellow/gold border header was miscolored as Rare
+            if (string.Equals(item.Category, "TABLET", StringComparison.OrdinalIgnoreCase) &&
+                item.Rarity == ItemRarity.Rare && item.ModLines.Count <= 2 &&
+                (item.PrefixCount + item.SuffixCount) <= 1) {
+                item.Rarity = ItemRarity.Magic;
             }
 
             List<string> usefulMods;

@@ -262,9 +262,13 @@ namespace Poe2LootCompanion {
 
         private static bool NeedsLeadingValueRescue(string txt) {
             if (string.IsNullOrEmpty(txt) || txt.Length < 8) return false;
+            string up = txt.ToUpperInvariant();
+            // Handle partially clipped Alt-Inspect ranges like "43)% OF ARMOUR ALSO APPLIES TO ELEMENTAL DAMAGE"
+            if (System.Text.RegularExpressions.Regex.IsMatch(up, @"^\d+\)?%\s+OF\s+ARMOUR\s+ALSO\s+APPLIES")) {
+                return true;
+            }
             char c0 = txt[0];
             if (char.IsDigit(c0) || c0 == '+' || c0 == '-') return false;
-            string up = txt.ToUpperInvariant();
             if (up.StartsWith("TO FIRE RESISTANCE") || up.StartsWith("TO COLD RESISTANCE") ||
                 up.StartsWith("TO LIGHTNING RESISTANCE") || up.StartsWith("TO CHAOS RESISTANCE") ||
                 up.StartsWith("TO ALL ELEMENTAL RESISTANCE") || up.StartsWith("TO MAXIMUM ") ||
@@ -272,6 +276,7 @@ namespace Poe2LootCompanion {
                 up.StartsWith("TO ALL ATTRIBUTES") || up.StartsWith("TO SPIRIT") ||
                 up.StartsWith("TO EVASION RATING") || up.StartsWith("TO ARMOUR") ||
                 up.StartsWith("TO LEVEL OF ALL ") || up.StartsWith("TO CRITICAL ") ||
+                up.StartsWith("OF ARMOUR ALSO APPLIES") ||
                 up.StartsWith("INCREASED ") || up.StartsWith("REDUCED ")) {
                 return true;
             }
@@ -396,11 +401,13 @@ namespace Poe2LootCompanion {
                 }
                 if (string.IsNullOrEmpty(num)) return null;
 
-                string up = tailTxt.ToUpperInvariant();
+                string cleanTail = System.Text.RegularExpressions.Regex.Replace(tailTxt, @"^\d+\)?%\s+", "");
+                string up = cleanTail.ToUpperInvariant();
                 bool isPct = up.StartsWith("INCREASED ") || up.StartsWith("REDUCED ") ||
+                             up.StartsWith("OF ARMOUR ALSO APPLIES") ||
                              up.Contains("RESISTANCE") || up.Contains("CRITICAL");
-                bool isPlus = up.StartsWith("TO ");
-                return (isPlus ? "+" : "") + num + (isPct ? "% " : " ") + tailTxt;
+                bool isPlus = up.StartsWith("TO ") || up.StartsWith("OF ARMOUR ALSO APPLIES");
+                return (isPlus ? "+" : "") + num + (isPct ? "% " : " ") + cleanTail;
             }
         }
 

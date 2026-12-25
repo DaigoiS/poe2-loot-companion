@@ -318,7 +318,7 @@ namespace Poe2LootCompanion {
             return Math.Max(statTol, Math.Min(0.90, statTol + 0.05));
         }
 
-        public bool TryMatchOfficialUnique(string title, string baseType, out string officialName) {
+        public bool TryMatchOfficialUnique(string title, string baseType, out string officialName, bool allowFuzzy = true) {
             officialName = null;
             bool isRuText = ContainsCyrillic(title) || ContainsCyrillic(baseType);
             if (isRuText && _uniqueNameToBaseRu == null) {
@@ -334,6 +334,9 @@ namespace Poe2LootCompanion {
             string b = (baseType ?? "").Trim();
             if (t.Length < 3 && b.Length < 3) return false;
 
+            // Never treat tooltip property labels ("QUALITY:", "ARMOUR:", "REQUIRES:") as Unique names!
+            if (t.IndexOf(':') >= 0) t = "";
+
             // 1. Exact case-insensitive match on title OR baseType (recovers shifted 3-line headers like 'Reforgugt8erich' / 'GATECRASHER')
             if (t.Length >= 3 && activeMap.ContainsKey(t)) {
                 officialName = activeMap[t];
@@ -343,6 +346,8 @@ namespace Poe2LootCompanion {
                 officialName = activeMap[b];
                 return true;
             }
+
+            if (!allowFuzzy) return false;
 
             // 2. Base-assisted recovery (including fuzzy OCR base match, e.g. 'DECREE OF FLIG+Rcy' + 'ANCIENT LEGGIN)CMS' -> 'Decree of Flight')
             if (b.Length >= 4) {
@@ -412,15 +417,26 @@ namespace Poe2LootCompanion {
         public bool TryMatchOfficialUniqueFromItem(ParsedItem item, out string officialName) {
             officialName = null;
             if (item == null) return false;
-            if (TryMatchOfficialUnique(item.Title, item.BaseType, out officialName)) return true;
-            // Scan top raw header lines as fallback (recovers uniques when background text shifted Title/BaseType!)
+            // PoE2 Uniques NEVER have PREFIX/SUFFIX Alt-Inspect headers — prevents Rare/Magic boots ("QUALITY:" -> "Duality") hijacking!
+            if (item.PrefixCount > 0 || item.SuffixCount > 0) return false;
+
+            bool allowFuzzy = (item.Rarity == ItemRarity.Unique || item.HasUniqueMarker);
+            if (TryMatchOfficialUnique(item.Title, item.BaseType, out officialName, allowFuzzy)) return true;
+            // Scan top raw header lines BEFORE item-body properties as fallback (recovers shifted Unique headers like Gatecrasher)
             if (item.RawLines != null) {
-                int scanLim = Math.Min(12, item.RawLines.Count);
+                int scanLim = Math.Min(10, item.RawLines.Count);
                 for (int i = 0; i < scanLim; i++) {
                     string line = (item.RawLines[i] ?? "").Trim();
                     if (line.Length < 4 || line.Length > 45) continue;
+                    string up = line.ToUpperInvariant();
+                    if (up.StartsWith("REQUIRES") || up.StartsWith("QUALITY") || up.StartsWith("ARMOUR") ||
+                        up.StartsWith("EVASION") || up.StartsWith("ENERGY SHIELD") || up.StartsWith("PHYSICAL DAMAGE") ||
+                        up.Contains("ITEM LEVEL") || up.StartsWith("MONSTER LEVEL")) {
+                        break;
+                    }
+                    if (line.IndexOf(':') >= 0) continue;
                     string next = (i + 1 < item.RawLines.Count) ? item.RawLines[i + 1] : item.BaseType;
-                    if (TryMatchOfficialUnique(line, next, out officialName)) return true;
+                    if (TryMatchOfficialUnique(line, next, out officialName, allowFuzzy)) return true;
                 }
             }
             return false;
@@ -964,9 +980,9 @@ namespace Poe2LootCompanion {
                 else if (casW >= atkW * 1.25) dropArchetype = "attack";
             }
 
-            // Collapse scattered resistances into Pseudo Total Ele Res (>= 50%) and Life+Str into Pseudo Total Life (>= 75)
-            // so PoE2 Trade matches way more real comparable listings!
-            bool usePseudoEleRes = item.Rarity == ItemRarity.Rare && assessment.PseudoTotalEleRes >= 50;
+            // Collapse resistances into Pseudo Total Ele Res (>= 28%) and Life+Str into Pseudo Total Life (>= 75)
+            // so even single high Ele Res rolls (e.g. +32% Fire Res on GG boots) match ANY comparable Ele Res on Trade!
+            bool usePseudoEleRes = item.Rarity == ItemRarity.Rare && assessment.PseudoTotalEleRes >= 28;
             bool usePseudoLife = item.Rarity == ItemRarity.Rare && assessment.PseudoTotalLife >= 75;
             var candidates = new List<ScoredMod>();
 
@@ -974,10 +990,10 @@ namespace Poe2LootCompanion {
                 candidates.Add(new ScoredMod {
                     Name = "Total Ele Res",
                     TradeStatId = "pseudo.pseudo_total_elemental_resistance",
-                    Tier = assessment.PseudoTotalEleRes >= 75 ? "T1" : "T2",
+                    Tier = assessment.PseudoTotalEleRes >= 75 ? "T1" : (assessment.PseudoTotalEleRes >= 50 ? "T2" : "T2"),
                     Archetype = "defense",
                     RolledValue = assessment.PseudoTotalEleRes,
-                    Weight = assessment.PseudoTotalEleRes >= 75 ? 44 : 28,
+                    Weight = assessment.PseudoTotalEleRes >= 75 ? 44 : (assessment.PseudoTotalEleRes >= 50 ? 28 : 21),
                     ExactRoll = false
                 });
             }
@@ -1004,11 +1020,18 @@ namespace Poe2LootCompanion {
                 // Keep local Phys % (explicit.stat_1509134228) so rune-inflated low-Phys% weapons don't dilute comps;
                 // only suppress redundant local Flat Physical (explicit.stat_1940865751) when pDPS is already active.
                 if (plan.IncludePdps && sm.TradeStatId == "explicit.stat_1940865751") continue;
-                // Similarly, on high-EV/AR/ES armour where equipment_filters.ev/ar/es is active, suppress redundant local Flat EV/AR/ES
-                // so Total Ele Res / Chaos Res / Life / Deflection / % Defenses never get crowded out of the 4 Stat Filter slots!
-                if (plan.EffEv >= 800 && sm.TradeStatId == "explicit.stat_53045048") continue;
-                if (plan.EffAr >= 800 && sm.TradeStatId == "explicit.stat_3484657501") continue;
-                if (plan.EffEs >= 280 && sm.TradeStatId == "explicit.stat_4052037485") continue;
+                // On armour where equipment_filters.ev/ar/es is active, suppress redundant local Flat EV/AR/ES
+                // (using slot-aware arMin/evMin/esMin!) so Chaos Res / Ele Res / Life / Armour->Ele are never evicted.
+                if (plan.EffEv >= evMin && sm.TradeStatId == "explicit.stat_53045048") continue;
+                if (plan.EffAr >= arMin && sm.TradeStatId == "explicit.stat_3484657501") continue;
+                if (plan.EffEs >= esMin && sm.TradeStatId == "explicit.stat_4052037485") continue;
+                // On small armour (Boots/Gloves/Helmet), equipment_filters.ar/ev/es ALREADY captures local % Armour/EV/ES;
+                // suppressing redundant local % avoids double-filtering & frees a slot for resistances/rarity!
+                if (isSmallArmour) {
+                    if (plan.EffAr >= arMin && sm.TradeStatId == "explicit.stat_1062208444") continue;
+                    if (plan.EffEv >= evMin && sm.TradeStatId == "explicit.stat_124859000") continue;
+                    if (plan.EffEs >= esMin && sm.TradeStatId == "explicit.stat_4015621042") continue;
+                }
                 // On primarily Physical weapons (eDPS < 25% of pDPS), ignore minor stray Flat Elemental weapon rolls
                 // so they don't steal Stat Filter slots from +Attack Skills / Bloodforged / Crit / Attack Speed!
                 if (plan.IncludePdps && (plan.EffDps - plan.EffPdps) < plan.EffPdps * 0.25 &&
@@ -1016,11 +1039,42 @@ namespace Poe2LootCompanion {
                     continue;
                 }
                 if (!seenIds.Add(sm.TradeStatId)) continue;
-                candidates.Add(sm);
+
+                ScoredMod picked = sm;
+                // On Boots, Movement Speed is a discrete price tier (25% vs 30% vs 35%): keep exact tier in Step 1!
+                if (string.Equals(item.Category, "BOOTS", StringComparison.OrdinalIgnoreCase) &&
+                    sm.TradeStatId == "explicit.stat_2250533757" && sm.RolledValue >= 20) {
+                    picked = new ScoredMod {
+                        Name = sm.Name,
+                        TradeStatId = sm.TradeStatId,
+                        Tier = sm.Tier,
+                        Archetype = sm.Archetype,
+                        RolledValue = Math.Floor(sm.RolledValue / 5.0) * 5.0,
+                        Weight = Math.Max(sm.Weight, 36),
+                        ExactRoll = true,
+                        IsBoolean = false,
+                        RawLine = sm.RawLine
+                    };
+                } else if (isSmallArmour && (sm.TradeStatId == "explicit.stat_3484657501" || sm.TradeStatId == "explicit.stat_53045048")) {
+                    // Even if OCR missed base AR/EV header on Boots/Gloves/Helmet, flat armour/evasion must rank below Chaos/Ele Res!
+                    picked = new ScoredMod {
+                        Name = sm.Name,
+                        TradeStatId = sm.TradeStatId,
+                        Tier = sm.Tier,
+                        Archetype = sm.Archetype,
+                        RolledValue = sm.RolledValue,
+                        Weight = Math.Min(sm.Weight, 14.0),
+                        ExactRoll = sm.ExactRoll,
+                        IsBoolean = sm.IsBoolean,
+                        RawLine = sm.RawLine
+                    };
+                }
+                candidates.Add(picked);
             }
 
             candidates.Sort((a, b) => b.Weight.CompareTo(a.Weight));
-            int maxStats = (item.Rarity == ItemRarity.Unique) ? 3 : 4;
+            bool isWeaponCat = !string.IsNullOrEmpty(plan.CategoryOption) && plan.CategoryOption.StartsWith("weapon.", StringComparison.OrdinalIgnoreCase);
+            int maxStats = (item.Rarity == ItemRarity.Unique) ? 3 : (isWeaponCat ? 4 : 5);
             for (int i = 0; i < candidates.Count && plan.SelectedMods.Count < maxStats; i++) {
                 plan.SelectedMods.Add(candidates[i]);
             }
