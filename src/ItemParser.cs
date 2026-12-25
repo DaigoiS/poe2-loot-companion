@@ -891,9 +891,13 @@ namespace Poe2LootCompanion {
             Rectangle cellRect,
             BuildProfile buildProfile = null) {
 
-            double minPriceChaos = (config != null && config.Pricing != null && config.Pricing.MinPriceChaos > 0)
-                ? config.Pricing.MinPriceChaos
+            var rates = tradeService != null ? tradeService.CurrentRates : null;
+            double minPriceChaos = (config != null && config.Pricing != null)
+                ? config.Pricing.GetEffectiveMinChaos(rates)
                 : 1.0;
+            string minPriceLabel = (config != null && config.Pricing != null)
+                ? config.Pricing.FormatThresholdShort()
+                : "1c";
 
             var best = new CellEvalResult {
                 GridName = gridName,
@@ -980,10 +984,10 @@ namespace Poe2LootCompanion {
                             best.Verdict = EvalVerdict.Junk;
                             best.ShortSlotTag = "";
                             best.PriceBig = string.Format("{0:0.##}c", fairChaos);
-                            best.PriceSub = UiText.T("< " + minPriceChaos.ToString("0.#") + "c • junk", "< " + minPriceChaos.ToString("0.#") + "c • мусор");
-                            best.Reason = string.Format("Unique {0} [{1}]: {2:0.##}c < {3:0.#}c -> JUNK",
-                                item.Title, rollTag, fairChaos, minPriceChaos);
-                            best.JunkReview = string.Format(UiText.T("Below market threshold ({0:0.##}c < {1:0.#}c) - cheap unique", "Рынок ниже порога ({0:0.##}c < {1:0.#}c) — дешёвый уник"), fairChaos, minPriceChaos);
+                            best.PriceSub = UiText.T("< " + minPriceLabel + " • junk", "< " + minPriceLabel + " • мусор");
+                            best.Reason = string.Format("Unique {0} [{1}]: {2:0.##}c < {3} ({4:0.##}c) -> JUNK",
+                                item.Title, rollTag, fairChaos, minPriceLabel, minPriceChaos);
+                            best.JunkReview = string.Format(UiText.T("Below min price ({0:0.##}c < {1}) - cheap unique", "Рынок ниже порога ({0:0.##}c < {1}) — дешёвый уник"), fairChaos, minPriceLabel);
                             best.FriendlyTip = best.JunkReview;
                         }
                         return best;
@@ -1085,9 +1089,9 @@ namespace Poe2LootCompanion {
                 best.Verdict = EvalVerdict.Junk;
                 best.ShortSlotTag = "";
                 best.PriceBig = string.Format("{0:0.##}c", cheapRuleChaos);
-                best.PriceSub = UiText.T("< " + minPriceChaos.ToString("0.#") + "c • junk", "< " + minPriceChaos.ToString("0.#") + "c • мусор");
-                best.Reason = string.Format("Price {0:0.##}c < {1:0.#}c min -> JUNK", cheapRuleChaos, minPriceChaos);
-                best.JunkReview = string.Format(UiText.T("Matched filter, but market {0:0.##}c < {1:0.#}c", "Совпал с фильтром, но рынок {0:0.##}c < {1:0.#}c"), cheapRuleChaos, minPriceChaos);
+                best.PriceSub = UiText.T("< " + minPriceLabel + " • junk", "< " + minPriceLabel + " • мусор");
+                best.Reason = string.Format("Price {0:0.##}c < {1} ({2:0.##}c) min -> JUNK", cheapRuleChaos, minPriceLabel, minPriceChaos);
+                best.JunkReview = string.Format(UiText.T("Matched filter, but market {0:0.##}c < {1}", "Совпал с фильтром, но рынок {0:0.##}c < {1}"), cheapRuleChaos, minPriceLabel);
                 best.FriendlyTip = best.JunkReview;
                 return best;
             }
@@ -1237,9 +1241,9 @@ namespace Poe2LootCompanion {
 
             if (string.IsNullOrEmpty(best.Reason)) {
                 best.PriceBig = UiText.T("Junk", "Мусор");
-                best.PriceSub = "< " + minPriceChaos.ToString("0.#") + "c";
+                best.PriceSub = "< " + minPriceLabel;
                 best.Reason = "Below threshold -> JUNK";
-                best.JunkReview = UiText.T("Below min chaos threshold - illiquid item", "Ниже порога по хаосам — неликвидный предмет");
+                best.JunkReview = UiText.T("Below min price threshold (" + minPriceLabel + ") - illiquid item", "Ниже порога (" + minPriceLabel + ") — неликвидный предмет");
                 best.FriendlyTip = best.JunkReview;
             }
             return best;

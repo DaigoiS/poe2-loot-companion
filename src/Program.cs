@@ -1039,6 +1039,19 @@ Item Level: 79
             Console.WriteLine(string.Format("[PASS] SmartPriceCheck_FilterPlan               | selected={0} (Melee+PseudoLife+PseudoEleRes), ignored={1} useless mods",
                 smartPlan.SelectedMods.Count, smartPlan.IgnoredModCount));
 
+            // Verify PricingConfig min price conversion for Exalted / Chaos / Divine
+            var testRates = new LeagueCurrencyRates { ChaosPerDivine = 30.0, ExaltedPerChaos = 10.0, ChaosPerExalted = 0.1 };
+            var pEx = new PricingConfig { MinPriceValue = 5, MinPriceCurrency = "exalted" };
+            var pCh = new PricingConfig { MinPriceValue = 2, MinPriceCurrency = "chaos" };
+            var pDiv = new PricingConfig { MinPriceValue = 1.5, MinPriceCurrency = "divine" };
+            if (Math.Abs(pEx.GetEffectiveMinChaos(testRates) - 0.5) > 0.001 || pEx.FormatThresholdShort() != "5ex" ||
+                Math.Abs(pCh.GetEffectiveMinChaos(testRates) - 2.0) > 0.001 || pCh.FormatThresholdShort() != "2c" ||
+                Math.Abs(pDiv.GetEffectiveMinChaos(testRates) - 45.0) > 0.001 || pDiv.FormatThresholdShort() != "1.5 div") {
+                Console.WriteLine("[FAIL] PricingConfig_CurrencyConversion");
+                return 1;
+            }
+            Console.WriteLine("[PASS] PricingConfig_CurrencyConversion         | 5ex=0.5c, 2c=2c, 1.5div=45c");
+
             // Also verify Brood Gyre Triple Ele% Ring selects Fire/Cold/Lightning % Damage in SmartPriceCheck!
             var broodLines = new List<string> {
                 "IMPLICIT", "PREFIX", "SUFFIX", "BROOD GYRE", "IRON RING", "RING: ITEM LEVEL 81",
@@ -1791,6 +1804,16 @@ Item Level: 79
                 var pr = root["pricing"] as Dictionary<string, object>;
                 if (pr != null) {
                     if (pr.ContainsKey("minPriceChaos")) cfg.Pricing.MinPriceChaos = Convert.ToDouble(pr["minPriceChaos"]);
+                    if (pr.ContainsKey("minPriceValue")) {
+                        cfg.Pricing.MinPriceValue = Convert.ToDouble(pr["minPriceValue"]);
+                    } else {
+                        cfg.Pricing.MinPriceValue = cfg.Pricing.MinPriceChaos > 0 ? cfg.Pricing.MinPriceChaos : 1.0;
+                    }
+                    if (pr.ContainsKey("minPriceCurrency")) {
+                        cfg.Pricing.MinPriceCurrency = PricingConfig.NormalizeCurrency(Convert.ToString(pr["minPriceCurrency"]));
+                    } else {
+                        cfg.Pricing.MinPriceCurrency = "chaos";
+                    }
                     if (pr.ContainsKey("lookupUniquePricesLive")) cfg.Pricing.LookupUniquePricesLive = Convert.ToBoolean(pr["lookupUniquePricesLive"]);
                 }
             }
@@ -1882,6 +1905,8 @@ Item Level: 79
 
                 var pr = root.ContainsKey("pricing") ? root["pricing"] as Dictionary<string, object> : null;
                 if (pr == null) { pr = new Dictionary<string, object>(); root["pricing"] = pr; }
+                pr["minPriceValue"] = Math.Round(cfg.Pricing.MinPriceValue > 0 ? cfg.Pricing.MinPriceValue : 1.0, 2);
+                pr["minPriceCurrency"] = PricingConfig.NormalizeCurrency(cfg.Pricing.MinPriceCurrency);
                 pr["minPriceChaos"] = Math.Round(cfg.Pricing.MinPriceChaos, 2);
 
                 string rawJson = Json.Serialize(root);

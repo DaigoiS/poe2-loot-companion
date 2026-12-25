@@ -34,6 +34,8 @@
     "refreshSnapshotOnToggle": true
   },
   "pricing": {
+    "minPriceValue": 1,
+    "minPriceCurrency": "chaos",
     "minPriceChaos": 1,
     "lookupUniquePricesLive": true
   },

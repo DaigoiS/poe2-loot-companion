@@ -11,7 +11,8 @@ namespace Poe2LootCompanion {
         private readonly Action _requestExitForUpdate;
         private ComboBox _cmbLang;
         private CheckBox _chkGfnMode;
-        private NumericUpDown _numMinChaos;
+        private NumericUpDown _numMinPrice;
+        private ComboBox _cmbMinCurrency;
         private readonly Dictionary<string, TextBox> _hkBoxes = new Dictionary<string, TextBox>();
         private Label _lblError;
         private Button _btnUpdate;
@@ -95,30 +96,41 @@ namespace Poe2LootCompanion {
             grpGen.Controls.Add(_cmbLang);
 
             grpGen.Controls.Add(new Label {
-                Text = UiText.T("Minimum Price (Chaos):", "Минимальная цена (Chaos):"),
+                Text = UiText.T("Min Price (< is Junk):", "Мин. цена (ниже — мусор):"),
                 ForeColor = TextLight,
                 Location = new Point(14, 52),
-                Size = new Size(190, 22)
+                Size = new Size(195, 22)
             });
-            _numMinChaos = new NumericUpDown {
+            _numMinPrice = new NumericUpDown {
                 DecimalPlaces = 1,
-                Increment = 0.5M,
+                Increment = 1.0M,
                 Minimum = 0.1M,
-                Maximum = 500.0M,
+                Maximum = 10000.0M,
                 BackColor = InputDark,
                 ForeColor = GoldAccent,
                 Location = new Point(214, 49),
-                Size = new Size(92, 24)
+                Size = new Size(84, 24)
             };
-            grpGen.Controls.Add(_numMinChaos);
+            grpGen.Controls.Add(_numMinPrice);
 
-            grpGen.Controls.Add(new Label {
-                Text = UiText.T("Below this -> Junk", "Дешевле — сразу «Мусор»"),
-                ForeColor = TextMuted,
-                Font = new Font("Segoe UI", 8.4f),
-                Location = new Point(312, 53),
-                AutoSize = true
-            });
+            _cmbMinCurrency = new ComboBox {
+                DropDownStyle = ComboBoxStyle.DropDownList,
+                BackColor = InputDark,
+                ForeColor = TextLight,
+                FlatStyle = FlatStyle.Flat,
+                Location = new Point(304, 48),
+                Size = new Size(138, 26)
+            };
+            _cmbMinCurrency.Items.Add("Exalted Orb");
+            _cmbMinCurrency.Items.Add("Chaos Orb");
+            _cmbMinCurrency.Items.Add("Divine Orb");
+            _cmbMinCurrency.SelectedIndexChanged += (s, ev) => {
+                // Use finer step (0.1) for Divine Orb, 0.5 for Chaos, 1 for Exalted
+                if (_cmbMinCurrency.SelectedIndex == 2) _numMinPrice.Increment = 0.1M;
+                else if (_cmbMinCurrency.SelectedIndex == 1) _numMinPrice.Increment = 0.5M;
+                else _numMinPrice.Increment = 1.0M;
+            };
+            grpGen.Controls.Add(_cmbMinCurrency);
 
             _chkGfnMode = new CheckBox {
                 Text = UiText.T("GeForce NOW cloud mode (enable F2 OCR / fallback)", "Режим облака GeForce NOW (включить OCR по F2 / фоллбэк)"),
@@ -243,11 +255,15 @@ namespace Poe2LootCompanion {
             else if (lang == "auto") _cmbLang.SelectedIndex = 2;
             else _cmbLang.SelectedIndex = 1;
 
-            decimal minC = 1.0M;
+            decimal minVal = 1.0M;
+            string minCurr = "chaos";
             if (_config.Pricing != null) {
-                minC = Math.Max(0.1M, Math.Min(500.0M, (decimal)_config.Pricing.MinPriceChaos));
+                double rawVal = _config.Pricing.MinPriceValue > 0 ? _config.Pricing.MinPriceValue : _config.Pricing.MinPriceChaos;
+                minVal = Math.Max(0.1M, Math.Min(10000.0M, (decimal)rawVal));
+                minCurr = PricingConfig.NormalizeCurrency(_config.Pricing.MinPriceCurrency);
             }
-            _numMinChaos.Value = minC;
+            _numMinPrice.Value = minVal;
+            _cmbMinCurrency.SelectedIndex = minCurr == "exalted" ? 0 : (minCurr == "divine" ? 2 : 1);
             _chkGfnMode.Checked = _config.Overlay == null || _config.Overlay.GfnOcrFallback;
 
             var hk = _config.Hotkeys ?? new HotkeyConfig();
@@ -273,7 +289,8 @@ namespace Poe2LootCompanion {
             _hkBoxes["stashGrid"].Text = def.ToggleStashGrid;
             _hkBoxes["settings"].Text = def.OpenSettings;
             _hkBoxes["exit"].Text = def.Exit;
-            _numMinChaos.Value = 1.0M;
+            _numMinPrice.Value = 1.0M;
+            _cmbMinCurrency.SelectedIndex = 1; // Chaos Orb
             _lblError.ForeColor = TextMuted;
             _lblError.Text = UiText.T("Hotkeys reset to defaults.", "Горячие клавиши сброшены на значения по умолчанию.");
         }
@@ -422,7 +439,10 @@ namespace Poe2LootCompanion {
 
             _config.GameLanguage = _cmbLang.SelectedIndex == 0 ? "ru" : (_cmbLang.SelectedIndex == 2 ? "auto" : "en");
             if (_config.Pricing == null) _config.Pricing = new PricingConfig();
-            _config.Pricing.MinPriceChaos = (double)_numMinChaos.Value;
+            string selCurr = _cmbMinCurrency.SelectedIndex == 0 ? "exalted" : (_cmbMinCurrency.SelectedIndex == 2 ? "divine" : "chaos");
+            _config.Pricing.MinPriceValue = (double)_numMinPrice.Value;
+            _config.Pricing.MinPriceCurrency = selCurr;
+            if (selCurr == "chaos") _config.Pricing.MinPriceChaos = (double)_numMinPrice.Value;
             if (_config.Overlay == null) _config.Overlay = new OverlayConfig();
             _config.Overlay.GfnOcrFallback = _chkGfnMode.Checked;
 

@@ -394,8 +394,8 @@ namespace Poe2LootCompanion {
                         ReloadHotkeysFromConfig();
                         InitTrayIcon();
                         Task.Run(() => _tradeService.EnsureUniqueCatalogLoaded());
-                        Logger.Info(string.Format("Settings applied: lang={0}, gfn={1}, minChaos={2:0.#}",
-                            _config.GameLanguage, _config.Overlay.GfnOcrFallback, _config.Pricing.MinPriceChaos));
+                        Logger.Info(string.Format("Settings applied: lang={0}, gfn={1}, minPrice={2}",
+                            _config.GameLanguage, _config.Overlay.GfnOcrFallback, _config.Pricing.FormatThresholdShort()));
                         this.Invalidate();
                     }
                 }
@@ -645,7 +645,12 @@ namespace Poe2LootCompanion {
                             target.PriceSub = string.Format(UiText.T("{0} lots{1}", "{0} лотов{1}"), snap.TotalListings, tolPart);
                             target.ShortSlotTag = medStr;
 
-                            double minChaos = (_config != null && _config.Pricing != null) ? _config.Pricing.MinPriceChaos : 1.0;
+                            double minChaos = (_config != null && _config.Pricing != null)
+                                ? _config.Pricing.GetEffectiveMinChaos(_tradeService.CurrentRates)
+                                : 1.0;
+                            string minLabel = (_config != null && _config.Pricing != null)
+                                ? _config.Pricing.FormatThresholdShort()
+                                : "1c";
                             string openKey = _hkOpenTrade != null ? _hkOpenTrade.Display : "Alt+E";
                             if (target.Verdict == EvalVerdict.Check) {
                                 if (snap.MedianPriceChaos >= minChaos) {
@@ -656,8 +661,8 @@ namespace Poe2LootCompanion {
                                 } else if (snap.TotalListings >= 3) {
                                     target.Verdict = EvalVerdict.Junk;
                                     target.JunkReview = string.Format(UiText.T(
-                                        "Price check: cheap listing (~{0} < {1:0.#}c, {2} lots).",
-                                        "Прайсчек: дешёвый лот (~{0} < {1:0.#}c, {2} лотов)."), medStr, minChaos, snap.TotalListings);
+                                        "Price check: cheap listing (~{0} < {1}, {2} lots).",
+                                        "Прайсчек: дешёвый лот (~{0} < {1}, {2} лотов)."), medStr, minLabel, snap.TotalListings);
                                 }
                             } else if (target.Verdict == EvalVerdict.Craft && snap.IsBaseCraftSearch && snap.MedianPriceChaos >= minChaos * 3.0) {
                                 target.FriendlyTip = string.Format(UiText.T(

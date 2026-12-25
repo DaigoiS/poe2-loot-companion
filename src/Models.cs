@@ -25,7 +25,7 @@ namespace Poe2LootCompanion {
             Overlay = new OverlayConfig();
             Logging = new LoggingConfig();
             Scan = new ScanConfig();
-            Pricing = new PricingConfig { MinPriceChaos = 1.0, LookupUniquePricesLive = true };
+            Pricing = new PricingConfig { MinPriceChaos = 1.0, MinPriceValue = 1.0, MinPriceCurrency = "chaos", LookupUniquePricesLive = true };
             Crafting = new CraftingConfig();
             RareJunk = new RareJunkConfig { MinUsefulModsForCheck = 3 };
             ReferenceResolution = new ResolutionConfig { Width = 1920, Height = 1080 };
@@ -202,7 +202,40 @@ namespace Poe2LootCompanion {
 
     public class PricingConfig {
         public double MinPriceChaos { get; set; }
+        public double MinPriceValue { get; set; }
+        public string MinPriceCurrency { get; set; }
         public bool LookupUniquePricesLive { get; set; }
+
+        public PricingConfig() {
+            MinPriceChaos = 1.0;
+            MinPriceValue = 1.0;
+            MinPriceCurrency = "chaos";
+            LookupUniquePricesLive = true;
+        }
+
+        public static string NormalizeCurrency(string raw) {
+            if (string.IsNullOrEmpty(raw)) return "chaos";
+            string c = raw.Trim().ToLowerInvariant();
+            if (c.StartsWith("ex")) return "exalted";
+            if (c.StartsWith("div")) return "divine";
+            return "chaos";
+        }
+
+        public double GetEffectiveMinChaos(LeagueCurrencyRates rates) {
+            string curr = NormalizeCurrency(MinPriceCurrency);
+            double val = MinPriceValue > 0 ? MinPriceValue : (MinPriceChaos > 0 ? MinPriceChaos : 1.0);
+            var r = rates ?? new LeagueCurrencyRates();
+            return r.ToChaos(val, curr);
+        }
+
+        public string FormatThresholdShort() {
+            string curr = NormalizeCurrency(MinPriceCurrency);
+            double val = MinPriceValue > 0 ? MinPriceValue : (MinPriceChaos > 0 ? MinPriceChaos : 1.0);
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            if (curr == "divine") return string.Format(inv, "{0:0.##} div", val);
+            if (curr == "exalted") return string.Format(inv, "{0:0.##}ex", val);
+            return string.Format(inv, "{0:0.##}c", val);
+        }
     }
 
     public class CraftingConfig {
