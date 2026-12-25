@@ -175,7 +175,7 @@ namespace Poe2LootCompanion {
                 if (appIcon != null) this.Icon = appIcon;
             } catch { }
             this.FormBorderStyle = FormBorderStyle.None;
-            this.ShowInTaskbar = config.Overlay == null || config.Overlay.ShowInTaskbar;
+            this.ShowInTaskbar = false;
             this.TopMost = true;
             this.StartPosition = FormStartPosition.Manual;
             this.Bounds = bounds;
@@ -206,9 +206,9 @@ namespace Poe2LootCompanion {
         protected override CreateParams CreateParams {
             get {
                 CreateParams cp = base.CreateParams;
-                // WS_EX_LAYERED | WS_EX_TRANSPARENT (click-through) | WS_EX_TOPMOST | WS_EX_NOACTIVATE
-                // Visible to Discord Screen Share & Discord Overlay (no WS_EX_TOOLWINDOW, no WDA_EXCLUDEFROMCAPTURE)!
-                cp.ExStyle |= 0x00080000 | 0x00000020 | 0x00000008 | 0x08000000;
+                // WS_EX_LAYERED | WS_EX_TRANSPARENT (click-through) | WS_EX_TOPMOST | WS_EX_TOOLWINDOW (hide from Taskbar, Alt+Tab, Task View) | WS_EX_NOACTIVATE
+                cp.ExStyle |= 0x00080000 | 0x00000020 | 0x00000008 | 0x00000080 | 0x08000000;
+                cp.ExStyle &= ~0x00040000; // Strip WS_EX_APPWINDOW
                 return cp;
             }
         }

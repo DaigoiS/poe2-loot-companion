@@ -38,6 +38,7 @@ namespace Poe2LootCompanion {
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
+            this.ShowInTaskbar = false;
             this.StartPosition = FormStartPosition.CenterScreen;
             this.TopMost = true;
             this.BackColor = BgDark;

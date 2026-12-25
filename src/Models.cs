@@ -47,7 +47,7 @@ namespace Poe2LootCompanion {
         public OverlayConfig() {
             ExcludeFromCapture = false;
             HideDuringOcrCapture = true;
-            ShowInTaskbar = true;
+            ShowInTaskbar = false;
             AutoDetectStashGrid = true;
             GfnOcrFallback = true;
             GfnFallbackWaitMs = 180;

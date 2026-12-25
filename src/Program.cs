@@ -110,8 +110,7 @@ namespace Poe2LootCompanion {
                         if (p.Id == cur.Id) { p.Dispose(); continue; }
                         try {
                             Logger.Info("Closing previous poe2-companion instance (PID=" + p.Id + ") to prevent hotkey/port conflicts...");
-                            p.CloseMainWindow();
-                            if (!p.WaitForExit(600)) {
+                            if (!p.CloseMainWindow() || !p.WaitForExit(600)) {
                                 p.Kill();
                                 p.WaitForExit(500);
                             }

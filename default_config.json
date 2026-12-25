@@ -15,7 +15,7 @@
   "overlay": {
     "excludeFromCapture": false,
     "hideDuringOcrCapture": true,
-    "showInTaskbar": true,
+    "showInTaskbar": false,
     "autoDetectStashGrid": true,
     "gfnOcrFallback": false,
     "gfnFallbackWaitMs": 180,
