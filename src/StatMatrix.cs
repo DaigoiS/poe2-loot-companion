@@ -114,10 +114,29 @@ namespace Poe2LootCompanion {
             Entries = new List<StatMatrixEntry>();
         }
 
+        public static string ReadEmbeddedResource(string resourceName) {
+            try {
+                var asm = System.Reflection.Assembly.GetExecutingAssembly();
+                using (var stream = asm.GetManifestResourceStream(resourceName)) {
+                    if (stream == null) return null;
+                    using (var sr = new StreamReader(stream, Encoding.UTF8)) {
+                        return sr.ReadToEnd();
+                    }
+                }
+            } catch {
+                return null;
+            }
+        }
+
         public static StatMatrix Load(string path) {
             var m = new StatMatrix();
-            if (!File.Exists(path)) return m;
-            string raw = File.ReadAllText(path, Encoding.UTF8);
+            string raw = null;
+            if (!string.IsNullOrEmpty(path) && File.Exists(path)) {
+                raw = File.ReadAllText(path, Encoding.UTF8);
+            } else {
+                raw = ReadEmbeddedResource("stat_matrix.json");
+            }
+            if (string.IsNullOrEmpty(raw)) return m;
             var root = Json.DeserializeObject(raw) as Dictionary<string, object>;
             if (root == null) return m;
 

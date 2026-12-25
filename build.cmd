@@ -4,15 +4,16 @@ set CSC=C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe
 set WINMD=C:\Windows\System32\WinMetadata
 set FX=C:\Windows\Microsoft.NET\Framework64\v4.0.30319
 
-if not exist "%~dp0bin" mkdir "%~dp0bin"
-
-"%CSC%" /nologo /optimize+ /target:exe ^
+"%CSC%" /nologo /optimize+ /target:winexe ^
   /win32icon:"%~dp0assets\app.ico" ^
-  /out:"%~dp0bin\poe2-companion.exe" ^
+  /resource:"%~dp0stat_matrix.json",stat_matrix.json ^
+  /resource:"%~dp0default_config.json",default_config.json ^
+  /out:"%~dp0poe2-companion.exe" ^
   /r:System.dll ^
   /r:System.Drawing.dll ^
   /r:System.Windows.Forms.dll ^
   /r:System.Web.Extensions.dll ^
+  /r:System.IO.Compression.FileSystem.dll ^
   /r:"%FX%\System.Runtime.dll" ^
   /r:"%FX%\System.Runtime.WindowsRuntime.dll" ^
   /r:"%WINMD%\Windows.Foundation.winmd" ^
@@ -41,4 +42,4 @@ if errorlevel 1 (
   echo BUILD FAILED!
   exit /b 1
 )
-echo BUILD OK: %~dp0bin\poe2-companion.exe
+echo BUILD OK: %~dp0poe2-companion.exe

@@ -392,7 +392,7 @@ namespace Poe2LootCompanion {
                 try {
                     string baseDir = !string.IsNullOrEmpty(_appBaseDir)
                         ? _appBaseDir
-                        : System.IO.Path.GetFullPath(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".."));
+                        : AppDomain.CurrentDomain.BaseDirectory;
                     AutoUpdater.DownloadAndLaunchInstaller(check, baseDir, status => {
                         try {
                             this.BeginInvoke((Action)(() => {

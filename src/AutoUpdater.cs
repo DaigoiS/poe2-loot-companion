@@ -2,9 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Net;
 using System.Text;
+using System.Threading;
 using System.Web.Script.Serialization;
+using System.Windows.Forms;
 
 namespace Poe2LootCompanion {
     public class ReleaseCheckResult {
@@ -18,6 +21,7 @@ namespace Poe2LootCompanion {
         public string HtmlUrl { get; set; }
         public string AssetUrl { get; set; }
         public string AssetName { get; set; }
+        public bool IsDirectExe { get; set; }
         public string Error { get; set; }
     }
 
@@ -68,6 +72,9 @@ namespace Poe2LootCompanion {
                 res.ReleaseNotes = obj.ContainsKey("body") ? Convert.ToString(obj["body"]) : "";
                 res.HtmlUrl = obj.ContainsKey("html_url") ? Convert.ToString(obj["html_url"]) : ("https://github.com/" + repo + "/releases");
 
+                // Prefer direct standalone .exe asset; fall back to .zip archive for backwards compatibility
+                string exeUrl = null, exeName = null;
+                string zipUrl = null, zipName = null;
                 if (obj.ContainsKey("assets")) {
                     var assets = obj["assets"] as object[];
                     if (assets != null) {
@@ -77,17 +84,27 @@ namespace Poe2LootCompanion {
                             string name = a.ContainsKey("name") ? Convert.ToString(a["name"]) : "";
                             string dl = a.ContainsKey("browser_download_url") ? Convert.ToString(a["browser_download_url"]) : "";
                             if (string.IsNullOrEmpty(dl)) continue;
-                            if (name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) {
-                                res.AssetName = name;
-                                res.AssetUrl = dl;
-                                break;
+                            if (name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && exeUrl == null) {
+                                exeName = name;
+                                exeUrl = dl;
+                            } else if (name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) && zipUrl == null) {
+                                zipName = name;
+                                zipUrl = dl;
                             }
                         }
                     }
                 }
 
-                if (string.IsNullOrEmpty(res.AssetUrl)) {
-                    res.Error = UiText.T("Release " + tag + " has no ZIP asset.", "В релизе " + tag + " не найден ZIP-архив обновления.");
+                if (!string.IsNullOrEmpty(exeUrl)) {
+                    res.AssetName = exeName;
+                    res.AssetUrl = exeUrl;
+                    res.IsDirectExe = true;
+                } else if (!string.IsNullOrEmpty(zipUrl)) {
+                    res.AssetName = zipName;
+                    res.AssetUrl = zipUrl;
+                    res.IsDirectExe = false;
+                } else {
+                    res.Error = UiText.T("Release " + tag + " has no .exe or .zip asset.", "В релизе " + tag + " не найден .exe или .zip файл.");
                     return res;
                 }
 
@@ -108,91 +125,142 @@ namespace Poe2LootCompanion {
             }
         }
 
-        // Downloads the latest portable ZIP, extracts it in %TEMP%, and launches a detached updater script
-        // that waits for this process to close, updates binaries/data (NEVER overwriting config.json or build_profile.json!),
-        // and restarts poe2-companion.exe automatically.
+        // Pure .exe self-updater (ZERO cmd.exe, ZERO .bat/.cmd files, ZERO tar.exe):
+        // Downloads the new poe2-companion.exe into %TEMP% and launches it with --apply-update.
         public static void DownloadAndLaunchInstaller(ReleaseCheckResult release, string appBaseDir, Action<string> onProgress) {
             if (release == null || string.IsNullOrEmpty(release.AssetUrl)) {
-                throw new InvalidOperationException(UiText.T("Missing release archive URL.", "Отсутствует ссылка на архив релиза."));
+                throw new InvalidOperationException(UiText.T("Missing release download URL.", "Отсутствует ссылка на загрузку релиза."));
             }
 
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | (SecurityProtocolType)3072;
             string workDir = Path.Combine(Path.GetTempPath(), "poe2-companion-update-" + Guid.NewGuid().ToString("N").Substring(0, 8));
             Directory.CreateDirectory(workDir);
-            string zipPath = Path.Combine(workDir, "release.zip");
-            string extractDir = Path.Combine(workDir, "extracted");
-            Directory.CreateDirectory(extractDir);
+            string stagedExe = null;
 
             if (onProgress != null) onProgress(UiText.T("Downloading " + release.TagName + "...", "Скачиваю " + release.TagName + "..."));
-            using (var wc = new WebClient()) {
-                wc.Headers.Add("User-Agent", "PoE2-Loot-Companion/" + AppVersion.Current);
-                wc.DownloadFile(release.AssetUrl, zipPath);
-            }
+            if (release.IsDirectExe) {
+                stagedExe = Path.Combine(workDir, "poe2-companion.exe");
+                using (var wc = new WebClient()) {
+                    wc.Headers.Add("User-Agent", "PoE2-Loot-Companion/" + AppVersion.Current);
+                    wc.DownloadFile(release.AssetUrl, stagedExe);
+                }
+            } else {
+                string zipPath = Path.Combine(workDir, "release.zip");
+                string extractDir = Path.Combine(workDir, "extracted");
+                using (var wc = new WebClient()) {
+                    wc.Headers.Add("User-Agent", "PoE2-Loot-Companion/" + AppVersion.Current);
+                    wc.DownloadFile(release.AssetUrl, zipPath);
+                }
+                if (onProgress != null) onProgress(UiText.T("Extracting archive...", "Распаковываю архив..."));
+                ZipFile.ExtractToDirectory(zipPath, extractDir);
 
-            if (onProgress != null) onProgress(UiText.T("Extracting archive...", "Распаковываю архив..."));
-            var tarPsi = new ProcessStartInfo {
-                FileName = "tar.exe",
-                Arguments = "-xf \"" + zipPath + "\" -C \"" + extractDir + "\"",
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardError = true
-            };
-            using (var p = Process.Start(tarPsi)) {
-                string err = p.StandardError.ReadToEnd();
-                p.WaitForExit(30000);
-                if (p.ExitCode != 0) {
-                    throw new Exception(UiText.T("Failed to extract archive: ", "Не удалось распаковать архив: ") + err);
+                string[] candidates = new string[] {
+                    Path.Combine(extractDir, "poe2-companion.exe"),
+                    Path.Combine(extractDir, "poe2-loot-companion", "poe2-companion.exe"),
+                    Path.Combine(extractDir, "poe2-loot-companion", "bin", "poe2-companion.exe"),
+                    Path.Combine(extractDir, "bin", "poe2-companion.exe")
+                };
+                foreach (string c in candidates) {
+                    if (File.Exists(c)) { stagedExe = c; break; }
                 }
             }
 
-            // Locate extracted root (either extracted\poe2-loot-companion\ or extracted\)
-            string srcRoot = extractDir;
-            string nested = Path.Combine(extractDir, "poe2-loot-companion");
-            if (Directory.Exists(nested) && File.Exists(Path.Combine(nested, "bin", "poe2-companion.exe"))) {
-                srcRoot = nested;
-            }
-            if (!File.Exists(Path.Combine(srcRoot, "bin", "poe2-companion.exe"))) {
-                throw new Exception(UiText.T("bin\\poe2-companion.exe not found in downloaded archive.", "В скачанном архиве не найден bin\\poe2-companion.exe."));
+            if (string.IsNullOrEmpty(stagedExe) || !File.Exists(stagedExe)) {
+                throw new Exception(UiText.T("poe2-companion.exe not found in downloaded release.", "В скачанном релизе не найден poe2-companion.exe."));
             }
 
             if (onProgress != null) onProgress(UiText.T("Applying update and restarting...", "Применяю обновление и перезапускаю..."));
             int myPid = Process.GetCurrentProcess().Id;
-            string exePath = Path.Combine(appBaseDir, "bin", "poe2-companion.exe");
-            string batPath = Path.Combine(workDir, "apply_update.cmd");
-
-            var sb = new StringBuilder();
-            sb.AppendLine("@echo off");
-            sb.AppendLine("setlocal");
-            sb.AppendLine("set \"SRC=" + srcRoot + "\"");
-            sb.AppendLine("set \"DST=" + appBaseDir.TrimEnd('\\') + "\"");
-            sb.AppendLine(":waitloop");
-            sb.AppendLine("tasklist /FI \"PID eq " + myPid + "\" 2>nul | find \"" + myPid + "\" >nul");
-            sb.AppendLine("if not errorlevel 1 (");
-            sb.AppendLine("  ping -n 2 127.0.0.1 >nul");
-            sb.AppendLine("  goto waitloop");
-            sb.AppendLine(")");
-            sb.AppendLine("if not exist \"%DST%\\bin\" mkdir \"%DST%\\bin\"");
-            sb.AppendLine("if not exist \"%DST%\\assets\" mkdir \"%DST%\\assets\"");
-            sb.AppendLine("copy /Y \"%SRC%\\bin\\poe2-companion.exe\" \"%DST%\\bin\\poe2-companion.exe\" >nul");
-            sb.AppendLine("if exist \"%SRC%\\stat_matrix.json\" copy /Y \"%SRC%\\stat_matrix.json\" \"%DST%\\stat_matrix.json\" >nul");
-            sb.AppendLine("if exist \"%SRC%\\assets\\app.ico\" copy /Y \"%SRC%\\assets\\app.ico\" \"%DST%\\assets\\app.ico\" >nul");
-            sb.AppendLine("if exist \"%SRC%\\run.cmd\" copy /Y \"%SRC%\\run.cmd\" \"%DST%\\run.cmd\" >nul");
-            sb.AppendLine("if exist \"%SRC%\\README.md\" copy /Y \"%SRC%\\README.md\" \"%DST%\\README.md\" >nul");
-            sb.AppendLine("if not exist \"%DST%\\config.json\" if exist \"%SRC%\\config.json\" copy /Y \"%SRC%\\config.json\" \"%DST%\\config.json\" >nul");
-            sb.AppendLine("start \"\" \"" + exePath + "\"");
-            sb.AppendLine("rmdir /S /Q \"" + workDir + "\" >nul 2>&1");
-            sb.AppendLine("exit /b 0");
-
-            File.WriteAllText(batPath, sb.ToString(), new UTF8Encoding(false));
+            string currentExe = Application.ExecutablePath;
 
             var psi = new ProcessStartInfo {
-                FileName = "cmd.exe",
-                Arguments = "/c \"" + batPath + "\"",
+                FileName = stagedExe,
+                Arguments = string.Format("--apply-update {0} \"{1}\" \"{2}\"", myPid, currentExe, workDir),
                 UseShellExecute = false,
-                CreateNoWindow = true,
-                WindowStyle = ProcessWindowStyle.Hidden
+                CreateNoWindow = true
             };
             Process.Start(psi);
+        }
+
+        // Executed by the temporary downloaded .exe: waits for the old process to exit,
+        // replaces the target .exe (and external stat_matrix.json if present, preserving config.json & build_profile.json),
+        // then starts the updated .exe with --cleanup-update.
+        public static int RunApplyUpdateMode(string[] args) {
+            if (args == null || args.Length < 4) return 1;
+            int oldPid;
+            if (!int.TryParse(args[1], out oldPid)) oldPid = 0;
+            string targetExe = args[2];
+            string workDir = args[3];
+
+            if (oldPid > 0) {
+                try {
+                    using (var oldProc = Process.GetProcessById(oldPid)) {
+                        oldProc.WaitForExit(15000);
+                    }
+                } catch { }
+            }
+
+            string selfExe = Application.ExecutablePath;
+            string targetDir = Path.GetDirectoryName(targetExe);
+            if (!string.IsNullOrEmpty(targetDir) && !Directory.Exists(targetDir)) {
+                Directory.CreateDirectory(targetDir);
+            }
+
+            bool copied = false;
+            Exception lastErr = null;
+            for (int attempt = 0; attempt < 25; attempt++) {
+                try {
+                    File.Copy(selfExe, targetExe, true);
+                    copied = true;
+                    break;
+                } catch (Exception ex) {
+                    lastErr = ex;
+                    Thread.Sleep(250);
+                }
+            }
+
+            if (!copied) {
+                MessageBox.Show(
+                    "Failed to replace " + targetExe + ":\n" + (lastErr != null ? lastErr.Message : "Access denied"),
+                    "PoE2 Loot Companion Update",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return 1;
+            }
+
+            // If user keeps an external stat_matrix.json alongside the .exe, refresh it from the updated embedded resource
+            try {
+                string extMatrix = Path.Combine(targetDir, "stat_matrix.json");
+                string embeddedMatrix = StatMatrix.ReadEmbeddedResource("stat_matrix.json");
+                if (File.Exists(extMatrix) && !string.IsNullOrEmpty(embeddedMatrix)) {
+                    File.WriteAllText(extMatrix, embeddedMatrix, new UTF8Encoding(false));
+                }
+            } catch { }
+
+            try {
+                Process.Start(new ProcessStartInfo {
+                    FileName = targetExe,
+                    Arguments = "--cleanup-update \"" + workDir + "\"",
+                    UseShellExecute = false
+                });
+            } catch { }
+            return 0;
+        }
+
+        public static void CleanupUpdateDirAsync(string workDir) {
+            if (string.IsNullOrEmpty(workDir)) return;
+            System.Threading.Tasks.Task.Run(() => {
+                for (int i = 0; i < 15; i++) {
+                    try {
+                        if (Directory.Exists(workDir)) {
+                            Directory.Delete(workDir, true);
+                        }
+                        return;
+                    } catch {
+                        Thread.Sleep(400);
+                    }
+                }
+            });
         }
 
         public static string NormalizeVersion(string raw) {

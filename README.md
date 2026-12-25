@@ -16,11 +16,10 @@ Built as a single self-contained C# executable with zero NuGet dependencies, com
 
 ## Quick Start
 
-1. Download `poe2-loot-companion-portable.zip` from the [latest release](https://github.com/DaigoiS/poe2-loot-companion/releases/latest).
-2. Extract to any folder (e.g. `C:\Tools\poe2-loot-companion`).
-3. Run `run.cmd` (no .NET SDK or external runtime install required).
-   - If Path of Exile 2 or GeForce NOW runs elevated (as Administrator), run `run.cmd` as Administrator so Windows delivers global hotkeys across UIPI boundaries.
-4. To update later, open Settings (`Alt+S`) → **Update** (or right-click tray icon → **Check for updates**); binaries and `stat_matrix.json` update in place while `config.json` and `build_profile.json` stay untouched.
+1. Download **`poe2-companion.exe`** from the [latest release](https://github.com/DaigoiS/poe2-loot-companion/releases/latest) (single standalone executable, no `.cmd` scripts or console window).
+2. Place `poe2-companion.exe` in any folder (e.g. `C:\Tools\poe2-loot-companion`) and double-click it. On first launch it auto-creates `config.json` next to itself and uses its embedded `stat_matrix.json` (no .NET SDK or external runtime install required).
+   - If Path of Exile 2 or GeForce NOW runs elevated (as Administrator), run `poe2-companion.exe` as Administrator so Windows delivers global hotkeys across UIPI boundaries.
+3. To update later, open Settings (`Alt+S`) → **Update** (or right-click tray icon → **Check for updates**); the new `poe2-companion.exe` self-updates in place (no `cmd.exe`/`.bat` scripts) while `config.json` and `build_profile.json` stay untouched.
 
 ### Local PoE 2 vs. GeForce NOW
 
@@ -68,12 +67,12 @@ Requires Windows 10/11 (uses the system `C:\Windows\Microsoft.NET\Framework64\v4
 build.cmd
 ```
 
-Produces `bin\poe2-companion.exe`.
+Produces standalone `poe2-companion.exe` (with embedded icon, `stat_matrix.json`, and `default_config.json`).
 
 Run the offline parser, crafting, `StatMatrix`, currency-conversion, and EN/RU clipboard regression suite (same gate used by CI):
 
 ```cmd
-bin\poe2-companion.exe --test-parser-cases
+poe2-companion.exe --test-parser-cases
 ```
 
 Daily runtime logs are written to `logs\companion_YYYY-MM-DD.log`.

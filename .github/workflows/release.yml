@@ -38,45 +38,26 @@ jobs:
           "@
           Set-Content -Path "src\AppVersion.cs" -Value $content -Encoding UTF8
 
-      - name: Build poe2-companion.exe (.NET Framework 4.8)
+      - name: Build standalone poe2-companion.exe (.NET Framework 4.8 winexe)
         shell: cmd
         run: build.cmd
 
       - name: Run parser & StatMatrix regression tests
         shell: cmd
-        run: bin\poe2-companion.exe --test-parser-cases
+        run: poe2-companion.exe --test-parser-cases
 
-      - name: Package clean portable archive (no personal build/rules)
+      - name: Package portable zip (backwards-compatible with older auto-updaters)
         shell: pwsh
         run: |
           $stage = Join-Path $env:RUNNER_TEMP "portable_stage\poe2-loot-companion"
           if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
           New-Item -ItemType Directory -Path (Join-Path $stage "bin") -Force | Out-Null
-          New-Item -ItemType Directory -Path (Join-Path $stage "assets") -Force | Out-Null
 
-          Copy-Item "bin\poe2-companion.exe" (Join-Path $stage "bin\poe2-companion.exe")
+          Copy-Item "poe2-companion.exe" (Join-Path $stage "poe2-companion.exe")
+          Copy-Item "poe2-companion.exe" (Join-Path $stage "bin\poe2-companion.exe")
           Copy-Item "stat_matrix.json" (Join-Path $stage "stat_matrix.json")
-          Copy-Item "run.cmd" (Join-Path $stage "run.cmd")
+          Copy-Item "default_config.json" (Join-Path $stage "config.json")
           Copy-Item "README.md" (Join-Path $stage "README.md")
-          if (Test-Path "assets\app.ico") {
-            Copy-Item "assets\app.ico" (Join-Path $stage "assets\app.ico")
-          }
-
-          # Generate clean portable config.json (EN local mode by default, switchable to RU in Alt+S)
-          $cfg = Get-Content "config.json" -Raw -Encoding UTF8 | ConvertFrom-Json
-          $cfg.gameLanguage = "en"
-          if ($null -eq $cfg.PSObject.Properties["updateRepo"]) {
-            $cfg | Add-Member -NotePropertyName "updateRepo" -NotePropertyValue "${{ github.repository }}"
-          } else {
-            $cfg.updateRepo = "${{ github.repository }}"
-          }
-          if ($null -ne $cfg.overlay) {
-            $cfg.overlay.gfnOcrFallback = $false
-            $cfg.overlay.autoHoldAltOnF2 = $true
-          }
-          $cfg.rules = @()
-          $cfgJson = $cfg | ConvertTo-Json -Depth 10
-          [System.IO.File]::WriteAllText((Join-Path $stage "config.json"), $cfgJson + "`n", (New-Object System.Text.UTF8Encoding($false)))
 
           $zipPath = Join-Path $PWD "poe2-loot-companion-portable.zip"
           if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
@@ -88,6 +69,7 @@ jobs:
         shell: cmd
         run: |
           gh release create "${{ steps.ver.outputs.TAG }}" ^
+            poe2-companion.exe ^
             poe2-loot-companion-portable.zip ^
             --title "PoE2 Loot Companion ${{ steps.ver.outputs.TAG }}" ^
             --generate-notes ^

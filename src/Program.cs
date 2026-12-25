@@ -11,8 +11,25 @@ namespace Poe2LootCompanion {
     static class Program {
         private static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = 16 * 1024 * 1024 };
 
+        [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+        private static extern bool AttachConsole(int dwProcessId);
+
         [STAThread]
         static int Main(string[] args) {
+            // Pure .exe self-updater entrypoints (no cmd.exe / .bat scripts!)
+            if (args.Length >= 1 && args[0] == "--apply-update") {
+                return AutoUpdater.RunApplyUpdateMode(args);
+            }
+            if (args.Length >= 2 && args[0] == "--cleanup-update") {
+                AutoUpdater.CleanupUpdateDirAsync(args[1]);
+                args = new string[0];
+            }
+
+            bool isCliTestMode = args.Length >= 1 && (args[0] == "--test-clipboard" || args[0] == "--test-multislot" || args[0] == "--test-gfn-shot" || args[0] == "--test-regression" || args[0] == "--test-parser-cases" || args[0] == "--benchmark" || args[0] == "--debug-replay" || args[0] == "--test-smart-pricecheck");
+            if (isCliTestMode && !Console.IsOutputRedirected) {
+                try { AttachConsole(-1); } catch { }
+            }
+
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
             string configPath = Path.Combine(baseDir, "config.json");
             if (!File.Exists(configPath)) {
@@ -20,18 +37,26 @@ namespace Poe2LootCompanion {
                 if (File.Exists(parentCfg)) {
                     configPath = parentCfg;
                     baseDir = Path.GetDirectoryName(parentCfg);
+                } else {
+                    // Standalone single-exe first run: extract default_config.json right next to poe2-companion.exe!
+                    string embeddedCfg = StatMatrix.ReadEmbeddedResource("default_config.json");
+                    if (!string.IsNullOrEmpty(embeddedCfg)) {
+                        try {
+                            File.WriteAllText(configPath, embeddedCfg, new UTF8Encoding(false));
+                        } catch { }
+                    }
                 }
             }
 
             if (!File.Exists(configPath)) {
-                Console.Error.WriteLine("ERROR: config.json not found at " + configPath);
+                if (isCliTestMode) Console.Error.WriteLine("ERROR: config.json not found at " + configPath);
+                else MessageBox.Show("config.json could not be created at:\n" + configPath, "PoE2 Loot Companion", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 1;
             }
 
             AppConfig config = LoadConfig(configPath);
             UiText.SetLanguage(config.GameLanguage);
-            bool isTestMode = args.Length >= 1 && (args[0] == "--test-clipboard" || args[0] == "--test-multislot" || args[0] == "--test-gfn-shot" || args[0] == "--test-regression" || args[0] == "--test-parser-cases" || args[0] == "--benchmark" || args[0] == "--debug-replay" || args[0] == "--test-smart-pricecheck");
-            Logger.Init(baseDir, (config.Logging == null || config.Logging.Enabled) && (args.Length == 0 || args[0] != "--debug-replay"), isTestMode);
+            Logger.Init(baseDir, (config.Logging == null || config.Logging.Enabled) && (args.Length == 0 || args[0] != "--debug-replay"), isCliTestMode);
 
             var tradeService = new TradeService(baseDir, config.GameLanguage);
             var ocr = new OcrEngineWrapper();
