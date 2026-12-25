@@ -1291,7 +1291,8 @@ Item Level: 79
                 if (!string.IsNullOrEmpty(tc.ExpTitleNotEq) && string.Equals(parsed.Title, tc.ExpTitleNotEq, StringComparison.OrdinalIgnoreCase)) {
                     err += "BAD_TITLE(" + parsed.Title + ") ";
                 }
-                if (tc.ExpBuildFit.HasValue && (eval.BuildFit == null || eval.BuildFit.Grade != tc.ExpBuildFit.Value)) {
+                if (buildProfile != null && buildProfile.Enabled && tc.ExpBuildFit.HasValue &&
+                    (eval.BuildFit == null || eval.BuildFit.Grade != tc.ExpBuildFit.Value)) {
                     err += string.Format("BUILD({0}!={1}) ", eval.BuildFit != null ? eval.BuildFit.Grade.ToString() : "null", tc.ExpBuildFit.Value);
                 }
                 bool ok = string.IsNullOrEmpty(err);
