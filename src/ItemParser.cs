@@ -84,9 +84,9 @@ namespace Poe2LootCompanion {
                 case "BELT": w = 2; h = 1; break;
                 case "FLASK": w = 1; h = 2; break;
                 case "WAND":
-                case "SCEPTRE":
                 case "DAGGER":
                 case "CLAW": w = 1; h = 3; break;
+                case "SPEAR": w = 1; h = 4; break;
                 case "HELMET":
                 case "GLOVES":
                 case "BOOTS":
@@ -96,14 +96,14 @@ namespace Poe2LootCompanion {
                 case "BODY ARMOUR":
                 case "SHIELD":
                 case "QUIVER":
+                case "SCEPTRE":
                 case "ONE HAND MACE":
                 case "ONE HAND SWORD":
                 case "ONE HAND AXE":
                 case "MACE":
                 case "SWORD":
                 case "AXE":
-                case "FLAIL":
-                case "SPEAR": w = 2; h = 3; break;
+                case "FLAIL": w = 2; h = 3; break;
                 case "BOW":
                 case "CROSSBOW":
                 case "STAFF":
@@ -1172,6 +1172,10 @@ namespace Poe2LootCompanion {
 
             MatrixAssessment matrix = statMatrix != null ? statMatrix.Assess(item) : new MatrixAssessment();
             best.Matrix = matrix;
+            if (matrix != null && matrix.ScoredMods != null && matrix.ScoredMods.Count > usefulCount) {
+                usefulCount = matrix.ScoredMods.Count;
+                best.UsefulModCount = usefulCount;
+            }
             if (buildProfile != null && buildProfile.Enabled) {
                 best.BuildFit = buildProfile.Assess(item);
             }

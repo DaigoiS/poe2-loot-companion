@@ -1412,21 +1412,85 @@ Item Level: 79
 +126 к максимуму здоровья
 +38% к сопротивлению огню
 +36% к сопротивлению холоду
-15% увеличение радиуса обзора", ItemRarity.Rare, "GLOVES", EvalVerdict.Check)
+15% увеличение радиуса обзора", ItemRarity.Rare, "GLOVES", EvalVerdict.Check),
+
+                Tuple.Create("RU_Clip_AuraSpirit_Sceptre_Check",
+@"Класс предмета: Скипетры
+Редкость: Редкий
+Моровый давитель
+Скипетр стоика
+--------
+Требования:
+Уровень: 48
+--------
+Уровень предмета: 82
+--------
+Союзники в вашем присутствии наносят от 17 до 30 дополнительного урона от огня атаками
+29% увеличение духа
++34 к максимуму маны
+52% увеличение духа
+54% повышение скорости регенерации маны
+34% увеличение дополнительного критического урона союзников в вашем присутствии
+Союзники в вашем присутствии имеют 27% увеличение шанса критического удара", ItemRarity.Rare, "SCEPTRE", EvalVerdict.Check),
+
+                Tuple.Create("RU_Clip_Amulet_CritDmgGlobal_Check",
+@"Класс предмета: Амулеты
+Редкость: Редкий
+Нежелающий шнурок
+Золотой амулет
+--------
+Требования:
+Уровень: 43
+--------
+Уровень предмета: 81
+--------
+17% повышение редкости найденных предметов (собственное)
+--------
+38% увеличение уклонения
++4 ко всем характеристикам
+27% увеличение бонуса к критическому урону
++1 к уровню всех камней умений чар", ItemRarity.Rare, "AMULET", EvalVerdict.Check)
             };
 
             foreach (var rt in ruClipboardTests) {
                 var rp = ClipboardItemParser.ParseClipboardText(rt.Item2);
                 var re = ItemParser.EvaluateItem(rp, rules, config, null, statMatrix, "StashNormal", 0, 0, 1, 1, Rectangle.Empty, null);
                 bool rOk = rp.IsRussian && rp.Rarity == rt.Item3 && rp.Category == rt.Item4 && re.Verdict == rt.Item5;
+                if (rt.Item1 == "RU_Clip_AuraSpirit_Sceptre_Check" && (re.UsefulModCount < 4 || re.Matrix == null || re.Matrix.ScoredMods.Count < 4)) {
+                    rOk = false;
+                }
+                if (rt.Item1 == "RU_Clip_Amulet_CritDmgGlobal_Check" && re.Reason.IndexOf("(Jewel)", StringComparison.OrdinalIgnoreCase) >= 0) {
+                    rOk = false;
+                }
                 if (!rOk) {
-                    Console.WriteLine(string.Format("[FAIL] {0} | ru={1} rarity={2}!={3} cat={4}!={5} verdict={6}!={7} reason={8}",
-                        rt.Item1, rp.IsRussian, rp.Rarity, rt.Item3, rp.Category, rt.Item4, re.Verdict, rt.Item5, re.Reason));
+                    Console.WriteLine(string.Format("[FAIL] {0} | ru={1} rarity={2}!={3} cat={4}!={5} verdict={6}!={7} useful={8} reason={9}",
+                        rt.Item1, rp.IsRussian, rp.Rarity, rt.Item3, rp.Category, rt.Item4, re.Verdict, rt.Item5, re.UsefulModCount, re.Reason));
                     return 1;
                 }
                 Console.WriteLine(string.Format("[PASS] {0,-42} | RU {1,-6} {2,-14} iLvl={3} -> {4,-6} ({5})",
                     rt.Item1, rp.Rarity, rp.Category, rp.ItemLevel, re.Verdict, re.Reason));
             }
+
+            // Verify Magic prefixed/suffixed official base extraction (fixes Craft base HTTP 400 on 'Большой меч полудня')
+            if (tradeService != null) {
+                string ruBase, enBase;
+                bool okRuBase = tradeService.TryMatchOfficialBaseType("Большой меч полудня", true, out ruBase);
+                bool okEnBase = tradeService.TryMatchOfficialBaseType("Unassailable Amber Amulet of Immortality", false, out enBase);
+                if (!okRuBase || ruBase != "Большой меч" || !okEnBase || enBase != "Amber Amulet") {
+                    Console.WriteLine(string.Format("[FAIL] MagicBase_Extraction | ru={0}('{1}') en={2}('{3}')", okRuBase, ruBase, okEnBase, enBase));
+                    return 1;
+                }
+                Console.WriteLine(string.Format("[PASS] MagicBase_Extraction                     | RU='{0}', EN='{1}' (no HTTP 400)", ruBase, enBase));
+            }
+
+            int spW, spH, scW, scH;
+            ItemParser.GetCategorySlotSize("SPEAR", out spW, out spH);
+            ItemParser.GetCategorySlotSize("SCEPTRE", out scW, out scH);
+            if (spW != 1 || spH != 4 || scW != 2 || scH != 3) {
+                Console.WriteLine(string.Format("[FAIL] CategorySlotSize_SpearSceptre | spear={0}x{1} sceptre={2}x{3}", spW, spH, scW, scH));
+                return 1;
+            }
+            Console.WriteLine("[PASS] CategorySlotSize_SpearSceptre            | SPEAR=1x4, SCEPTRE=2x3");
 
             int passed = 0, failed = 0;
             Console.WriteLine("=== PARSER, CRAFTING & BUILD-FIT REGRESSION SUITE (" + cases.Length + " REAL LOG CASES) ===");

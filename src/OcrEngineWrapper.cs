@@ -934,6 +934,16 @@ namespace Poe2LootCompanion {
                     int nMaxC = bMaxC / 2;
                     int nMinR = bMinR / 2;
                     int nMaxR = bMaxR / 2;
+                    int nCurC = curC / 2;
+                    int nCurR = curR / 2;
+                    while (nMaxC - nMinC + 1 > 2) {
+                        if (Math.Abs(nMaxC - nCurC) >= Math.Abs(nMinC - nCurC)) nMaxC--;
+                        else nMinC++;
+                    }
+                    while (nMaxR - nMinR + 1 > 4) {
+                        if (Math.Abs(nMaxR - nCurR) >= Math.Abs(nMinR - nCurR)) nMaxR--;
+                        else nMinR++;
+                    }
                     outCol = nMinC;
                     outRow = nMinR;
                     outSpanW = nMaxC - nMinC + 1;
@@ -951,6 +961,24 @@ namespace Poe2LootCompanion {
                     return true;
                 }
             }
+
+            // Clamp to maximum valid PoE2 item dimensions (no item exceeds 2x4 cells in Inventory or Quad Stash!)
+            while (bMaxC - bMinC + 1 > 2) {
+                double leftAvg = 0, rightAvg = 0;
+                for (int r = bMinR; r <= bMaxR; r++) { leftAvg += score[r, bMinC]; rightAvg += score[r, bMaxC]; }
+                if (bMaxC > curC && (bMinC == curC || rightAvg <= leftAvg)) bMaxC--;
+                else if (bMinC < curC) bMinC++;
+                else bMaxC--;
+            }
+            while (bMaxR - bMinR + 1 > 4) {
+                double topAvg = 0, botAvg = 0;
+                for (int c = bMinC; c <= bMaxC; c++) { topAvg += score[bMinR, c]; botAvg += score[bMaxR, c]; }
+                if (bMaxR > curR && (bMinR == curR || botAvg <= topAvg)) bMaxR--;
+                else if (bMinR < curR) bMinR++;
+                else bMaxR--;
+            }
+            subW = bMaxC - bMinC + 1;
+            subH = bMaxR - bMinR + 1;
 
             outCol = bMinC;
             outRow = bMinR;
