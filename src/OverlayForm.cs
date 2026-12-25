@@ -115,6 +115,9 @@ namespace Poe2LootCompanion {
 
         private DateTime _lastClipProcessedUtc = DateTime.MinValue;
         private string _lastClipHash = null;
+        private Point _lastClipCursor = Point.Empty;
+        private string _lastOpenedTradeUrl = null;
+        private DateTime _lastOpenedTradeUtc = DateTime.MinValue;
         private Point _pendingCursor = Point.Empty;
         private DateTime _pendingTriggerUtc = DateTime.MinValue;
         private int _triggerSeq = 0;
@@ -437,7 +440,7 @@ namespace Poe2LootCompanion {
                     bool ctrlDown = (GetAsyncKeyState(VK_CONTROL) & 0x8000) != 0;
                     bool shiftDown = (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0;
 
-                    if (_hkOcr != null && _hkOcr.Matches(vkCode, altDown, ctrlDown, shiftDown)) {
+                    if (_overlayVisible && _hkOcr != null && _hkOcr.Matches(vkCode, altDown, ctrlDown, shiftDown)) {
                         _swallowedVks.Add(vkCode);
                         if (AllowActionDebounce(HK_F2_CHECK, 260)) {
                             POINT pt;
@@ -450,7 +453,7 @@ namespace Poe2LootCompanion {
                             } catch { }
                         }
                         return (IntPtr)1;
-                    } else if (_hkClip != null && _hkClip.Matches(vkCode, altDown, ctrlDown, shiftDown)) {
+                    } else if (_overlayVisible && _hkClip != null && _hkClip.Matches(vkCode, altDown, ctrlDown, shiftDown)) {
                         _swallowedVks.Add(vkCode);
                         if (AllowActionDebounce(HK_CHECK_ITEM, 260)) {
                             try {
@@ -461,17 +464,17 @@ namespace Poe2LootCompanion {
                             } catch { }
                         }
                         return (IntPtr)1;
-                    } else if (_hkPriceCheck != null && _hkPriceCheck.Matches(vkCode, altDown, ctrlDown, shiftDown)) {
+                    } else if (_overlayVisible && _hkPriceCheck != null && _hkPriceCheck.Matches(vkCode, altDown, ctrlDown, shiftDown)) {
                         _swallowedVks.Add(vkCode);
-                        if (AllowActionDebounce(HK_PRICE_CHECK, 320)) {
+                        if (AllowActionDebounce(HK_PRICE_CHECK, 400)) {
                             try {
                                 this.BeginInvoke((Action)(() => TriggerSmartPriceCheck("Hook " + _hkPriceCheck.Display, false)));
                             } catch { }
                         }
                         return (IntPtr)1;
-                    } else if (_hkOpenTrade != null && _hkOpenTrade.Matches(vkCode, altDown, ctrlDown, shiftDown)) {
+                    } else if (_overlayVisible && _hkOpenTrade != null && _hkOpenTrade.Matches(vkCode, altDown, ctrlDown, shiftDown)) {
                         _swallowedVks.Add(vkCode);
-                        if (AllowActionDebounce(HK_OPEN_TRADE, 320)) {
+                        if (AllowActionDebounce(HK_OPEN_TRADE, 1500)) {
                             try {
                                 this.BeginInvoke((Action)(() => TriggerSmartPriceCheck("Hook " + _hkOpenTrade.Display, true)));
                             } catch { }
@@ -485,7 +488,7 @@ namespace Poe2LootCompanion {
                             } catch { }
                         }
                         return (IntPtr)1;
-                    } else if (_hkClear != null && _hkClear.Matches(vkCode, altDown, ctrlDown, shiftDown)) {
+                    } else if (_overlayVisible && _hkClear != null && _hkClear.Matches(vkCode, altDown, ctrlDown, shiftDown)) {
                         _swallowedVks.Add(vkCode);
                         if (AllowActionDebounce(HK_CLEAR, 260)) {
                             try {
@@ -493,7 +496,7 @@ namespace Poe2LootCompanion {
                             } catch { }
                         }
                         return (IntPtr)1;
-                    } else if (_hkToggleStash != null && _hkToggleStash.Matches(vkCode, altDown, ctrlDown, shiftDown)) {
+                    } else if (_overlayVisible && _hkToggleStash != null && _hkToggleStash.Matches(vkCode, altDown, ctrlDown, shiftDown)) {
                         _swallowedVks.Add(vkCode);
                         if (AllowActionDebounce(HK_TOGGLE_STASH, 260)) {
                             try {
@@ -566,9 +569,7 @@ namespace Poe2LootCompanion {
         }
 
         private void TriggerSmartPriceCheck(string source, bool openInBrowserAfter) {
-            if (!_overlayVisible) {
-                _overlayVisible = true;
-            }
+            if (!_overlayVisible) return;
             CellEvalResult target;
             lock (_lock) {
                 target = _lastEval;
@@ -600,7 +601,15 @@ namespace Poe2LootCompanion {
             ExecuteSmartPriceCheckOnEval(target, openInBrowserAfter);
         }
 
-        private static void OpenTradeUrlInBrowser(string url, string source) {
+        private void OpenTradeUrlInBrowser(string url, string source) {
+            if (string.IsNullOrEmpty(url)) return;
+            DateTime now = DateTime.UtcNow;
+            if (string.Equals(url, _lastOpenedTradeUrl, StringComparison.Ordinal) &&
+                (now - _lastOpenedTradeUtc).TotalMilliseconds < 2000) {
+                return;
+            }
+            _lastOpenedTradeUrl = url;
+            _lastOpenedTradeUtc = now;
             try {
                 Logger.Info(source + " -> opening Trade URL: " + url);
                 System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
@@ -737,14 +746,14 @@ namespace Poe2LootCompanion {
             if (m.Msg == WM_HOTKEY && !_settingsOpen) {
                 int id = m.WParam.ToInt32();
                 if (id == HK_F2_CHECK) {
-                    if (AllowActionDebounce(HK_F2_CHECK, 260)) {
+                    if (_overlayVisible && AllowActionDebounce(HK_F2_CHECK, 260)) {
                         Logger.Info("WM_HOTKEY " + _hkOcr.Display + " -> direct GFN OCR check");
                         POINT pt;
                         Point cur = GetCursorPos(out pt) ? new Point(pt.X, pt.Y) : Point.Empty;
                         RunSingleShotGfnOcr(cur);
                     }
                 } else if (id == HK_CHECK_ITEM) {
-                    if (AllowActionDebounce(HK_CHECK_ITEM, 260)) {
+                    if (_overlayVisible && AllowActionDebounce(HK_CHECK_ITEM, 260)) {
                         Logger.Info("WM_HOTKEY " + _hkClip.Display + " -> clipboard/hybrid check");
                         TriggerSingleItemCopy();
                     }
@@ -753,11 +762,11 @@ namespace Poe2LootCompanion {
                         ToggleOverlayVisibility("WM_HOTKEY " + _hkToggle.Display);
                     }
                 } else if (id == HK_CLEAR) {
-                    if (AllowActionDebounce(HK_CLEAR, 260)) {
+                    if (_overlayVisible && AllowActionDebounce(HK_CLEAR, 260)) {
                         ClearAllHighlights("WM_HOTKEY " + _hkClear.Display);
                     }
                 } else if (id == HK_TOGGLE_STASH) {
-                    if (AllowActionDebounce(HK_TOGGLE_STASH, 260)) {
+                    if (_overlayVisible && AllowActionDebounce(HK_TOGGLE_STASH, 260)) {
                         ToggleStashGridMode("WM_HOTKEY " + _hkToggleStash.Display);
                     }
                 } else if (id == HK_EXIT) {
@@ -765,11 +774,11 @@ namespace Poe2LootCompanion {
                         ExitOverlay("WM_HOTKEY " + _hkExit.Display);
                     }
                 } else if (id == HK_PRICE_CHECK) {
-                    if (AllowActionDebounce(HK_PRICE_CHECK, 320)) {
+                    if (_overlayVisible && AllowActionDebounce(HK_PRICE_CHECK, 400)) {
                         TriggerSmartPriceCheck("WM_HOTKEY " + _hkPriceCheck.Display, false);
                     }
                 } else if (id == HK_OPEN_TRADE) {
-                    if (AllowActionDebounce(HK_OPEN_TRADE, 320)) {
+                    if (_overlayVisible && AllowActionDebounce(HK_OPEN_TRADE, 1500)) {
                         TriggerSmartPriceCheck("WM_HOTKEY " + _hkOpenTrade.Display, true);
                     }
                 } else if (id == HK_SETTINGS) {
@@ -1537,15 +1546,8 @@ namespace Poe2LootCompanion {
             _handledSeq = _triggerSeq;
             _lastSourceMode = "CLIPBOARD";
 
-            // Debounce duplicate WM_CLIPBOARDUPDATE notifications fired by Windows for the same copy
-            DateTime now = DateTime.UtcNow;
-            if (text == _lastClipHash && (now - _lastClipProcessedUtc).TotalMilliseconds < 250) {
-                return;
-            }
-            _lastClipHash = text;
-            _lastClipProcessedUtc = now;
-
             Point cursor;
+            DateTime now = DateTime.UtcNow;
             if ((now - _pendingTriggerUtc).TotalMilliseconds < 500 && !_pendingCursor.IsEmpty) {
                 cursor = _pendingCursor;
             } else {
@@ -1553,6 +1555,18 @@ namespace Poe2LootCompanion {
                 GetCursorPos(out pt);
                 cursor = new Point(pt.X, pt.Y);
             }
+
+            // Debounce duplicate WM_CLIPBOARDUPDATE notifications fired by Windows for the same copy
+            bool sameSpot = !_lastClipCursor.IsEmpty &&
+                            Math.Abs(cursor.X - _lastClipCursor.X) <= 24 &&
+                            Math.Abs(cursor.Y - _lastClipCursor.Y) <= 24;
+            double minClipMs = sameSpot ? 600.0 : 250.0;
+            if (text == _lastClipHash && (now - _lastClipProcessedUtc).TotalMilliseconds < minClipMs) {
+                return;
+            }
+            _lastClipHash = text;
+            _lastClipProcessedUtc = now;
+            _lastClipCursor = cursor;
 
             int sw = this.Width;
             int sh = this.Height;

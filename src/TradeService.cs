@@ -242,6 +242,29 @@ namespace Poe2LootCompanion {
                 officialBase = activeMap[b];
                 return true;
             }
+            // Substring base extraction for Magic items with prefixes/suffixes
+            // (e.g. "Большой меч полудня" -> "Большой меч", "Flaring Greatsword of Mastery" -> "Greatsword")
+            string bUpSub = b.ToUpperInvariant();
+            string bestSub = null;
+            foreach (var cand in activeList) {
+                if (cand.Length < 4 || cand.Length >= b.Length) continue;
+                if (bestSub != null && cand.Length <= bestSub.Length) continue;
+                int pos = bUpSub.IndexOf(cand.ToUpperInvariant(), StringComparison.Ordinal);
+                while (pos >= 0) {
+                    bool leftOk = (pos == 0) || !char.IsLetter(bUpSub[pos - 1]);
+                    int endPos = pos + cand.Length;
+                    bool rightOk = (endPos == bUpSub.Length) || !char.IsLetter(bUpSub[endPos]);
+                    if (leftOk && rightOk) {
+                        bestSub = cand;
+                        break;
+                    }
+                    pos = bUpSub.IndexOf(cand.ToUpperInvariant(), pos + 1, StringComparison.Ordinal);
+                }
+            }
+            if (bestSub != null) {
+                officialBase = bestSub;
+                return true;
+            }
             // Fuzzy OCR recovery for base names >= 7 chars (e.g. GREATSW0RD -> Greatsword)
             if (b.Length >= 7) {
                 string bUp = b.ToUpperInvariant();
@@ -1177,7 +1200,9 @@ namespace Poe2LootCompanion {
                 var baseSnap = ExecuteCraftBaseSearch(league, item);
                 if (baseSnap != null) {
                     baseSnap.IsBaseCraftSearch = true;
-                    baseSnap.AppliedFilters = FormatAppliedFilters(null, null, 1.0, false, null, item, true);
+                    if (baseSnap.AppliedFilters == null || baseSnap.AppliedFilters.Count == 0) {
+                        baseSnap.AppliedFilters = FormatAppliedFilters(null, null, 1.0, false, null, item, true);
+                    }
                     baseSnap.RelaxationStep = 1;
                     baseSnap.ToleranceUsed = 1.0;
                     return baseSnap;
@@ -1416,9 +1441,15 @@ namespace Poe2LootCompanion {
             var snap = new PriceSnapshot { FetchedAt = DateTime.Now, AppliedFilters = new List<string>() };
             try {
                 bool useRu = ShouldUseRussianTrade(item, item.BaseType);
-                string cleanBase = useRu ? (item.BaseType ?? "").Trim() : ToPoeTitleCase((item.BaseType ?? "").Trim());
-                if (string.IsNullOrEmpty(cleanBase)) return null;
-                string safeBase = cleanBase.Replace("\\", "\\\\").Replace("\"", "\\\"");
+                string rawBase = (item.BaseType ?? "").Trim();
+                string officialBase;
+                bool matchedBase = TryMatchOfficialBaseType(rawBase, useRu, out officialBase);
+                string catOpt = MapCategoryToTradeOption(item.Category);
+                if (!matchedBase && string.IsNullOrEmpty(catOpt)) return null;
+
+                string displayBase = matchedBase ? officialBase : (item.Category ?? rawBase);
+                snap.AppliedFilters.Add(displayBase);
+                if (item.ItemLevel.HasValue) snap.AppliedFilters.Add("iLvl>=" + item.ItemLevel.Value);
 
                 var miscParts = new List<string>();
                 miscParts.Add("\"mirrored\":{\"option\":\"false\"}");
@@ -1427,8 +1458,17 @@ namespace Poe2LootCompanion {
                     miscParts.Add("\"ilvl\":{\"min\":" + item.ItemLevel.Value + "}");
                 }
 
+                var typeFilterParts = new List<string> { "\"rarity\":{\"option\":\"nonunique\"}" };
+                string typeField = "";
+                if (matchedBase) {
+                    string safeBase = officialBase.Replace("\\", "\\\\").Replace("\"", "\\\"");
+                    typeField = "\"type\":\"" + safeBase + "\",";
+                } else {
+                    typeFilterParts.Add("\"category\":{\"option\":\"" + catOpt + "\"}");
+                }
+
                 string host = GetTradeBaseUrl(useRu);
-                string postBody = "{\"query\":{\"status\":{\"option\":\"securable\"},\"type\":\"" + safeBase + "\",\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"trade_filters\":{\"filters\":{\"collapse\":{\"option\":\"true\"}}},\"type_filters\":{\"filters\":{\"rarity\":{\"option\":\"nonunique\"}}},\"misc_filters\":{\"filters\":{" + string.Join(",", miscParts.ToArray()) + "}}}},\"sort\":{\"price\":\"asc\"}}";
+                string postBody = "{\"query\":{\"status\":{\"option\":\"securable\"}," + typeField + "\"stats\":[{\"type\":\"and\",\"filters\":[]}],\"filters\":{\"trade_filters\":{\"filters\":{\"collapse\":{\"option\":\"true\"}}},\"type_filters\":{\"filters\":{" + string.Join(",", typeFilterParts.ToArray()) + "}},\"misc_filters\":{\"filters\":{" + string.Join(",", miscParts.ToArray()) + "}}}},\"sort\":{\"price\":\"asc\"}}";
                 string searchUrl = host + "/api/trade2/search/poe2/" + Uri.EscapeDataString(league);
                 string searchRaw = HttpPostJsonWithRateLimit(searchUrl, postBody, "search");
                 var searchObj = Json.DeserializeObject(searchRaw) as Dictionary<string, object>;
@@ -1443,7 +1483,7 @@ namespace Poe2LootCompanion {
                 var resultArr = searchObj["result"] as object[];
                 if (resultArr == null || resultArr.Length == 0) return snap;
 
-                FetchTopListingsIntoSnapshot(qid, resultArr, cleanBase, snap, host);
+                FetchTopListingsIntoSnapshot(qid, resultArr, displayBase, snap, host);
             } catch (RateLimitCooldownException rlex) {
                 snap.CooldownSec = rlex.CooldownSeconds;
                 snap.Error = rlex.Message;

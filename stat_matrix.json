@@ -2252,7 +2252,7 @@
       "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+к\\s+бонусу\\s+критич[её]ского\\s+урона$"
     },
     {
-      "name": "Critical Damage Bonus % (Jewel)",
+      "name": "Critical Damage Bonus % (Global)",
       "tradeStatId": "explicit.stat_3556824919",
       "regex": "^(\\d+)%\\s+increased\\s+Critical\\s+Damage\\s+Bonus$",
       "archetype": "utility",
@@ -5039,6 +5039,281 @@
           "tier": "T1",
           "min": 1,
           "weight": 34
+        }
+      ]
+    },
+    {
+      "name": "Allies in Presence Attack Speed %",
+      "tradeStatId": "explicit.stat_1998951374",
+      "regex": "^Allies\\s+in\\s+your\\s+Presence\\s+have\\s+(\\d+)%\\s+increased\\s+Attack\\s+Speed$",
+      "regexRu": "^Союзники\\s+в\\s+ваш[её]м\\s+присутствии\\s+им[её]ют\\s+\\+?(\\d+(?:\\.\\d+)?)%\\s+повыш[её]ни[её]\\s+скорости\\s+атаки$",
+      "archetype": "minion",
+      "slots": [
+        "SCEPTRE"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 18,
+          "weight": 34
+        },
+        {
+          "tier": "T2",
+          "min": 13,
+          "weight": 22
+        },
+        {
+          "tier": "T3",
+          "min": 9,
+          "weight": 12
+        }
+      ]
+    },
+    {
+      "name": "Allies in Presence Cast Speed %",
+      "tradeStatId": "explicit.stat_289128254",
+      "regex": "^Allies\\s+in\\s+your\\s+Presence\\s+have\\s+(\\d+)%\\s+increased\\s+Cast\\s+Speed$",
+      "regexRu": "^Союзники\\s+в\\s+ваш[её]м\\s+присутствии\\s+им[её]ют\\s+\\+?(\\d+(?:\\.\\d+)?)%\\s+повыш[её]ни[её]\\s+скорости\\s+сотвор[её]ния\\s+чар$",
+      "archetype": "minion",
+      "slots": [
+        "SCEPTRE"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 18,
+          "weight": 32
+        },
+        {
+          "tier": "T2",
+          "min": 13,
+          "weight": 20
+        },
+        {
+          "tier": "T3",
+          "min": 9,
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "name": "Allies in Presence Crit Chance %",
+      "tradeStatId": "explicit.stat_1250712710",
+      "regex": "^Allies\\s+in\\s+your\\s+Presence\\s+have\\s+(\\d+)%\\s+increased\\s+Critical\\s+Hit\\s+Chance$",
+      "regexRu": "^Союзники\\s+в\\s+ваш[её]м\\s+присутствии\\s+им[её]ют\\s+\\+?(\\d+(?:\\.\\d+)?)%\\s+(?:ув[её]лич[её]ни[её]|повыш[её]ни[её])\\s+шанса\\s+критич[её]ского\\s+удара$",
+      "archetype": "minion",
+      "slots": [
+        "SCEPTRE"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 32,
+          "weight": 32
+        },
+        {
+          "tier": "T2",
+          "min": 24,
+          "weight": 22
+        },
+        {
+          "tier": "T3",
+          "min": 16,
+          "weight": 12
+        }
+      ]
+    },
+    {
+      "name": "Allies in Presence Crit Damage %",
+      "tradeStatId": "explicit.stat_3057012405",
+      "regex": "^Allies\\s+in\\s+your\\s+Presence\\s+have\\s+(\\d+)%\\s+increased\\s+Critical\\s+Damage\\s+Bonus$",
+      "regexRu": "^\\+?(\\d+(?:\\.\\d+)?)%\\s+ув[её]лич[её]ни[её]\\s+дополнит[её]льного\\s+критич[её]ского\\s+урона\\s+союзников\\s+в\\s+ваш[её]м\\s+присутствии$",
+      "archetype": "minion",
+      "slots": [
+        "SCEPTRE"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 32,
+          "weight": 34
+        },
+        {
+          "tier": "T2",
+          "min": 24,
+          "weight": 22
+        },
+        {
+          "tier": "T3",
+          "min": 16,
+          "weight": 12
+        }
+      ]
+    },
+    {
+      "name": "Allies in Presence Flat Phys Attack",
+      "tradeStatId": "explicit.stat_1574590649",
+      "regex": "^Allies\\s+in\\s+your\\s+Presence\\s+deal\\s+(\\d+)\\s+to\\s+(\\d+)\\s+added\\s+Attack\\s+Physical\\s+Damage$",
+      "regexRu": "^Союзники\\s+в\\s+ваш[её]м\\s+присутствии\\s+наносят\\s+от\\s+(\\d+(?:\\.\\d+)?)\\s+до\\s+(\\d+(?:\\.\\d+)?)\\s+дополнит[её]льного\\s+физич[её]ского\\s+урона\\s+атаками$",
+      "archetype": "minion",
+      "slots": [
+        "SCEPTRE"
+      ],
+      "isRange": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 22,
+          "weight": 30
+        },
+        {
+          "tier": "T2",
+          "min": 15,
+          "weight": 20
+        },
+        {
+          "tier": "T3",
+          "min": 10,
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "name": "Allies in Presence Flat Fire Attack",
+      "tradeStatId": "explicit.stat_849987426",
+      "regex": "^Allies\\s+in\\s+your\\s+Presence\\s+deal\\s+(\\d+)\\s+to\\s+(\\d+)\\s+added\\s+Attack\\s+Fire\\s+Damage$",
+      "regexRu": "^Союзники\\s+в\\s+ваш[её]м\\s+присутствии\\s+наносят\\s+от\\s+(\\d+(?:\\.\\d+)?)\\s+до\\s+(\\d+(?:\\.\\d+)?)\\s+дополнит[её]льного\\s+урона\\s+от\\s+огня\\s+атаками$",
+      "archetype": "minion",
+      "slots": [
+        "SCEPTRE"
+      ],
+      "isRange": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 26,
+          "weight": 28
+        },
+        {
+          "tier": "T2",
+          "min": 18,
+          "weight": 18
+        },
+        {
+          "tier": "T3",
+          "min": 12,
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "name": "Allies in Presence Flat Cold Attack",
+      "tradeStatId": "explicit.stat_2347036682",
+      "regex": "^Allies\\s+in\\s+your\\s+Presence\\s+deal\\s+(\\d+)\\s+to\\s+(\\d+)\\s+added\\s+Attack\\s+Cold\\s+Damage$",
+      "regexRu": "^Союзники\\s+в\\s+ваш[её]м\\s+присутствии\\s+наносят\\s+от\\s+(\\d+(?:\\.\\d+)?)\\s+до\\s+(\\d+(?:\\.\\d+)?)\\s+дополнит[её]льного\\s+урона\\s+от\\s+холода\\s+атаками$",
+      "archetype": "minion",
+      "slots": [
+        "SCEPTRE"
+      ],
+      "isRange": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 26,
+          "weight": 28
+        },
+        {
+          "tier": "T2",
+          "min": 18,
+          "weight": 18
+        },
+        {
+          "tier": "T3",
+          "min": 12,
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "name": "Allies in Presence Flat Lightning Attack",
+      "tradeStatId": "explicit.stat_2854751904",
+      "regex": "^Allies\\s+in\\s+your\\s+Presence\\s+deal\\s+(\\d+)\\s+to\\s+(\\d+)\\s+added\\s+Attack\\s+Lightning\\s+Damage$",
+      "regexRu": "^Союзники\\s+в\\s+ваш[её]м\\s+присутствии\\s+наносят\\s+от\\s+(\\d+(?:\\.\\d+)?)\\s+до\\s+(\\d+(?:\\.\\d+)?)\\s+дополнит[её]льного\\s+урона\\s+от\\s+молнии\\s+атаками$",
+      "archetype": "minion",
+      "slots": [
+        "SCEPTRE"
+      ],
+      "isRange": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 28,
+          "weight": 28
+        },
+        {
+          "tier": "T2",
+          "min": 19,
+          "weight": 18
+        },
+        {
+          "tier": "T3",
+          "min": 12,
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "name": "Allies in Presence Flat Chaos Attack",
+      "tradeStatId": "explicit.stat_262946222",
+      "regex": "^Allies\\s+in\\s+your\\s+Presence\\s+deal\\s+(\\d+)\\s+to\\s+(\\d+)\\s+added\\s+Attack\\s+Chaos\\s+Damage$",
+      "regexRu": "^Союзники\\s+в\\s+ваш[её]м\\s+присутствии\\s+наносят\\s+от\\s+(\\d+(?:\\.\\d+)?)\\s+до\\s+(\\d+(?:\\.\\d+)?)\\s+дополнит[её]льного\\s+урона\\s+хаосом\\s+атаками$",
+      "archetype": "minion",
+      "slots": [
+        "SCEPTRE"
+      ],
+      "isRange": true,
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 22,
+          "weight": 30
+        },
+        {
+          "tier": "T2",
+          "min": 15,
+          "weight": 20
+        },
+        {
+          "tier": "T3",
+          "min": 10,
+          "weight": 10
+        }
+      ]
+    },
+    {
+      "name": "Allies in Presence All Ele Res",
+      "tradeStatId": "explicit.stat_3850614073",
+      "regex": "^Allies\\s+in\\s+your\\s+Presence\\s+have\\s+\\+?(\\d+)%\\s+to\\s+all\\s+Elemental\\s+Resistances$",
+      "regexRu": "^Союзники\\s+в\\s+ваш[её]м\\s+присутствии\\s+получают\\s+\\+?(\\d+(?:\\.\\d+)?)%\\s+к\\s+сопротивл[её]нию\\s+вс[её]м\\s+стихиям$",
+      "archetype": "minion",
+      "slots": [
+        "SCEPTRE"
+      ],
+      "tiers": [
+        {
+          "tier": "T1",
+          "min": 22,
+          "weight": 24
+        },
+        {
+          "tier": "T2",
+          "min": 15,
+          "weight": 15
+        },
+        {
+          "tier": "T3",
+          "min": 10,
+          "weight": 8
         }
       ]
     }

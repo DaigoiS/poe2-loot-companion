@@ -294,6 +294,8 @@ namespace Poe2LootCompanion {
             bool hasHighCastSpeed = false, hasHighAttackSpeed = false, hasManaOrRegen = false, hasT1LifeOrEs = false, hasT1ChaosRes = false, hasT1Rarity = false;
             bool hasAmuletAnchor = false, hasBloodforgedFreezeImmune = false, hasBeltMultiCharm = false;
             int maxSkillPlus = 0;
+            double sceptreSpiritPct = 0;
+            int sceptreAllyModCount = 0;
 
             foreach (var entry in Entries) {
                 if (entry.CompiledRegex == null) continue;
@@ -386,6 +388,10 @@ namespace Poe2LootCompanion {
                 if (entry.TradeStatId == "explicit.stat_2891184298" && matchedTier != null && (matchedTier.Tier == "T1" || matchedTier.Tier == "T2")) hasHighCastSpeed = true;
                 if (entry.TradeStatId == "explicit.stat_681332047" && matchedTier != null && (matchedTier.Tier == "T1" || matchedTier.Tier == "T2")) hasHighAttackSpeed = true;
                 if (entry.TradeStatId == "explicit.stat_1050105434" || entry.TradeStatId == "explicit.stat_789117908") hasManaOrRegen = true;
+                if (entry.TradeStatId == "explicit.stat_3984865854" && totalVal > sceptreSpiritPct) sceptreSpiritPct = totalVal;
+                if (cat == "SCEPTRE" && matchedTier != null && entry.Name.IndexOf("Allies in Presence", StringComparison.OrdinalIgnoreCase) >= 0) {
+                    sceptreAllyModCount++;
+                }
 
                 string combinedRaw = string.Join(" + ", matchedRawLines.ToArray());
 
@@ -576,7 +582,9 @@ namespace Poe2LootCompanion {
                     res.PenaltyReasons.Add(string.Format(UiText.T("Low 1H DPS ({0:0} < 260)", "Низкий DPS для 1H ({0:0} < 260)"), bestDps));
                 } else if (IsWeaponCaster(cat)) {
                     int reqPlus = (cat == "STAFF") ? 4 : 3;
-                    if (maxSkillPlus < reqPlus) {
+                    bool isAuraSpiritSceptre = (cat == "SCEPTRE") &&
+                        (sceptreSpiritPct >= 40 || (sceptreSpiritPct >= 25 && sceptreAllyModCount >= 1) || sceptreAllyModCount >= 2);
+                    if (maxSkillPlus < reqPlus && !isAuraSpiritSceptre) {
                         blockSTier = true;
                         res.TotalScore *= 0.55;
                         res.PenaltyReasons.Add(string.Format(UiText.T("Caster weapon missing +{0} Skills", "Кастер-оружие без +{0} Skills"), reqPlus));
