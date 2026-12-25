@@ -2243,6 +2243,19 @@ namespace Poe2LootCompanion {
             if (item.ArmourQ20 >= 900) chips.Add(Tuple.Create("AR " + item.ArmourQ20, Color.FromArgb(255, 148, 163, 184)));
             if (item.EvasionQ20 >= 900) chips.Add(Tuple.Create("EV " + item.EvasionQ20, Color.FromArgb(255, 148, 163, 184)));
             if (item.EnergyShieldQ20 >= 300) chips.Add(Tuple.Create("ES " + item.EnergyShieldQ20, Color.FromArgb(255, 125, 211, 252)));
+            if (item.Category == "WAYSTONE") {
+                if (item.WaystoneTier > 0) chips.Add(Tuple.Create("T" + item.WaystoneTier, item.WaystoneTier >= 15 ? Color.FromArgb(255, 52, 211, 153) : Color.FromArgb(255, 148, 163, 184)));
+                if (item.MapItemRarity > 0) chips.Add(Tuple.Create("IIR +" + item.MapItemRarity + "%", Color.FromArgb(255, 250, 204, 21)));
+                if (item.MapPackSize > 0) chips.Add(Tuple.Create("Pack +" + item.MapPackSize + "%", Color.FromArgb(255, 96, 165, 250)));
+                if (item.MapMonsterRarity > 0 && chips.Count < 4) chips.Add(Tuple.Create("MRar +" + item.MapMonsterRarity + "%", Color.FromArgb(255, 192, 132, 252)));
+                if (item.MapRevives.HasValue && chips.Count < 5) chips.Add(Tuple.Create("Rev " + item.MapRevives.Value, item.MapRevives.Value == 0 ? Color.FromArgb(255, 240, 118, 124) : Color.FromArgb(255, 148, 163, 184)));
+                if (item.MapDeliriumPct > 0 && chips.Count < 5) chips.Add(Tuple.Create("Delirium " + item.MapDeliriumPct + "%", Color.FromArgb(255, 180, 216, 240)));
+            }
+            if (item.Category == "TABLET" && item.TabletUsesRemaining.HasValue) {
+                int u = item.TabletUsesRemaining.Value;
+                Color uCol = u >= 8 ? Color.FromArgb(255, 52, 211, 153) : (u >= 5 ? Color.FromArgb(255, 251, 191, 36) : Color.FromArgb(255, 240, 118, 124));
+                chips.Add(Tuple.Create(string.Format(UiText.T("{0} uses", "{0} исп."), u), uCol));
+            }
             if (item.GameTier1Count > 0) chips.Add(Tuple.Create("Alt: " + item.GameTier1Count + "×T1", Color.FromArgb(255, 250, 204, 21)));
             if (item.GameTier2Count > 0 && chips.Count < 4) chips.Add(Tuple.Create("Alt: " + item.GameTier2Count + "×T2", Color.FromArgb(255, 96, 165, 250)));
             if (item.HasForgemarkedMod && chips.Count < 5) chips.Add(Tuple.Create("CoW", Color.FromArgb(255, 232, 118, 118)));

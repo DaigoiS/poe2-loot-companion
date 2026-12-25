@@ -621,10 +621,33 @@ namespace Poe2LootCompanion {
                     }
                 }
             } else {
-                // Non-rare (Unique) synergy bonus for high-roll detection
+                // Non-rare (Unique / Magic) synergy bonus for high-roll detection
                 if (res.T1Count >= 2 && (res.T1Count + res.T2Count) >= 3) {
                     res.HasSynergyBonus = true;
                     res.TotalScore *= 1.25;
+                }
+            }
+
+            // 8) Tablet Remaining-Uses Steep Decay (applies to Magic & Rare Tablets: value drops sharply with fewer uses!)
+            if (cat == "TABLET" && item.Rarity != ItemRarity.Unique && item.TabletUsesRemaining.HasValue) {
+                int uses = item.TabletUsesRemaining.Value;
+                if (uses <= 3) {
+                    blockSTier = true;
+                    blockATier = true;
+                    res.HasSynergyBonus = false;
+                    res.TotalScore = Math.Min(res.TotalScore * 0.20, CheckMinScore - 4);
+                    res.PenaltyReasons.Add(string.Format(UiText.T("Depleted tablet ({0} uses left - value drops sharply)", "Почти пустая табличка ({0} исп. — цена падает кратно)"), uses));
+                } else if (uses <= 5) {
+                    blockSTier = true;
+                    blockATier = true;
+                    res.TotalScore *= 0.42;
+                    res.PenaltyReasons.Add(string.Format(UiText.T("Low tablet uses ({0}/10 - price drops sharply)", "Мало зарядов ({0}/10 — цена падает кратно)"), uses));
+                } else if (uses <= 7) {
+                    blockSTier = true;
+                    res.TotalScore *= 0.68;
+                    res.PenaltyReasons.Add(string.Format(UiText.T("Reduced tablet uses ({0}/10)", "Снижены заряды ({0}/10)"), uses));
+                } else if (uses <= 9) {
+                    res.TotalScore *= 0.88;
                 }
             }
 

@@ -23,6 +23,16 @@ namespace Poe2LootCompanion {
         private static readonly Regex RxInlineRange = new Regex(@"(\d+)\s*[\-–]\s*(\d+)", RegexOptions.Compiled);
         private static readonly Regex RxAps = new Regex(@"^(?:Attacks per Second|Атак в секунду):\s*(\d+(?:\.\d+)?)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex RxSockets = new Regex(@"^(?:Sockets|Гн[её]зда):\s*(.+)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxWaystoneTier = new Regex(@"(?:Waystone\s*\(\s*Tier\s*(\d+)\s*\)|Путевой\s+камень\s*\(\s*(?:уровень|тир)\s*(\d+)\s*\))", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxMonsterLevel = new Regex(@"^(?:Monster Level|Уровень монстров):\s*(\d+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxMapRevives = new Regex(@"^(?:Revives Available|Доступно возрождений):\s*(\d+)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxMapIir = new Regex(@"^(?:Item Rarity|Редкость предметов):\s*\+?(\d+)%", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxMapPackSize = new Regex(@"^(?:Pack Size|Размер групп монстров):\s*\+?(\d+)%", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxMapMonRar = new Regex(@"^(?:Monster Rarity|Редкость монстров):\s*\+?(\d+)%", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxMapMonEff = new Regex(@"^(?:Monster Effectiveness|Эффективность монстров):\s*\+?(\d+)%", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxMapWaystoneDrop = new Regex(@"^(?:Waystone Drop Chance|Шанс выпадения путевых камней):\s*\+?(\d+)%", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxMapDelirium = new Regex(@"(\d+)%\s+(?:Delirious|Делириум)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxTabletUses = new Regex(@"(?:(\d+)\s+uses?\s+remaining|Осталось\s+(?:зарядов|использований)\s*[\-–:]?\s*(\d+)|(\d+)\s+осталось\s+использований)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex RxCaptureRollBounds = new Regex(@"(\d+(?:\.\d+)?)\(\s*(-?\d+(?:\.\d+)?)\s*-\s*(-?\d+(?:\.\d+)?)\s*\)", RegexOptions.Compiled);
 
         public static bool LooksLikePoeItem(string text) {
@@ -107,8 +117,17 @@ namespace Poe2LootCompanion {
             item.SlotHeight = sh;
             item.HasItemBodyIndicators = true;
 
-            // Remaining sections: properties, requirements, sockets, item level, implicits, explicits, corrupted, flavor text
-            bool seenItemLevel = false;
+            // Waystones & Tablets don't have an Item Level line in PoE2; treat mod sections after properties as active!
+            bool isMapOrTablet = (item.Category == "WAYSTONE" || item.Category == "TABLET");
+            if (item.Category == "WAYSTONE") {
+                var mWt = RxWaystoneTier.Match((item.Title ?? "") + " " + (item.BaseType ?? ""));
+                if (mWt.Success) {
+                    int t;
+                    string g = !string.IsNullOrEmpty(mWt.Groups[1].Value) ? mWt.Groups[1].Value : mWt.Groups[2].Value;
+                    if (int.TryParse(g, out t)) item.WaystoneTier = t;
+                }
+            }
+            bool seenItemLevel = isMapOrTablet;
             bool inRequirements = false;
             double physAvgDmg = 0;
             double totalAvgDmg = 0;
@@ -142,6 +161,8 @@ namespace Poe2LootCompanion {
                     firstTrim.StartsWith("Примечание:", StringComparison.OrdinalIgnoreCase) ||
                     firstTrim.StartsWith("Place into ", StringComparison.OrdinalIgnoreCase) ||
                     firstTrim.StartsWith("Поместите ", StringComparison.OrdinalIgnoreCase) ||
+                    firstTrim.StartsWith("Can be used in a ", StringComparison.OrdinalIgnoreCase) ||
+                    firstTrim.StartsWith("Можно использовать в ", StringComparison.OrdinalIgnoreCase) ||
                     firstTrim.StartsWith("Right click ", StringComparison.OrdinalIgnoreCase) ||
                     firstTrim.StartsWith("Нажмите ПКМ", StringComparison.OrdinalIgnoreCase)) {
                     continue;
@@ -196,6 +217,52 @@ namespace Poe2LootCompanion {
 
                     // Normalize Ctrl+Alt+C advanced roll ranges like "+134(120-139)" -> "+134"
                     string normLine = RxAdvancedRollRange.Replace(line, "$1");
+
+                    // Parse Waystone & Tablet dedicated properties before generic mod extraction
+                    if (isMapOrTablet) {
+                        var mMl = RxMonsterLevel.Match(normLine);
+                        if (mMl.Success) { int v; if (int.TryParse(mMl.Groups[1].Value, out v)) { item.MonsterLevel = v; if (item.WaystoneTier <= 0 && v >= 65) item.WaystoneTier = v - 64; } continue; }
+                        var mRev = RxMapRevives.Match(normLine);
+                        if (mRev.Success) { int v; if (int.TryParse(mRev.Groups[1].Value, out v)) item.MapRevives = v; continue; }
+                        var mIir = RxMapIir.Match(normLine);
+                        if (mIir.Success) { int v; if (int.TryParse(mIir.Groups[1].Value, out v)) item.MapItemRarity = v; continue; }
+                        var mPs = RxMapPackSize.Match(normLine);
+                        if (mPs.Success) { int v; if (int.TryParse(mPs.Groups[1].Value, out v)) item.MapPackSize = v; continue; }
+                        var mMr = RxMapMonRar.Match(normLine);
+                        if (mMr.Success) { int v; if (int.TryParse(mMr.Groups[1].Value, out v)) item.MapMonsterRarity = v; continue; }
+                        var mMe = RxMapMonEff.Match(normLine);
+                        if (mMe.Success) { int v; if (int.TryParse(mMe.Groups[1].Value, out v)) item.MapMonsterEffectiveness = v; continue; }
+                        var mWd = RxMapWaystoneDrop.Match(normLine);
+                        if (mWd.Success) { int v; if (int.TryParse(mWd.Groups[1].Value, out v)) item.MapWaystoneDropChance = v; continue; }
+                        var mUses = RxTabletUses.Match(normLine);
+                        if (mUses.Success) {
+                            string ug = !string.IsNullOrEmpty(mUses.Groups[1].Value) ? mUses.Groups[1].Value : (!string.IsNullOrEmpty(mUses.Groups[2].Value) ? mUses.Groups[2].Value : mUses.Groups[3].Value);
+                            int uv;
+                            if (int.TryParse(ug, out uv)) item.TabletUsesRemaining = uv;
+                            continue;
+                        }
+                        var mDel = RxMapDelirium.Match(normLine);
+                        if (mDel.Success) { int dv; if (int.TryParse(mDel.Groups[1].Value, out dv) && dv > item.MapDeliriumPct) item.MapDeliriumPct = dv; }
+                        if (normLine.StartsWith("Waystone Tier:", StringComparison.OrdinalIgnoreCase) ||
+                            normLine.StartsWith("Уровень путевого камня:", StringComparison.OrdinalIgnoreCase)) {
+                            var mt = Regex.Match(normLine, @"(\d+)");
+                            int tv;
+                            if (mt.Success && int.TryParse(mt.Groups[1].Value, out tv)) item.WaystoneTier = tv;
+                            continue;
+                        }
+                        // Skip Tablet implicit header ("Adds Irradiated to a Map" / "Empowers the Map Boss...") from explicit mods, but infer canonical base type!
+                        if (item.Category == "TABLET") {
+                            string inferredTab = ItemParser.InferTabletBaseType(normLine);
+                            if (!string.IsNullOrEmpty(inferredTab) &&
+                                (string.IsNullOrEmpty(item.BaseType) || item.BaseType.IndexOf(" of ", StringComparison.OrdinalIgnoreCase) >= 0)) {
+                                item.BaseType = inferredTab;
+                            }
+                            if (normLine.StartsWith("Adds ", StringComparison.OrdinalIgnoreCase) && normLine.EndsWith("to a Map", StringComparison.OrdinalIgnoreCase)) continue;
+                            if (normLine.StartsWith("Empowers the Map Boss", StringComparison.OrdinalIgnoreCase)) continue;
+                            if (normLine.StartsWith("Добавляет ", StringComparison.OrdinalIgnoreCase) && normLine.IndexOf("на карту", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                            if (normLine.StartsWith("Усиливает босса карты", StringComparison.OrdinalIgnoreCase)) continue;
+                        }
+                    }
 
                     var mIlvl = RxItemLevel.Match(normLine);
                     if (mIlvl.Success) {
@@ -423,7 +490,7 @@ namespace Poe2LootCompanion {
             if (up == "САМОЦВЕТЫ" || up == "САМОЦВЕТ") return "JEWEL";
             if (up == "ОБЕРЕГИ" || up == "ОБЕРЕГ") return "CHARM";
             if (up.Contains("ПУТЕВ")) return "WAYSTONE";
-            if (up.Contains("ПЛИТК")) return "TABLET";
+            if (up.Contains("ПЛИТК") || up.Contains("СКРИЖАЛ")) return "TABLET";
             if (up.Contains("ФЛАКОН")) return "FLASK";
             if (up.Contains("ВАЛЮТ")) return "CURRENCY";
             return up;

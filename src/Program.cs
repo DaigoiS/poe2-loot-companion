@@ -90,7 +90,7 @@ namespace Poe2LootCompanion {
                 return RunFullGreenAndOcrRegression(config, ocr, args);
             }
             if (args.Length >= 1 && args[0] == "--test-parser-cases") {
-                return RunParserLogRegression(config, statMatrix, buildProfile, rules);
+                return RunParserLogRegression(config, tradeService, statMatrix, buildProfile, rules);
             }
             if (args.Length >= 1 && args[0] == "--benchmark") {
                 return RunTimingBenchmark(config, ocr, statMatrix, rules);
@@ -726,7 +726,7 @@ Item Level: 79
             public BuildFitGrade? ExpBuildFit; // optional assertion for personal build profile
         }
 
-        private static int RunParserLogRegression(AppConfig config, StatMatrix statMatrix, BuildProfile buildProfile, List<DecodedTradeRule> rules) {
+        private static int RunParserLogRegression(AppConfig config, TradeService tradeService, StatMatrix statMatrix, BuildProfile buildProfile, List<DecodedTradeRule> rules) {
             var cases = new ParserCase[] {
                 // Exact log line 1508: Magic Amulet iLvl=81, Req=60 -> was falsely called "low-lvl/base"!
                 new ParserCase {
@@ -1192,6 +1192,119 @@ Item Level: 79
             }
             Console.WriteLine(string.Format("[PASS] BroodMantle_EvasionChest_SmartFilter     | EV={0}(Q20={1}), LocalEV%={2:0}% (stat_124859000), EleRes={3:0}%, Deflection=18%, Grade={4}",
                 broodChestParsed.Evasion, broodChestParsed.EvasionQ20, evPctSum, broodChestMat.PseudoTotalEleRes, broodChestMat.Grade));
+
+            // Verify Waystones (Maps): Magic T15 -> Craft, Juicy Rare T15 -> Check, Low-juice Rare T15 -> Junk, T16 -> Check, T11 -> Junk
+            var wsMagicT15 = ItemParser.Parse(new List<string> {
+                "PENETRATING WAYSTONE (TIER 15) OF EVASION", "MONSTER LEVEL: 79", "REVIVES AVAILABLE: 4",
+                "ITEM RARITY: +16%", "PACK SIZE: +6%", "WAYSTONE DROP CHANCE: +35%",
+                "MONSTERS ARE EVASIVE", "MONSTER DAMAGE PENETRATES 14% ELEMENTAL RESISTANCES",
+                "CAN BE USED IN A MAP DEVICE, ALLOWING YOU TO ENTER A MAP. WAYSTONES CAN ONLY BE USED ONCE."
+            }, ItemRarity.Magic);
+            var wsMagicEval = ItemParser.EvaluateItem(wsMagicT15, rules, config, null, statMatrix, "Inventory", 4, 0, 1, 1, Rectangle.Empty, null);
+            var wsJuicyT15 = ItemParser.Parse(new List<string> {
+                "BREEDING CARVING", "WAYSTONE(TIER 1 5)", "MONSTER LEVEL:", "79", "REVIVES AVAILABLE: O",
+                "ITEM RARITY:", "+68%", "PACK SIZE:", "+24%", "MONSTER RARITY:", "+61%", "MONSTER EFFECTIVENESS: +29%",
+                "WAYSTONE DROP CHANCE:", "+90%", "19% INCREASED MONSTER DAMAGE"
+            }, ItemRarity.Rare);
+            var wsJuicyEval = ItemParser.EvaluateItem(wsJuicyT15, rules, config, null, statMatrix, "Inventory", 1, 1, 1, 1, Rectangle.Empty, null);
+            var wsWeakT15 = ItemParser.Parse(new List<string> {
+                "DULL STONE", "WAYSTONE (TIER 15)", "MONSTER LEVEL: 79", "REVIVES AVAILABLE: 2",
+                "ITEM RARITY: +12%", "PACK SIZE: +4%", "WAYSTONE DROP CHANCE: +30%",
+                "MONSTERS ARE ARMOURED", "MONSTERS ARE EVASIVE", "MONSTERS DEAL 17% OF DAMAGE AS EXTRA FIRE", "19% INCREASED MONSTER DAMAGE"
+            }, ItemRarity.Rare);
+            var wsWeakEval = ItemParser.EvaluateItem(wsWeakT15, rules, config, null, statMatrix, "Inventory", 1, 2, 1, 1, Rectangle.Empty, null);
+            var wsT16 = ItemParser.Parse(new List<string> {
+                "VAAL CARVING", "WAYSTONE (TIER 16)", "MONSTER LEVEL: 80", "REVIVES AVAILABLE: 1",
+                "ITEM RARITY: +40%", "PACK SIZE: +12%", "CORRUPTED"
+            }, ItemRarity.Rare);
+            var wsT16Eval = ItemParser.EvaluateItem(wsT16, rules, config, null, statMatrix, "Inventory", 1, 3, 1, 1, Rectangle.Empty, null);
+            var wsT11 = ItemParser.Parse(new List<string> {
+                "WAYSTONE (TIER 11)", "MONSTER LEVEL: 75", "REVIVES AVAILABLE: 6"
+            }, ItemRarity.Normal);
+            var wsT11Eval = ItemParser.EvaluateItem(wsT11, rules, config, null, statMatrix, "Inventory", 1, 4, 1, 1, Rectangle.Empty, null);
+            if (wsMagicT15.Category != "WAYSTONE" || wsMagicT15.WaystoneTier != 15 || wsMagicEval.Verdict != EvalVerdict.Craft ||
+                wsJuicyT15.WaystoneTier != 15 || wsJuicyT15.MapRevives != 0 || wsJuicyEval.Verdict != EvalVerdict.Check ||
+                wsWeakEval.Verdict != EvalVerdict.Junk || wsT16Eval.Verdict != EvalVerdict.Check || wsT11Eval.Verdict != EvalVerdict.Junk) {
+                Console.WriteLine(string.Format("[FAIL] Waystone_Evaluation | magicT15={0}/{1} juicy={2} weak={3} t16={4} t11={5}",
+                    wsMagicT15.Category, wsMagicEval.Verdict, wsJuicyEval.Verdict, wsWeakEval.Verdict, wsT16Eval.Verdict, wsT11Eval.Verdict));
+                return 1;
+            }
+            Console.WriteLine("[PASS] Waystone_Evaluation                      | T15 Magic=Craft, T15 Juicy=Check(Rev=0), T15 Weak=Junk, T16=Check, T11=Junk");
+
+            // Verify Tablets (ALL 8 types + steep uses-remaining decay!)
+            var tabIrr10 = ItemParser.Parse(new List<string> {
+                "IRRADIATED TABLET", "TABLET", "ADDS IRRADIATED TO A MAP", "10 USES REMAINING",
+                "CAN BE USED IN A PERSONAL MAP DEVICE TO ADD MODIFIERS TO A MAP."
+            }, ItemRarity.Normal);
+            var tabIrr10Eval = ItemParser.EvaluateItem(tabIrr10, rules, config, null, statMatrix, "FreeSlot", -1, -1, 1, 1, Rectangle.Empty, null);
+            var tabIrr3 = ItemParser.Parse(new List<string> {
+                "IRRADIATED TABLET", "TABLET", "ADDS IRRADIATED TO A MAP", "3 USES REMAINING"
+            }, ItemRarity.Normal);
+            var tabIrr3Eval = ItemParser.EvaluateItem(tabIrr3, rules, config, null, statMatrix, "FreeSlot", -1, -1, 1, 1, Rectangle.Empty, null);
+
+            var tabBreach10 = ItemParser.Parse(new List<string> {
+                "BOUNTIFUL BREACH TABLET OF SPLINTERS", "TABLET", "ADDS AN OTHERWORLDY BREACH TO A MAP", "10 USES REMAINING",
+                "7% INCREASED QUANTITY OF ITEMS FOUND IN MAP", "18% INCREASED QUANTITY OF BREACH SPLINTERS DROPPED BY BREACH MONSTERS IN AREA"
+            }, ItemRarity.Rare);
+            var tabBreach10Eval = ItemParser.EvaluateItem(tabBreach10, rules, config, null, statMatrix, "FreeSlot", -1, -1, 1, 1, Rectangle.Empty, null);
+
+            // SAME great mods on Breach Tablet, but ONLY 2 uses remaining -> steep value decay -> MUST be Junk!
+            var tabBreach2 = ItemParser.Parse(new List<string> {
+                "BOUNTIFUL BREACH TABLET OF SPLINTERS", "TABLET", "ADDS AN OTHERWORLDY BREACH TO A MAP", "2 USES REMAINING",
+                "7% INCREASED QUANTITY OF ITEMS FOUND IN MAP", "18% INCREASED QUANTITY OF BREACH SPLINTERS DROPPED BY BREACH MONSTERS IN AREA"
+            }, ItemRarity.Rare);
+            var tabBreach2Eval = ItemParser.EvaluateItem(tabBreach2, rules, config, null, statMatrix, "FreeSlot", -1, -1, 1, 1, Rectangle.Empty, null);
+
+            // Verify ALL 8 Tablet BaseTypes infer accurately across all mechanics
+            var all8Check = new Tuple<string, string>[] {
+                Tuple.Create("Adds Irradiated to a Map", "Irradiated Tablet"),
+                Tuple.Create("Adds an Otherworldy Breach to a Map", "Breach Tablet"),
+                Tuple.Create("Adds a Mirror of Delirium to a Map", "Delirium Tablet"),
+                Tuple.Create("Adds a Kalguuran Expedition to a Map", "Expedition Tablet"),
+                Tuple.Create("Adds Ritual Altars to a Map", "Ritual Tablet"),
+                Tuple.Create("Adds Abysses to a Map", "Abyss Tablet"),
+                Tuple.Create("Empowers the Map Boss of a Map", "Overseer Tablet"),
+                Tuple.Create("Adds Vaal Beacons to a Map", "Temple Tablet")
+            };
+            bool all8Ok = true;
+            foreach (var t8 in all8Check) {
+                if (ItemParser.InferTabletBaseType(t8.Item1) != t8.Item2) all8Ok = false;
+            }
+            if (tabIrr10.Category != "TABLET" || tabIrr10.TabletUsesRemaining != 10 || tabIrr10Eval.Verdict != EvalVerdict.Craft ||
+                tabIrr3Eval.Verdict != EvalVerdict.Junk ||
+                tabBreach10.BaseType != "Breach Tablet" || tabBreach10Eval.Verdict != EvalVerdict.Check ||
+                tabBreach2Eval.Verdict != EvalVerdict.Junk || !all8Ok) {
+                Console.WriteLine(string.Format("[FAIL] Tablet_Evaluation | irr10={0}({1}u) irr3={2} breach10={3}/{4} breach2={5} all8={6}",
+                    tabIrr10Eval.Verdict, tabIrr10.TabletUsesRemaining, tabIrr3Eval.Verdict, tabBreach10.BaseType, tabBreach10Eval.Verdict, tabBreach2Eval.Verdict, all8Ok));
+                return 1;
+            }
+            Console.WriteLine(string.Format("[PASS] Tablet_Evaluation                        | All 8 types OK, Irr(10u)=Craft, Irr(3u)=Junk, Breach(10u)={0}, Breach(2u)=Junk",
+                tabBreach10Eval.Matrix != null ? tabBreach10Eval.Matrix.Grade : "?"));
+
+            // Verify real log Unique recovery bugs: Gatecrasher (3-line shifted header) & Decree of Flight (OCR noise)
+            var gateParsed = ItemParser.Parse(new List<string> {
+                "Reforgugt8erich", "UNIQUE", "INVENTORY", "COSMETICS", "GATECRASHER", "STURDY CROSSBOW",
+                "EZOMYTE CROSSBOW: ITEM LEVEL 80", "PHYSICAL DAMAGE: 12-60", "ATTACKS PER SECOND: 1.45",
+                "REQUIRES: LEVEL 10, 20 STR, 20 DEX", "ADDS 1 TO 35 PHYSICAL DAMAGE"
+            }, ItemRarity.Unique);
+            var decreeParsed = ItemParser.Parse(new List<string> {
+                "UNIQUE", "INSPECT", "DECREE OF FLIG+Rcy", "ANCIENT LEGGIN)CMS", "BOOTS: ITEM LEVEL 84",
+                "ARMOUR: 399", "ENERGY SHIELD: 110", "REQUIRES: LEVEL 65, 56 STR, 56 INT", "30% INCREASED MOVEMENT SPEED"
+            }, ItemRarity.Unique);
+            if (tradeService != null) {
+                tradeService.EnsureUniqueCatalogLoaded();
+                if (tradeService.UniqueCatalogCount > 100) {
+                    string gMatch, dMatch;
+                    bool gOk = tradeService.TryMatchOfficialUniqueFromItem(gateParsed, out gMatch);
+                    bool dOk = tradeService.TryMatchOfficialUniqueFromItem(decreeParsed, out dMatch);
+                    if (!gOk || gMatch != "Gatecrasher" || !dOk || dMatch != "Decree of Flight") {
+                        Console.WriteLine(string.Format("[FAIL] Unique_CatalogRecovery | gate={0}('{1}') decree={2}('{3}')", gOk, gMatch, dOk, dMatch));
+                        return 1;
+                    }
+                    Console.WriteLine(string.Format("[PASS] Unique_CatalogRecovery                   | Gatecrasher='{0}', DecreeOfFlight='{1}' (catalog={2} entries)",
+                        gMatch, dMatch, tradeService.UniqueCatalogCount));
+                }
+            }
 
             // Verify Russian PoE 2 Clipboard parsing + StatMatrix bilingual matching + SmartPriceCheck filter plan!
             var ruClipboardTests = new Tuple<string, string, ItemRarity, string, EvalVerdict>[] {
