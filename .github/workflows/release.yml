@@ -55,13 +55,13 @@ jobs:
             }
           }
 
-          # Compute next semver patch from latest vX.Y.Z git tag (no gaps from PRs or failed runs)
+          # Compute next semver patch from latest vX.Y.Z git tag (starts at 1.0.0 when no tags exist)
           $tags = git tag -l "v*.*.*" --sort=-v:refname
-          $latest = if ($tags -and $tags.Count -gt 0) { ($tags | Select-Object -First 1).Trim() } else { "v1.0.0" }
+          $latest = if ($tags -and $tags.Count -gt 0) { ($tags | Select-Object -First 1).Trim() } else { "" }
           if ($latest -match '^v(\d+)\.(\d+)\.(\d+)$') {
             $nextVer = "$($Matches[1]).$($Matches[2]).$([int]$Matches[3] + 1)"
           } else {
-            $nextVer = "1.0.1"
+            $nextVer = "1.0.0"
           }
 
           if ($eventName -eq "pull_request") {
