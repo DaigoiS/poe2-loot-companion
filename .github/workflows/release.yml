@@ -1,32 +1,88 @@
-name: Build & Auto-Release PoE2 Loot Companion
+name: Build, Test & Release PoE2 Loot Companion
 
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Optional release version without leading v (e.g. 1.1.0). Leave empty for next patch.'
+        required: false
+        default: ''
 
 permissions:
   contents: write
 
 jobs:
-  build-and-release:
+  build-test-release:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Compute release version
-        id: ver
-        shell: cmd
-        run: |
-          echo VERSION=1.0.${{ github.run_number }}>> %GITHUB_OUTPUT%
-          echo TAG=v1.0.${{ github.run_number }}>> %GITHUB_OUTPUT%
-
-      - name: Stamp AppVersion.cs with CI version and repository
+      - name: Determine release gate and next semver version
+        id: meta
         shell: pwsh
         run: |
-          $version = "${{ steps.ver.outputs.VERSION }}"
+          $eventName = "${{ github.event_name }}"
+          $manualVer = "${{ inputs.version }}".Trim().TrimStart('v')
+          $shouldRelease = $false
+
+          if ($eventName -eq "workflow_dispatch") {
+            $shouldRelease = $true
+          } elseif ($eventName -eq "push") {
+            $before = "${{ github.event.before }}"
+            $after = "${{ github.sha }}"
+            $changed = @()
+            if ($before -and $before -notmatch '^0+$') {
+              $changed = git diff --name-only "$before" "$after"
+            } else {
+              $changed = git diff --name-only "HEAD~1" "HEAD" 2>$null
+            }
+            Write-Host "Changed files in merge/push:"
+            $changed | ForEach-Object { Write-Host "  - $_" }
+            foreach ($f in $changed) {
+              if ($f -match '^(src/|assets/|stat_matrix\.json$|default_config\.json$|build\.cmd$)') {
+                $shouldRelease = $true
+                break
+              }
+            }
+          }
+
+          # Compute next semver patch from latest vX.Y.Z git tag (no gaps from PRs or failed runs)
+          $tags = git tag -l "v*.*.*" --sort=-v:refname
+          $latest = if ($tags -and $tags.Count -gt 0) { ($tags | Select-Object -First 1).Trim() } else { "v1.0.0" }
+          if ($latest -match '^v(\d+)\.(\d+)\.(\d+)$') {
+            $nextVer = "$($Matches[1]).$($Matches[2]).$([int]$Matches[3] + 1)"
+          } else {
+            $nextVer = "1.0.1"
+          }
+
+          if ($eventName -eq "pull_request") {
+            $prNum = "${{ github.event.pull_request.number }}"
+            $version = "$nextVer-pr.$prNum"
+          } elseif ($manualVer) {
+            $version = $manualVer
+          } else {
+            $version = $nextVer
+          }
+
+          $tag = "v$version"
+          Write-Host "Event=$eventName | LatestTag=$latest | Version=$version | ShouldRelease=$shouldRelease"
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "TAG=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "SHOULD_RELEASE=$($shouldRelease.ToString().ToLower())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+      - name: Stamp AppVersion.cs with version and repository
+        shell: pwsh
+        run: |
+          $version = "${{ steps.meta.outputs.VERSION }}"
           $repo = "${{ github.repository }}"
           $content = @"
           namespace Poe2LootCompanion {
@@ -47,6 +103,7 @@ jobs:
         run: poe2-companion.exe --test-parser-cases
 
       - name: Package portable zip (backwards-compatible with older auto-updaters)
+        if: steps.meta.outputs.SHOULD_RELEASE == 'true'
         shell: pwsh
         run: |
           $stage = Join-Path $env:RUNNER_TEMP "portable_stage\poe2-loot-companion"
@@ -63,14 +120,15 @@ jobs:
           if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
           tar.exe -a -c -f $zipPath -C (Join-Path $env:RUNNER_TEMP "portable_stage") "poe2-loot-companion"
 
-      - name: Publish GitHub Release
+      - name: Publish GitHub Release (merge to main / manual dispatch only)
+        if: steps.meta.outputs.SHOULD_RELEASE == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         shell: cmd
         run: |
-          gh release create "${{ steps.ver.outputs.TAG }}" ^
+          gh release create "${{ steps.meta.outputs.TAG }}" ^
             poe2-companion.exe ^
             poe2-loot-companion-portable.zip ^
-            --title "PoE2 Loot Companion ${{ steps.ver.outputs.TAG }}" ^
+            --title "PoE2 Loot Companion ${{ steps.meta.outputs.TAG }}" ^
             --generate-notes ^
             --latest
