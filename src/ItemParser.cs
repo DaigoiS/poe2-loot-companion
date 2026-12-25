@@ -51,7 +51,7 @@ namespace Poe2LootCompanion {
         private static readonly Regex RxLatencyNoise = new Regex(@"^(?:LATENCY|\d+\s*MS)$", RegexOptions.IgnoreCase);
         private static readonly Regex RxModLike = new Regex(@"([+-]?\d+(?:\.\d+)?%?\s+(?:TO|INCREASED|REDUCED|MORE|LESS|OF|ADDITIONAL)|ADDS\s+\d+\s+TO\s+\d+|\+\d+\s+CHARM\s+SLOTS|GRANTS\s+|HAS\s+\d+\s+CHARM\s+SLOTS|ALLOCATES\s+)", RegexOptions.IgnoreCase);
         private static readonly Regex RxUniqueSignature = new Regex(@"(?:CAN BE MODIFIED WHILE CORRUPTED|CHAOS RESISTANCE IS ZERO|CHARMS CANNOT BE USED|GRANTS WILDWOOD|100% OF .+ CONVERTED TO|CAN BE SHATTERED AS THOUGH FROZEN|ENEMIES CHILLED BY YOUR HITS CAN BE SHATTERED)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-        private static readonly Regex RxWaystoneTierOcr = new Regex(@"WAYSTONE\s*\(\s*TIER\s*(\d[\s\d]{0,2})\s*\)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        private static readonly Regex RxWaystoneTierOcr = new Regex(@"WAYSTONE\s*\(?\s*T?IER\s*(\d[\s\d]{0,2})\)?", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex RxMonsterLevelOcr = new Regex(@"MONSTER\s+LEVEL\s*[:\-]?\s*(\d{2})", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex RxMapRevivesOcr = new Regex(@"REVIVES\s+AVAILABLE\s*[:\-]?\s*([0-9O])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
         private static readonly Regex RxMapIirOcr = new Regex(@"ITEM\s+RARITY\s*[:\-]?\s*\+?(\d+)%", RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -361,7 +361,7 @@ namespace Poe2LootCompanion {
             // Special Waystone / Tablet header pass before generic fallback:
             // Waystones carry "(TIER 15)" inline in header/base with no bare "WAYSTONE" category line!
             if (catIdx < 0) {
-                for (int i = 0; i < Math.Min(clean.Count, 8); i++) {
+                for (int i = 0; i < Math.Min(clean.Count, 16); i++) {
                     var mWt = RxWaystoneTierOcr.Match(clean[i]);
                     if (mWt.Success) {
                         item.Category = "WAYSTONE";
@@ -436,7 +436,10 @@ namespace Poe2LootCompanion {
                         item.HasUniqueMarker ||
                         (item.PrefixCount > 0 && item.SuffixCount > 0) ||
                         (isJewelBase && hdr.Count >= 2));
-                    if (hdr.Count >= 2 && twoLineHeader) {
+                    if (item.Category == "WAYSTONE") {
+                        // On Rare Waystones, catIdx IS the base line ("WAYSTONE (TIER 16)"), so the title is hdr[hdr.Count - 1]!
+                        item.Title = item.BaseType;
+                    } else if (hdr.Count >= 2 && twoLineHeader) {
                         item.Title = hdr[hdr.Count - 2];
                     } else {
                         item.Title = item.BaseType;
