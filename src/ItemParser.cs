@@ -963,8 +963,8 @@ namespace Poe2LootCompanion {
                         best.PriceHint = string.Format("{0}{1:0.##} {2} ({3:0.#}c)", prefix, uSnap.MedianPrice, uSnap.Currency, fairChaos);
                         best.PriceBig = FormatBigPrice(prefix, uSnap.MedianPrice, uSnap.Currency);
                         best.PriceSub = !string.IsNullOrEmpty(uSnap.BaseFloorText) && uSnap.IsRollMatched
-                            ? string.Format("~{0:0.#}c • низ: {1}", fairChaos, uSnap.BaseFloorText)
-                            : string.Format("~{0:0.#}c • {1} лотов", fairChaos, uSnap.TotalListings);
+                            ? string.Format(UiText.T("~{0:0.#}c • floor: {1}", "~{0:0.#}c • низ: {1}"), fairChaos, uSnap.BaseFloorText)
+                            : string.Format(UiText.T("~{0:0.#}c • {1} lots", "~{0:0.#}c • {1} лотов"), fairChaos, uSnap.TotalListings);
 
                         if (fairChaos >= minPriceChaos) {
                             best.Verdict = EvalVerdict.SellNow;
@@ -972,18 +972,18 @@ namespace Poe2LootCompanion {
                             best.Reason = string.Format("Unique {0} [{1}, {2}]: {3}{4}",
                                 item.Title, rollTag, matrix.Grade + "-Tier", best.PriceHint, floorCmp);
                             best.FriendlyTip = uSnap.IsRollMatched
-                                ? string.Format("Уник с учётом твоих роллов ({0}-Tier) — не отдавай по низу рынка!", matrix.Grade)
+                                ? string.Format(UiText.T("Roll-matched unique ({0}-Tier) - don't undercut at base floor.", "Уник с учётом твоих роллов ({0}-Tier) — не отдавай по низу рынка!"), matrix.Grade)
                                 : (uSnap.IsAboveMarketRoll
-                                    ? "Сильный ролл уника — проверь точные статы перед продажей, может стоить дороже!"
-                                    : "Ликвидный уник дороже 1c — можно выставлять на продажу");
+                                    ? UiText.T("High-roll unique - check exact rolls before selling, may be worth more.", "Сильный ролл уника — проверь точные статы перед продажей, может стоить дороже!")
+                                    : UiText.T("Liquid unique above min threshold - ready to list.", "Ликвидный уник дороже порога — можно выставлять на продажу"));
                         } else {
                             best.Verdict = EvalVerdict.Junk;
                             best.ShortSlotTag = "";
                             best.PriceBig = string.Format("{0:0.##}c", fairChaos);
-                            best.PriceSub = "< 1c • мусор";
+                            best.PriceSub = UiText.T("< " + minPriceChaos.ToString("0.#") + "c • junk", "< " + minPriceChaos.ToString("0.#") + "c • мусор");
                             best.Reason = string.Format("Unique {0} [{1}]: {2:0.##}c < {3:0.#}c -> JUNK",
                                 item.Title, rollTag, fairChaos, minPriceChaos);
-                            best.JunkReview = string.Format("Рынок ниже порога ({0:0.##}c < {1:0.#}c) — дешёвый уник", fairChaos, minPriceChaos);
+                            best.JunkReview = string.Format(UiText.T("Below market threshold ({0:0.##}c < {1:0.#}c) - cheap unique", "Рынок ниже порога ({0:0.##}c < {1:0.#}c) — дешёвый уник"), fairChaos, minPriceChaos);
                             best.FriendlyTip = best.JunkReview;
                         }
                         return best;
@@ -992,18 +992,18 @@ namespace Poe2LootCompanion {
                         best.Verdict = EvalVerdict.Check;
                         best.ShortSlotTag = "CHK";
                         best.PriceBig = matrix.Grade + "-Tier";
-                        best.PriceSub = string.Format("API пауза {0}с", uSnap.CooldownSec);
+                        best.PriceSub = string.Format(UiText.T("API cooldown {0}s", "API пауза {0}с"), uSnap.CooldownSec);
                         best.Reason = "Unique " + item.Title + " [API cooldown " + uSnap.CooldownSec + "s, " + matrix.ToShortBreakdown() + "] -> CHECK";
-                        best.FriendlyTip = string.Format("Trade API на паузе ({0}с) — без зависаний. Повтори F2 через пару секунд", uSnap.CooldownSec);
+                        best.FriendlyTip = string.Format(UiText.T("Trade API on cooldown ({0}s) - retry in a few seconds.", "Trade API на паузе ({0}с) — без зависаний. Повтори через пару секунд"), uSnap.CooldownSec);
                         return best;
                     }
                 }
                 best.Verdict = EvalVerdict.Check;
                 best.ShortSlotTag = "CHK";
-                best.PriceBig = "Уник";
+                best.PriceBig = UiText.T("Unique", "Уник");
                 best.PriceSub = matrix.Grade + "-Tier";
                 best.Reason = "Unique " + item.Title + " [" + matrix.ToShortBreakdown() + "] -> CHECK";
-                best.FriendlyTip = "Не нашлось точных лотов на трейде — проверь уник вручную";
+                best.FriendlyTip = UiText.T("No exact trade listings found - check this unique manually.", "Не нашлось точных лотов на трейде — проверь уник вручную");
                 return best;
             }
 
@@ -1061,18 +1061,18 @@ namespace Poe2LootCompanion {
                         best.PriceHint = string.Format("~{0:0.##}-{1:0.##} {2} (med {3:0.#}c)",
                             rule.Snapshot.FloorPrice, rule.Snapshot.MedianPrice, rule.Snapshot.Currency, rule.Snapshot.MedianPriceChaos);
                         best.PriceBig = FormatBigPrice("~", rule.Snapshot.MedianPrice, rule.Snapshot.Currency);
-                        best.PriceSub = string.Format("мин {0:0.##} {1} • {2} лотов", rule.Snapshot.FloorPrice, rule.Snapshot.Currency, rule.Snapshot.TotalListings);
+                        best.PriceSub = string.Format(UiText.T("min {0:0.##} {1} • {2} lots", "мин {0:0.##} {1} • {2} лотов"), rule.Snapshot.FloorPrice, rule.Snapshot.Currency, rule.Snapshot.TotalListings);
                         best.ShortSlotTag = FormatShortSlotPrice(rule.Snapshot.MedianPrice, rule.Snapshot.Currency);
                     }
                     if (v == EvalVerdict.SellNow) {
                         best.Reason = string.Format("Rule {0}/{1} [{2}] | {3}", matched, total, matrix.Grade + "-Tier", best.PriceHint);
-                        best.FriendlyTip = string.Format("Полное совпадение с твоим фильтром ({0}/{1}) — продавай!", matched, total);
+                        best.FriendlyTip = string.Format(UiText.T("Exact match for your trade filter ({0}/{1}) - ready to sell.", "Полное совпадение с твоим фильтром ({0}/{1}) — продавай!"), matched, total);
                     } else if (v == EvalVerdict.Check) {
                         best.ShortSlotTag = matched + "/" + total;
-                        best.PriceBig = matched + "/" + total + " стат";
+                        best.PriceBig = matched + "/" + total + UiText.T(" stats", " стат");
                         best.PriceSub = matrix.Grade + "-Tier (" + Math.Round(matrix.TotalScore) + " pts)";
                         best.Reason = string.Format("Partial rule {0}/{1} [{2}]", matched, total, matrix.ToShortBreakdown());
-                        best.FriendlyTip = string.Format("Совпало {0} из {1} статов фильтра — стоит проверить цену", matched, total);
+                        best.FriendlyTip = string.Format(UiText.T("Matched {0} of {1} filter stats - worth price checking.", "Совпало {0} из {1} статов фильтра — стоит проверить цену"), matched, total);
                     }
                 }
             }
@@ -1085,9 +1085,9 @@ namespace Poe2LootCompanion {
                 best.Verdict = EvalVerdict.Junk;
                 best.ShortSlotTag = "";
                 best.PriceBig = string.Format("{0:0.##}c", cheapRuleChaos);
-                best.PriceSub = "< 1c • мусор";
+                best.PriceSub = UiText.T("< " + minPriceChaos.ToString("0.#") + "c • junk", "< " + minPriceChaos.ToString("0.#") + "c • мусор");
                 best.Reason = string.Format("Price {0:0.##}c < {1:0.#}c min -> JUNK", cheapRuleChaos, minPriceChaos);
-                best.JunkReview = string.Format("Совпал с фильтром, но рынок {0:0.##}c < {1:0.#}c", cheapRuleChaos, minPriceChaos);
+                best.JunkReview = string.Format(UiText.T("Matched filter, but market {0:0.##}c < {1:0.#}c", "Совпал с фильтром, но рынок {0:0.##}c < {1:0.#}c"), cheapRuleChaos, minPriceChaos);
                 best.FriendlyTip = best.JunkReview;
                 return best;
             }
@@ -1103,12 +1103,12 @@ namespace Poe2LootCompanion {
                 if (cannotModify) {
                     best.Verdict = EvalVerdict.Junk;
                     best.ShortSlotTag = "";
-                    best.PriceBig = "Нельзя";
+                    best.PriceBig = UiText.T("Locked", "Нельзя");
                     best.PriceSub = item.IsCorrupted ? "Corrupted" : "Mirrored";
                     best.Reason = (item.IsCorrupted ? "Corrupted" : "Mirrored") + " base (cannot craft) -> JUNK";
                     best.JunkReview = item.IsCorrupted
-                        ? "Corrupted база — нельзя докрафтить, статы ниже рынка"
-                        : "Mirrored база — нельзя докрафтить";
+                        ? UiText.T("Corrupted base - cannot be crafted, stats below market", "Corrupted база — нельзя докрафтить, статы ниже рынка")
+                        : UiText.T("Mirrored base - cannot be crafted", "Mirrored база — нельзя докрафтить");
                     best.FriendlyTip = best.JunkReview;
                     return best;
                 }
@@ -1158,37 +1158,37 @@ namespace Poe2LootCompanion {
                         best.ShortSlotTag = "CRFT";
                         string lvlTxt = item.ItemLevel.HasValue
                             ? ("iLvl " + item.ItemLevel.Value)
-                            : (item.RequiresLevel.HasValue ? ("Req " + item.RequiresLevel.Value) : (isJewel ? "Jewel (Alt=iLvl)" : "топ база"));
-                        best.PriceBig = "КРАФТ";
+                            : (item.RequiresLevel.HasValue ? ("Req " + item.RequiresLevel.Value) : (isJewel ? "Jewel (Alt=iLvl)" : UiText.T("top base", "топ база")));
+                        best.PriceBig = UiText.T("CRAFT", "КРАФТ");
                         best.PriceSub = item.Rarity + " • " + lvlTxt;
                         best.Reason = string.Format("Craftable {0} {1} ({2}, {3}m) -> CRAFT", item.Rarity, cat, lvlTxt, item.ModLines.Count);
                         best.FriendlyTip = isHighValBase
-                            ? string.Format("Топ-база {0} ({1}) — отличный вариант для докрафта!", item.Rarity, lvlTxt)
-                            : string.Format("Чистая {0} база ({1}) — стоит докрафтить!", item.Rarity, lvlTxt);
+                            ? string.Format(UiText.T("High-value {0} base ({1}) - strong crafting target.", "Топ-база {0} ({1}) — отличный вариант для докрафта!"), item.Rarity, lvlTxt)
+                            : string.Format(UiText.T("Clean {0} base ({1}) - worth crafting.", "Чистая {0} база ({1}) — стоит докрафтить!"), item.Rarity, lvlTxt);
                         return best;
                     }
 
                     best.Verdict = EvalVerdict.Junk;
                     best.ShortSlotTag = "";
-                    best.PriceBig = "Мусор";
+                    best.PriceBig = UiText.T("Junk", "Мусор");
                     if (isEquip || isJewelry) {
                         if (item.ItemLevel.HasValue) {
                             best.PriceSub = string.Format("{0} • iLvl {1} < {2}", item.Rarity, item.ItemLevel.Value, minIlvl);
                             best.Reason = string.Format("{0} {1} low iLvl ({2} < {3}) -> JUNK", item.Rarity, cat, item.ItemLevel.Value, minIlvl);
-                            best.JunkReview = string.Format("Низкий iLvl ({0} < {1}) — не тянет T1 роллы под крафт", item.ItemLevel.Value, minIlvl);
+                            best.JunkReview = string.Format(UiText.T("Low iLvl ({0} < {1}) - cannot roll top T1 mods for crafting", "Низкий iLvl ({0} < {1}) — не тянет T1 роллы под крафт"), item.ItemLevel.Value, minIlvl);
                         } else if (item.RequiresLevel.HasValue) {
                             best.PriceSub = string.Format("{0} • Req {1} < {2}", item.Rarity, item.RequiresLevel.Value, minReq);
                             best.Reason = string.Format("{0} {1} low Req ({2} < {3}, no iLvl) -> JUNK", item.Rarity, cat, item.RequiresLevel.Value, minReq);
-                            best.JunkReview = string.Format("Низкий уровень (Req {0} < {1}, iLvl не считан) — не под крафт", item.RequiresLevel.Value, minReq);
+                            best.JunkReview = string.Format(UiText.T("Low level (Req {0} < {1}, iLvl unreadable) - skip crafting", "Низкий уровень (Req {0} < {1}, iLvl не считан) — не под крафт"), item.RequiresLevel.Value, minReq);
                         } else {
-                            best.PriceSub = item.Rarity + " • нет iLvl";
+                            best.PriceSub = item.Rarity + UiText.T(" • no iLvl", " • нет iLvl");
                             best.Reason = string.Format("{0} {1} missing iLvl -> JUNK", item.Rarity, cat);
-                            best.JunkReview = "Не удалось считать iLvl базы — не подтверждено под крафт";
+                            best.JunkReview = UiText.T("Could not read base iLvl - unverified for crafting", "Не удалось считать iLvl базы — не подтверждено под крафт");
                         }
                     } else {
-                        best.PriceSub = item.Rarity + " • не база";
+                        best.PriceSub = item.Rarity + UiText.T(" • non-craft", " • не база");
                         best.Reason = string.Format("{0} {1} non-craftable category -> JUNK", item.Rarity, cat);
-                        best.JunkReview = string.Format("Категория {0} не крафтится как база", cat);
+                        best.JunkReview = string.Format(UiText.T("Category {0} is not a crafting base", "Категория {0} не крафтится как база"), cat);
                     }
                     best.FriendlyTip = best.JunkReview;
                     return best;
@@ -1205,8 +1205,8 @@ namespace Poe2LootCompanion {
                     best.PriceSub = string.Format("{0:0} pts • {1}×T1", matrix.TotalScore, matrix.T1Count);
                     best.Reason = string.Format("Strong Rare ({0}-Tier) {1} -> CHECK", matrix.Grade, matrix.ToShortBreakdown());
                     best.FriendlyTip = matrix.Grade == "S"
-                        ? string.Format("Топовая рарка (S-Tier, {0:0} pts) — проверь цену перед продажей", matrix.TotalScore)
-                        : string.Format("Сильная рарка (A-Tier, {0:0} pts) — стоит проверить цену", matrix.TotalScore);
+                        ? string.Format(UiText.T("Top-tier rare (S-Tier, {0:0} pts) - price check before listing.", "Топовая рарка (S-Tier, {0:0} pts) — проверь цену перед продажей"), matrix.TotalScore)
+                        : string.Format(UiText.T("Strong rare (A-Tier, {0:0} pts) - worth price checking.", "Сильная рарка (A-Tier, {0:0} pts) — стоит проверить цену"), matrix.TotalScore);
                     return best;
                 }
 
@@ -1216,18 +1216,18 @@ namespace Poe2LootCompanion {
                     best.Verdict = EvalVerdict.Check;
                     best.ShortSlotTag = "CHK";
                     best.PriceBig = "B-Tier";
-                    best.PriceSub = string.Format("{0:0} pts • {1} полезных", matrix.TotalScore, usefulCount);
+                    best.PriceSub = string.Format(UiText.T("{0:0} pts • {1} useful", "{0:0} pts • {1} полезных"), matrix.TotalScore, usefulCount);
                     best.Reason = matrix.ToShortBreakdown() + " -> CHECK";
                     best.FriendlyTip = (matrix.PenaltyReasons.Count > 0)
-                        ? ("Средняя рарка (" + matrix.PenaltyReasons[0] + ") — проверь вручную")
-                        : "Средняя рарка (2-3 полезных стата) — стоит глянуть, если нужна база/резисты";
+                        ? (UiText.T("Mid rare (", "Средняя рарка (") + matrix.PenaltyReasons[0] + UiText.T(") - check manually", ") — проверь вручную"))
+                        : UiText.T("Mid rare (2-3 useful stats) - check if resists or base are in demand.", "Средняя рарка (2-3 полезных стата) — стоит глянуть, если нужна база/резисты");
                     return best;
                 }
 
                 best.Verdict = EvalVerdict.Junk;
                 best.ShortSlotTag = "";
-                best.PriceBig = "Мусор";
-                best.PriceSub = string.Format("{0:0} pts • {1} полезных", matrix.TotalScore, usefulCount);
+                best.PriceBig = UiText.T("Junk", "Мусор");
+                best.PriceSub = string.Format(UiText.T("{0:0} pts • {1} useful", "{0:0} pts • {1} полезных"), matrix.TotalScore, usefulCount);
                 best.JunkReview = BuildRareJunkReview(item, matrix, usefulCount);
                 best.Reason = string.Format("Rare {0}: {1:0}pts ({2} useful) [{3}] -> JUNK",
                     item.Category, matrix.TotalScore, usefulCount, best.JunkReview);
@@ -1236,10 +1236,10 @@ namespace Poe2LootCompanion {
             }
 
             if (string.IsNullOrEmpty(best.Reason)) {
-                best.PriceBig = "Мусор";
-                best.PriceSub = "< 1c";
+                best.PriceBig = UiText.T("Junk", "Мусор");
+                best.PriceSub = "< " + minPriceChaos.ToString("0.#") + "c";
                 best.Reason = "Below threshold -> JUNK";
-                best.JunkReview = "Ниже порога 1c — неликвидный предмет";
+                best.JunkReview = UiText.T("Below min chaos threshold - illiquid item", "Ниже порога по хаосам — неликвидный предмет");
                 best.FriendlyTip = best.JunkReview;
             }
             return best;
@@ -1255,22 +1255,22 @@ namespace Poe2LootCompanion {
             if (parts.Count == 0) {
                 if (matrix == null || matrix.ScoredMods.Count == 0) {
                     if (matrix != null && matrix.DeadModsFound != null && matrix.DeadModsFound.Count > 0) {
-                        parts.Add(string.Format("Только мёртвые/слабые моды ({0} шт), 0×T1", matrix.DeadModsFound.Count));
+                        parts.Add(string.Format(UiText.T("Only dead/weak mods ({0}), 0x T1", "Только мёртвые/слабые моды ({0} шт), 0×T1"), matrix.DeadModsFound.Count));
                     } else {
-                        parts.Add(string.Format("0 ценных модов из {0} строк — нет спроса на рынке", item.ModLines.Count));
+                        parts.Add(string.Format(UiText.T("0 valuable mods out of {0} lines - no market demand", "0 ценных модов из {0} строк — нет спроса на рынке"), item.ModLines.Count));
                     }
                 } else {
                     var weakNames = new List<string>();
                     for (int i = 0; i < Math.Min(2, matrix.ScoredMods.Count); i++) {
                         weakNames.Add(matrix.ScoredMods[i].Tier + " " + matrix.ScoredMods[i].Name);
                     }
-                    parts.Add(string.Format("Мало очков ({0:0} pts < 38): только {1}, нет синергии",
+                    parts.Add(string.Format(UiText.T("Low score ({0:0} pts < 38): only {1}, no synergy", "Мало очков ({0:0} pts < 38): только {1}, нет синергии"),
                         matrix.TotalScore, string.Join(" + ", weakNames.ToArray())));
                 }
             }
 
             if (item.IsCorrupted) parts.Add("Corrupted");
-            else if (item.HasFracturedMod && item.HasDesecratedMod) parts.Add("слоты Fractured+Abyss заняты");
+            else if (item.HasFracturedMod && item.HasDesecratedMod) parts.Add(UiText.T("Fractured+Abyss slots locked", "слоты Fractured+Abyss заняты"));
 
             return string.Join(" • ", parts.ToArray());
         }

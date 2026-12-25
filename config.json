@@ -34,7 +34,7 @@
     "refreshSnapshotOnToggle": true
   },
   "pricing": {
-    "minPriceChaos": 1.0,
+    "minPriceChaos": 1,
     "lookupUniquePricesLive": true
   },
   "crafting": {

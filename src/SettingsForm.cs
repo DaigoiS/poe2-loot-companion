@@ -33,7 +33,7 @@ namespace Poe2LootCompanion {
         }
 
         private void BuildUi() {
-            this.Text = "PoE2 Loot Companion — Настройки";
+            this.Text = UiText.T("PoE2 Loot Companion - Settings", "PoE2 Loot Companion — Настройки");
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
@@ -52,7 +52,7 @@ namespace Poe2LootCompanion {
             int y = 14;
 
             var lblTitle = new Label {
-                Text = "Настройки оверлея  v" + AppVersion.Current,
+                Text = UiText.T("Overlay Settings  v", "Настройки оверлея  v") + AppVersion.Current,
                 Font = new Font("Segoe UI", 12.5f, FontStyle.Bold),
                 ForeColor = GoldAccent,
                 Location = new Point(18, y),
@@ -60,7 +60,7 @@ namespace Poe2LootCompanion {
             };
             this.Controls.Add(lblTitle);
 
-            _btnUpdate = CreateDarkButton("↻ Обновить", new Point(358, y - 2), 116, Color.FromArgb(30, 74, 120), Color.FromArgb(214, 238, 255));
+            _btnUpdate = CreateDarkButton(UiText.T("↻ Update", "↻ Обновить"), new Point(358, y - 2), 116, Color.FromArgb(30, 74, 120), Color.FromArgb(214, 238, 255));
             _btnUpdate.Height = 28;
             _btnUpdate.Font = new Font("Segoe UI", 8.6f, FontStyle.Bold);
             _btnUpdate.Click += OnUpdateClick;
@@ -76,10 +76,10 @@ namespace Poe2LootCompanion {
             this.Controls.Add(grpGen);
 
             grpGen.Controls.Add(new Label {
-                Text = "Язык клиента PoE 2:",
+                Text = UiText.T("PoE 2 Client / UI Language:", "Язык клиента PoE 2:"),
                 ForeColor = TextLight,
                 Location = new Point(14, 15),
-                Size = new Size(190, 22)
+                Size = new Size(195, 22)
             });
             _cmbLang = new ComboBox {
                 DropDownStyle = ComboBoxStyle.DropDownList,
@@ -89,13 +89,13 @@ namespace Poe2LootCompanion {
                 Location = new Point(214, 12),
                 Size = new Size(228, 26)
             };
-            _cmbLang.Items.Add("Русский (RU) — ru.pathofexile.com");
-            _cmbLang.Items.Add("English (EN) — pathofexile.com");
-            _cmbLang.Items.Add("Авто (RU + EN)");
+            _cmbLang.Items.Add("Русский (RU) - ru.pathofexile.com");
+            _cmbLang.Items.Add("English (EN) - pathofexile.com");
+            _cmbLang.Items.Add(UiText.T("Auto (EN + RU)", "Авто (RU + EN)"));
             grpGen.Controls.Add(_cmbLang);
 
             grpGen.Controls.Add(new Label {
-                Text = "Минимальная цена (Chaos):",
+                Text = UiText.T("Minimum Price (Chaos):", "Минимальная цена (Chaos):"),
                 ForeColor = TextLight,
                 Location = new Point(14, 52),
                 Size = new Size(190, 22)
@@ -113,7 +113,7 @@ namespace Poe2LootCompanion {
             grpGen.Controls.Add(_numMinChaos);
 
             grpGen.Controls.Add(new Label {
-                Text = "Дешевле — сразу «Мусор»",
+                Text = UiText.T("Below this -> Junk", "Дешевле — сразу «Мусор»"),
                 ForeColor = TextMuted,
                 Font = new Font("Segoe UI", 8.4f),
                 Location = new Point(312, 53),
@@ -121,7 +121,7 @@ namespace Poe2LootCompanion {
             });
 
             _chkGfnMode = new CheckBox {
-                Text = "Режим облака GeForce NOW (включить OCR по F2 / фоллбэк)",
+                Text = UiText.T("GeForce NOW cloud mode (enable F2 OCR / fallback)", "Режим облака GeForce NOW (включить OCR по F2 / фоллбэк)"),
                 ForeColor = TextLight,
                 Location = new Point(14, 88),
                 Size = new Size(432, 24),
@@ -133,7 +133,7 @@ namespace Poe2LootCompanion {
 
             // Section 2: Hotkeys
             var lblHkHead = new Label {
-                Text = "Горячие клавиши (кликни в поле и нажми новую комбинацию):",
+                Text = UiText.T("Hotkeys (click a box and press a new key combination):", "Горячие клавиши (кликни в поле и нажми новую комбинацию):"),
                 Font = new Font("Segoe UI", 9.0f, FontStyle.Bold),
                 ForeColor = GoldAccent,
                 Location = new Point(18, y),
@@ -150,15 +150,15 @@ namespace Poe2LootCompanion {
             this.Controls.Add(grpHk);
 
             var hkDefs = new Tuple<string, string>[] {
-                Tuple.Create("checkClip",  "Оценить предмет (Локальный PoE 2 / буфер)"),
-                Tuple.Create("checkOcr",   "Оценить предмет (GFN / экранный OCR)"),
-                Tuple.Create("priceCheck", "Умный прайсчек (ценные статы на Trade)"),
-                Tuple.Create("openTrade",  "Открыть результат прайсчека на сайте"),
-                Tuple.Create("toggle",     "Показать / скрыть оверлей"),
-                Tuple.Create("clear",      "Сбросить все рамки на сетке"),
-                Tuple.Create("stashGrid",  "Переключить сетку сундука (24×24 / 12×12)"),
-                Tuple.Create("settings",   "Открыть окно настроек"),
-                Tuple.Create("exit",       "Закрыть оверлей")
+                Tuple.Create("checkClip",  UiText.T("Evaluate item (Local PoE 2 / Clipboard)", "Оценить предмет (Локальный PoE 2 / буфер)")),
+                Tuple.Create("checkOcr",   UiText.T("Evaluate item (GFN / Screen OCR)", "Оценить предмет (GFN / экранный OCR)")),
+                Tuple.Create("priceCheck", UiText.T("Smart price check (valuable stats on Trade)", "Умный прайсчек (ценные статы на Trade)")),
+                Tuple.Create("openTrade",  UiText.T("Open price check on Trade site", "Открыть результат прайсчека на сайте")),
+                Tuple.Create("toggle",     UiText.T("Show / hide overlay", "Показать / скрыть оверлей")),
+                Tuple.Create("clear",      UiText.T("Clear all grid highlights", "Сбросить все рамки на сетке")),
+                Tuple.Create("stashGrid",  UiText.T("Toggle stash grid (24x24 / 12x12)", "Переключить сетку сундука (24×24 / 12×12)")),
+                Tuple.Create("settings",   UiText.T("Open settings window", "Открыть окно настроек")),
+                Tuple.Create("exit",       UiText.T("Exit overlay", "Закрыть оверлей"))
             };
 
             int hy = 12;
@@ -195,7 +195,7 @@ namespace Poe2LootCompanion {
             y += 302;
 
             _lblError = new Label {
-                Text = "Подсказка: в локальном PoE 2 работает и обычный Ctrl+C по предмету.",
+                Text = UiText.T("Tip: native Ctrl+C on an item also works in local PoE 2.", "Подсказка: в локальном PoE 2 работает и обычный Ctrl+C по предмету."),
                 ForeColor = TextMuted,
                 Font = new Font("Segoe UI", 8.3f),
                 Location = new Point(18, y),
@@ -205,18 +205,18 @@ namespace Poe2LootCompanion {
             y += 26;
 
             // Buttons row
-            var btnReset = CreateDarkButton("По умолчанию", new Point(16, y), 124, Color.FromArgb(42, 50, 68), TextLight);
+            var btnReset = CreateDarkButton(UiText.T("Defaults", "По умолчанию"), new Point(16, y), 124, Color.FromArgb(42, 50, 68), TextLight);
             btnReset.Click += (s, e) => ResetDefaults();
             this.Controls.Add(btnReset);
 
-            var btnCancel = CreateDarkButton("Отмена", new Point(256, y), 100, Color.FromArgb(46, 52, 66), TextLight);
+            var btnCancel = CreateDarkButton(UiText.T("Cancel", "Отмена"), new Point(256, y), 100, Color.FromArgb(46, 52, 66), TextLight);
             btnCancel.Click += (s, e) => {
                 this.DialogResult = DialogResult.Cancel;
                 this.Close();
             };
             this.Controls.Add(btnCancel);
 
-            var btnSave = CreateDarkButton("Сохранить", new Point(364, y), 110, Color.FromArgb(20, 150, 96), Color.White);
+            var btnSave = CreateDarkButton(UiText.T("Save", "Сохранить"), new Point(364, y), 110, Color.FromArgb(20, 150, 96), Color.White);
             btnSave.Font = new Font("Segoe UI", 9.2f, FontStyle.Bold);
             btnSave.Click += OnSaveClick;
             this.Controls.Add(btnSave);
@@ -275,7 +275,7 @@ namespace Poe2LootCompanion {
             _hkBoxes["exit"].Text = def.Exit;
             _numMinChaos.Value = 1.0M;
             _lblError.ForeColor = TextMuted;
-            _lblError.Text = "Горячие клавиши сброшены на значения по умолчанию.";
+            _lblError.Text = UiText.T("Hotkeys reset to defaults.", "Горячие клавиши сброшены на значения по умолчанию.");
         }
 
         private void OnHotkeyBoxKeyDown(object sender, KeyEventArgs e) {
@@ -300,20 +300,20 @@ namespace Poe2LootCompanion {
             string formatted = HotkeyBinding.FormatDisplay(vk, e.Alt, e.Control, e.Shift);
             if (string.IsNullOrEmpty(formatted)) {
                 _lblError.ForeColor = Color.FromArgb(250, 128, 128);
-                _lblError.Text = "Эта клавиша не поддерживается — используй F1–F12, A–Z, 0–9 + Alt/Ctrl/Shift.";
+                _lblError.Text = UiText.T("Unsupported key. Use F1-F12, A-Z, 0-9 with Alt/Ctrl/Shift.", "Эта клавиша не поддерживается — используй F1–F12, A–Z, 0–9 + Alt/Ctrl/Shift.");
                 return;
             }
             // Prevent binding bare letters (would conflict with typing in PoE2 chat!)
             bool isFuncKey = (vk >= 0x70 && vk <= 0x7B);
             if (!isFuncKey && !e.Alt && !e.Control) {
                 _lblError.ForeColor = Color.FromArgb(250, 184, 80);
-                _lblError.Text = "Для букв/цифр добавь Alt или Ctrl (иначе перехватит чат в игре)!";
+                _lblError.Text = UiText.T("Letters/digits require Alt or Ctrl to avoid interfering with chat.", "Для букв/цифр добавь Alt или Ctrl (иначе перехватит чат в игре)!");
                 return;
             }
 
             tb.Text = formatted;
             _lblError.ForeColor = Color.FromArgb(110, 224, 165);
-            _lblError.Text = "Назначено: " + formatted;
+            _lblError.Text = UiText.T("Bound: ", "Назначено: ") + formatted;
         }
 
         private void OnUpdateClick(object sender, EventArgs e) {
@@ -321,14 +321,14 @@ namespace Poe2LootCompanion {
             string repo = AutoUpdater.ResolveRepo(_config);
             if (string.IsNullOrEmpty(repo)) {
                 _lblError.ForeColor = Color.FromArgb(250, 184, 80);
-                _lblError.Text = "Не задан репозиторий updateRepo в config.json.";
+                _lblError.Text = UiText.T("updateRepo is not set in config.json.", "Не задан репозиторий updateRepo в config.json.");
                 return;
             }
             _isUpdating = true;
             _btnUpdate.Enabled = false;
-            _btnUpdate.Text = "Проверка...";
+            _btnUpdate.Text = UiText.T("Checking...", "Проверка...");
             _lblError.ForeColor = Color.FromArgb(140, 200, 255);
-            _lblError.Text = "Проверяю последний релиз на GitHub (" + repo + ")...";
+            _lblError.Text = UiText.T("Checking latest release on GitHub (", "Проверяю последний релиз на GitHub (") + repo + ")...";
 
             Task.Run(() => {
                 var check = AutoUpdater.CheckLatestRelease(repo);
@@ -342,35 +342,35 @@ namespace Poe2LootCompanion {
             if (!check.Success) {
                 _isUpdating = false;
                 _btnUpdate.Enabled = true;
-                _btnUpdate.Text = "↻ Обновить";
+                _btnUpdate.Text = UiText.T("↻ Update", "↻ Обновить");
                 _lblError.ForeColor = Color.FromArgb(250, 118, 124);
-                _lblError.Text = check.Error ?? "Не удалось проверить обновления.";
+                _lblError.Text = check.Error ?? UiText.T("Failed to check for updates.", "Не удалось проверить обновления.");
                 return;
             }
 
             if (!check.UpdateAvailable) {
                 _isUpdating = false;
                 _btnUpdate.Enabled = true;
-                _btnUpdate.Text = "↻ Обновить";
+                _btnUpdate.Text = UiText.T("↻ Update", "↻ Обновить");
                 _lblError.ForeColor = Color.FromArgb(110, 224, 165);
-                _lblError.Text = "Уже установлена актуальная версия (v" + check.CurrentVersion + ").";
+                _lblError.Text = UiText.T("Already up to date (v" + check.CurrentVersion + ").", "Уже установлена актуальная версия (v" + check.CurrentVersion + ").");
                 return;
             }
 
-            string msg = string.Format(
-                "Доступно обновление: {0} (текущая v{1}).\n\nСкачать и установить сейчас?\nТвои настройки (config.json) сохранятся, оверлей сам перезапустится.",
-                check.TagName, check.CurrentVersion);
-            var dr = MessageBox.Show(this, msg, "Обновление PoE2 Loot Companion", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
+            string msg = UiText.T(
+                string.Format("Update available: {0} (current v{1}).\n\nDownload and install now?\nYour config.json will be kept and the overlay will restart automatically.", check.TagName, check.CurrentVersion),
+                string.Format("Доступно обновление: {0} (текущая v{1}).\n\nСкачать и установить сейчас?\nТвои настройки (config.json) сохранятся, оверлей сам перезапустится.", check.TagName, check.CurrentVersion));
+            var dr = MessageBox.Show(this, msg, UiText.T("PoE2 Loot Companion Update", "Обновление PoE2 Loot Companion"), MessageBoxButtons.YesNo, MessageBoxIcon.Information);
             if (dr != DialogResult.Yes) {
                 _isUpdating = false;
                 _btnUpdate.Enabled = true;
-                _btnUpdate.Text = "↻ Обновить";
+                _btnUpdate.Text = UiText.T("↻ Update", "↻ Обновить");
                 _lblError.ForeColor = TextMuted;
-                _lblError.Text = "Обновление " + check.TagName + " отложено.";
+                _lblError.Text = UiText.T("Update " + check.TagName + " postponed.", "Обновление " + check.TagName + " отложено.");
                 return;
             }
 
-            _btnUpdate.Text = "Качаю...";
+            _btnUpdate.Text = UiText.T("Downloading...", "Качаю...");
             Task.Run(() => {
                 try {
                     string baseDir = !string.IsNullOrEmpty(_appBaseDir)
@@ -395,9 +395,9 @@ namespace Poe2LootCompanion {
                         this.BeginInvoke((Action)(() => {
                             _isUpdating = false;
                             _btnUpdate.Enabled = true;
-                            _btnUpdate.Text = "↻ Обновить";
+                            _btnUpdate.Text = UiText.T("↻ Update", "↻ Обновить");
                             _lblError.ForeColor = Color.FromArgb(250, 118, 124);
-                            _lblError.Text = "Ошибка установки: " + ex.Message;
+                            _lblError.Text = UiText.T("Install error: ", "Ошибка установки: ") + ex.Message;
                         }));
                     } catch { }
                 }
@@ -410,12 +410,12 @@ namespace Poe2LootCompanion {
                 var parsed = HotkeyBinding.TryParse(kv.Value.Text);
                 if (parsed == null || !parsed.IsValid) {
                     _lblError.ForeColor = Color.FromArgb(250, 118, 124);
-                    _lblError.Text = "Некорректная комбинация клавиш: " + kv.Value.Text;
+                    _lblError.Text = UiText.T("Invalid hotkey: ", "Некорректная комбинация клавиш: ") + kv.Value.Text;
                     return;
                 }
                 if (!seen.Add(parsed.Display)) {
                     _lblError.ForeColor = Color.FromArgb(250, 118, 124);
-                    _lblError.Text = "Дублирующаяся комбинация клавиш: " + parsed.Display + " — задай разные!";
+                    _lblError.Text = UiText.T("Duplicate hotkey: " + parsed.Display + ". Assign unique keys.", "Дублирующаяся комбинация клавиш: " + parsed.Display + " — задай разные!");
                     return;
                 }
             }

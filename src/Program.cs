@@ -29,6 +29,7 @@ namespace Poe2LootCompanion {
             }
 
             AppConfig config = LoadConfig(configPath);
+            UiText.SetLanguage(config.GameLanguage);
             bool isTestMode = args.Length >= 1 && (args[0] == "--test-clipboard" || args[0] == "--test-multislot" || args[0] == "--test-gfn-shot" || args[0] == "--test-regression" || args[0] == "--test-parser-cases" || args[0] == "--benchmark" || args[0] == "--debug-replay" || args[0] == "--test-smart-pricecheck");
             Logger.Init(baseDir, (config.Logging == null || config.Logging.Enabled) && (args.Length == 0 || args[0] != "--debug-replay"), isTestMode);
 

@@ -165,9 +165,9 @@ namespace Poe2LootCompanion {
         public BuildFitAssessment Assess(ParsedItem item) {
             var res = new BuildFitAssessment {
                 Enabled = Enabled,
-                BuildName = Name ?? "Мой билд",
+                BuildName = Name ?? UiText.T("My Build", "Мой билд"),
                 Grade = BuildFitGrade.OffBuild,
-                BadgeText = "НЕ ПОД БИЛД"
+                BadgeText = UiText.T("OFF-BUILD", "НЕ ПОД БИЛД")
             };
             if (!Enabled || item == null || string.IsNullOrEmpty(item.Category)) return res;
 
@@ -182,30 +182,30 @@ namespace Poe2LootCompanion {
                         res.Grade = BuildFitGrade.BiS;
                         res.IsBuildUnique = true;
                         res.Score = 95;
-                        res.BadgeText = "★ БИЛД-УНИК";
-                        res.SummaryRu = string.Format("Ключевой уник для {0} ({1})", Name, u);
+                        res.BadgeText = UiText.T("★ BUILD UNI", "★ БИЛД-УНИК");
+                        res.SummaryRu = string.Format(UiText.T("Core unique for {0} ({1})", "Ключевой уник для {0} ({1})"), Name, u);
                         res.MatchedStats.Add(u);
                         return res;
                     }
                 }
                 res.Grade = BuildFitGrade.OffBuild;
-                res.BadgeText = "НЕ ПОД БИЛД";
-                res.SummaryRu = string.Format("Уник '{0}' не используется в {1} (оценивай на продажу)", title, Name);
+                res.BadgeText = UiText.T("OFF-BUILD", "НЕ ПОД БИЛД");
+                res.SummaryRu = string.Format(UiText.T("Unique '{0}' is not used in {1} (evaluate for sale)", "Уник '{0}' не используется в {1} (оценивай на продажу)"), title, Name);
                 return res;
             }
 
             // 2) Check slot compatibility
             if (!AllowedCategories.Contains(cat) || !SlotRules.ContainsKey(cat)) {
                 res.Grade = BuildFitGrade.OffBuild;
-                res.BadgeText = "НЕ ПОД БИЛД";
-                res.SummaryRu = string.Format("Слот {0} не используется в {1}", cat, Name);
+                res.BadgeText = UiText.T("OFF-BUILD", "НЕ ПОД БИЛД");
+                res.SummaryRu = string.Format(UiText.T("Slot {0} is not used in {1}", "Слот {0} не используется в {1}"), cat, Name);
                 return res;
             }
 
             if (cat == "ONE HAND SWORD") {
                 res.Grade = BuildFitGrade.OffBuild;
-                res.BadgeText = "НЕ ПОД БИЛД";
-                res.SummaryRu = string.Format("Слот {0} не используется в {1}", cat, Name);
+                res.BadgeText = UiText.T("OFF-BUILD", "НЕ ПОД БИЛД");
+                res.SummaryRu = string.Format(UiText.T("Slot {0} is not used in {1}", "Слот {0} не используется в {1}"), cat, Name);
                 return res;
             }
 
@@ -217,8 +217,8 @@ namespace Poe2LootCompanion {
             // 3) Reject pure Energy Shield armour (Iron Reflexes converts Evasion -> Armour, doesn't scale ES)
             if (sr.RejectPureEs && qEs > 0 && qAr == 0 && qEv == 0) {
                 res.Grade = BuildFitGrade.OffBuild;
-                res.BadgeText = "НЕ ПОД БИЛД";
-                res.SummaryRu = "Чистый Energy Shield — твоему Iron Reflexes нужны Armour / Evasion базы";
+                res.BadgeText = UiText.T("OFF-BUILD", "НЕ ПОД БИЛД");
+                res.SummaryRu = UiText.T("Pure Energy Shield - Iron Reflexes needs Armour / Evasion bases", "Чистый Energy Shield — твоему Iron Reflexes нужны Armour / Evasion базы");
                 return res;
             }
 
@@ -235,18 +235,18 @@ namespace Poe2LootCompanion {
                 int antiMagic = CountAntiMods(item);
                 if (cat == "JEWEL" && baseType.IndexOf("SAPPHIRE", StringComparison.OrdinalIgnoreCase) >= 0) {
                     res.Grade = BuildFitGrade.OffBuild;
-                    res.BadgeText = "НЕ ПОД БИЛД";
-                    res.SummaryRu = string.Format("Sapphire (INT) джевел не подходит для {0}", Name);
+                    res.BadgeText = UiText.T("OFF-BUILD", "НЕ ПОД БИЛД");
+                    res.SummaryRu = string.Format(UiText.T("Sapphire (INT) jewel does not fit {0}", "Sapphire (INT) джевел не подходит для {0}"), Name);
                     return res;
                 }
                 if (ilvl >= sr.MinIlvlCraft && antiMagic == 0) {
                     res.IsCraftBaseForBuild = true;
                     res.Grade = isPreferredBase ? BuildFitGrade.Good : BuildFitGrade.Maybe;
                     res.Score = isPreferredBase ? 52 : 34;
-                    res.BadgeText = isPreferredBase ? "✓ БАЗА В БИЛД" : "БАЗА (СРЕДН.)";
+                    res.BadgeText = isPreferredBase ? UiText.T("✓ CRAFT BASE", "✓ БАЗА В БИЛД") : UiText.T("BASE (OK)", "БАЗА (СРЕДН.)");
                     res.SummaryRu = isPreferredBase
-                        ? string.Format("Отличная база под крафт в {0} ({1}, iLvl {2})", Name, baseType, ilvl)
-                        : string.Format("Подходит как база iLvl {0} под крафт ({1})", ilvl, sr.MustHaveHint);
+                        ? string.Format(UiText.T("Strong craft base for {0} ({1}, iLvl {2})", "Отличная база под крафт в {0} ({1}, iLvl {2})"), Name, baseType, ilvl)
+                        : string.Format(UiText.T("Usable iLvl {0} craft base ({1})", "Подходит как база iLvl {0} под крафт ({1})"), ilvl, sr.MustHaveHint);
                     return res;
                 }
             }
@@ -263,8 +263,8 @@ namespace Poe2LootCompanion {
                     res.MatchedStats.Add(string.Format("pDPS {0:0}", effPdps));
                 } else if (effPdps > 0 && effPdps < 440) {
                     res.Grade = BuildFitGrade.OffBuild;
-                    res.BadgeText = "НЕ ПОД БИЛД";
-                    res.SummaryRu = string.Format("Слабый физ. урон 2H меча ({0:0} pDPS < {1:0})", effPdps, sr.MinPdpsGood);
+                    res.BadgeText = UiText.T("OFF-BUILD", "НЕ ПОД БИЛД");
+                    res.SummaryRu = string.Format(UiText.T("Low 2H sword pDPS ({0:0} < {1:0})", "Слабый физ. урон 2H меча ({0:0} pDPS < {1:0})"), effPdps, sr.MinPdpsGood);
                     return res;
                 }
             }
@@ -320,8 +320,8 @@ namespace Poe2LootCompanion {
             if (sr.RequireMoveSpeed > 0 && moveSpeedVal < sr.RequireMoveSpeed) {
                 res.Grade = BuildFitGrade.OffBuild;
                 res.Score = Math.Min(score, 20);
-                res.BadgeText = "НЕ ПОД БИЛД";
-                res.SummaryRu = string.Format("Сапоги без Move Speed ({0:0}% < {1:0}%) — для {2} мимо", moveSpeedVal, sr.RequireMoveSpeed, Name);
+                res.BadgeText = UiText.T("OFF-BUILD", "НЕ ПОД БИЛД");
+                res.SummaryRu = string.Format(UiText.T("Boots lack Move Speed ({0:0}% < {1:0}%) for {2}", "Сапоги без Move Speed ({0:0}% < {1:0}%) — для {2} мимо"), moveSpeedVal, sr.RequireMoveSpeed, Name);
                 return res;
             }
 
@@ -334,22 +334,22 @@ namespace Poe2LootCompanion {
 
             if (score >= BisScoreMin && res.MatchedStats.Count >= 2) {
                 res.Grade = BuildFitGrade.BiS;
-                res.BadgeText = "★ ТОП В БИЛД";
-                res.SummaryRu = string.Format("Сильный слот в {0}: {1}", Name, string.Join(", ", res.MatchedStats.ToArray()));
+                res.BadgeText = UiText.T("★ TOP BUILD", "★ ТОП В БИЛД");
+                res.SummaryRu = string.Format(UiText.T("Strong slot for {0}: {1}", "Сильный слот в {0}: {1}"), Name, string.Join(", ", res.MatchedStats.ToArray()));
             } else if (score >= GoodScoreMin && res.MatchedStats.Count >= 2) {
                 res.Grade = BuildFitGrade.Good;
-                res.BadgeText = "✓ ПОД БИЛД";
-                res.SummaryRu = string.Format("Подойдёт в {0}: {1}", Name, string.Join(", ", res.MatchedStats.ToArray()));
+                res.BadgeText = UiText.T("✓ BUILD FIT", "✓ ПОД БИЛД");
+                res.SummaryRu = string.Format(UiText.T("Good fit for {0}: {1}", "Подойдёт в {0}: {1}"), Name, string.Join(", ", res.MatchedStats.ToArray()));
             } else if (score >= 22 && res.MatchedStats.Count >= 1) {
                 res.Grade = BuildFitGrade.Maybe;
-                res.BadgeText = "СЛАБО В БИЛД";
-                res.SummaryRu = "Есть " + string.Join(", ", res.MatchedStats.ToArray()) + " — мало статов (" + sr.MustHaveHint + ")";
+                res.BadgeText = UiText.T("WEAK FIT", "СЛАБО В БИЛД");
+                res.SummaryRu = UiText.T("Has ", "Есть ") + string.Join(", ", res.MatchedStats.ToArray()) + UiText.T(" - needs more (", " — мало статов (") + sr.MustHaveHint + ")";
             } else {
                 res.Grade = BuildFitGrade.OffBuild;
-                res.BadgeText = "НЕ ПОД БИЛД";
+                res.BadgeText = UiText.T("OFF-BUILD", "НЕ ПОД БИЛД");
                 res.SummaryRu = antiHits > 0
-                    ? string.Format("Чужие статы — в {0} не подходит", Name)
-                    : "Нет профильных статов (" + sr.MustHaveHint + ")";
+                    ? string.Format(UiText.T("Off-archetype mods for {0}", "Чужие статы — в {0} не подходит"), Name)
+                    : UiText.T("Missing build stats (", "Нет профильных статов (") + sr.MustHaveHint + ")";
             }
 
             return res;

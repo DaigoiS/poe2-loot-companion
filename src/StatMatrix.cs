@@ -358,7 +358,7 @@ namespace Poe2LootCompanion {
                 }
                 if (entry.TradeStatId == "explicit.stat_3981240776" && totalVal >= 35) hasAmuletAnchor = true;
                 if (entry.TradeStatId == "explicit.stat_2482852589" && totalVal >= 35) hasAmuletAnchor = true;
-                if (entry.TradeStatId == "explicit.stat_3556824919" && totalVal >= 24) hasAmuletAnchor = true; // Critical Damage Bonus T2+
+                if ((entry.TradeStatId == "explicit.stat_3556824919" || entry.TradeStatId == "explicit.stat_2694482655") && totalVal >= 24) hasAmuletAnchor = true; // Critical Damage Bonus T2+
                 if (entry.TradeStatId == "explicit.stat_1379411836" && totalVal >= 16) hasAmuletAnchor = true; // All Attributes T2+
                 if (entry.TradeStatId == "explicit.stat_876831634") hasBloodforgedFreezeImmune = true;
                 if ((entry.TradeStatId == "explicit.stat_2582079000" && totalVal >= 2) || entry.TradeStatId == "explicit.stat_554899692") {
@@ -499,7 +499,7 @@ namespace Poe2LootCompanion {
                     double smaller = Math.Min(attackScore, casterScore);
                     res.TotalScore = Math.Max(0, (res.TotalScore - smaller * 0.65) * 0.70);
                     blockSTier = true;
-                    res.PenaltyReasons.Add("Split-моды (Attack + Caster несовместимы)");
+                    res.PenaltyReasons.Add(UiText.T("Split mods (Attack + Caster conflict)", "Split-моды (Attack + Caster несовместимы)"));
                 }
 
                 // 2) Ring synergy check across ALL archetypes equally (Attack / Ele% Stack / Caster / Defense+MF / Attributes — NO Cast Speed privilege!)
@@ -532,10 +532,10 @@ namespace Poe2LootCompanion {
                     if (movementSpeedVal <= 0 && !(hasBloodforgedFreezeImmune && res.T1Count >= 3)) {
                         res.TotalScore = Math.Min(res.TotalScore, CheckMinScore - 4);
                         res.HasSynergyBonus = false;
-                        res.PenaltyReasons.Add("Сапоги без Movement Speed (< 25%)");
+                        res.PenaltyReasons.Add(UiText.T("Boots without Movement Speed (< 25%)", "Сапоги без Movement Speed (< 25%)"));
                     } else {
                         res.TotalScore = Math.Min(res.TotalScore, 45);
-                        res.PenaltyReasons.Add(string.Format("Низкий Move Speed ({0:0}% < 25%)", movementSpeedVal));
+                        res.PenaltyReasons.Add(string.Format(UiText.T("Low Move Speed ({0:0}% < 25%)", "Низкий Move Speed ({0:0}% < 25%)"), movementSpeedVal));
                     }
                 }
 
@@ -547,20 +547,20 @@ namespace Poe2LootCompanion {
                     bool junkDps = (effPdps < 350 && effDps < 420);
                     res.TotalScore = Math.Min(res.TotalScore, junkDps ? CheckMinScore - 4 : 45);
                     if (junkDps) res.HasSynergyBonus = false;
-                    res.PenaltyReasons.Add(string.Format("Низкий DPS для 2H ({0:0} < 450)", bestDps));
+                    res.PenaltyReasons.Add(string.Format(UiText.T("Low 2H DPS ({0:0} < 450)", "Низкий DPS для 2H ({0:0} < 450)"), bestDps));
                 } else if (IsWeapon1HAttack(cat) && (effPdps > 0 || effDps > 0) && effPdps < 260 && effDps < 310) {
                     blockSTier = true;
                     blockATier = true;
                     double bestDps = Math.Max(effPdps, effDps);
                     res.TotalScore = Math.Min(res.TotalScore, bestDps < 190 ? CheckMinScore - 4 : 45);
                     if (bestDps < 190) res.HasSynergyBonus = false;
-                    res.PenaltyReasons.Add(string.Format("Низкий DPS для 1H ({0:0} < 260)", bestDps));
+                    res.PenaltyReasons.Add(string.Format(UiText.T("Low 1H DPS ({0:0} < 260)", "Низкий DPS для 1H ({0:0} < 260)"), bestDps));
                 } else if (IsWeaponCaster(cat)) {
                     int reqPlus = (cat == "STAFF") ? 4 : 3;
                     if (maxSkillPlus < reqPlus) {
                         blockSTier = true;
                         res.TotalScore *= 0.55;
-                        res.PenaltyReasons.Add(string.Format("Кастер-оружие без +{0} Skills", reqPlus));
+                        res.PenaltyReasons.Add(string.Format(UiText.T("Caster weapon missing +{0} Skills", "Кастер-оружие без +{0} Skills"), reqPlus));
                     }
                 }
 
@@ -568,7 +568,7 @@ namespace Poe2LootCompanion {
                 if (cat == "BELT" && !hasBeltMultiCharm) {
                     res.TotalScore = Math.Max(0, res.TotalScore - 14);
                     blockSTier = true;
-                    res.PenaltyReasons.Add("Пояс с 1 Charm Slot (рынок требует 2+)");
+                    res.PenaltyReasons.Add(UiText.T("1 Charm Slot belt (market expects 2+)", "Пояс с 1 Charm Slot (рынок требует 2+)"));
                 }
 
                 // 6) Amulet Key-Stat Gate (+Skills / Spirit >= 35 / %Max ES >= 35 / Crit Dmg >= 24 / All Attr >= 16 / Bloodforged / T1 Life+CapRes)
@@ -578,7 +578,7 @@ namespace Poe2LootCompanion {
                     res.TotalScore *= 0.80;
                     blockSTier = true;
                     if (preScore >= CheckMinScore) {
-                        res.PenaltyReasons.Add("Нет ключевого стата амулета (+Skills / Spirit / %ES / Крит)");
+                        res.PenaltyReasons.Add(UiText.T("No key amulet anchor (+Skills / Spirit / %ES>=35% / Crit)", "Нет ключевого стата амулета (+Skills / Spirit / %ES>=35% / Крит)"));
                     }
                 }
 
@@ -596,7 +596,7 @@ namespace Poe2LootCompanion {
                             double preScore = res.TotalScore;
                             res.TotalScore = Math.Min(res.TotalScore, CheckMinScore - 2);
                             if (preScore >= CheckMinScore) {
-                                res.PenaltyReasons.Add("Слабые статы для кольца (нет 2× T1, пары боевых модов или капа резистов)");
+                                res.PenaltyReasons.Add(UiText.T("Weak ring stats (no 2x T1, damage pair, or res cap)", "Слабые статы для кольца (нет 2× T1, пары боевых модов или капа резистов)"));
                             }
                         }
                     }

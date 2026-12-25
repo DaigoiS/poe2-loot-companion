@@ -62,9 +62,9 @@ jobs:
             Copy-Item "assets\app.ico" (Join-Path $stage "assets\app.ico")
           }
 
-          # Generate clean portable config.json (RU local mode, no personal trade rules, linked to this repo)
+          # Generate clean portable config.json (EN local mode by default, switchable to RU in Alt+S)
           $cfg = Get-Content "config.json" -Raw -Encoding UTF8 | ConvertFrom-Json
-          $cfg.gameLanguage = "ru"
+          $cfg.gameLanguage = "en"
           if ($null -eq $cfg.PSObject.Properties["updateRepo"]) {
             $cfg | Add-Member -NotePropertyName "updateRepo" -NotePropertyValue "${{ github.repository }}"
           } else {

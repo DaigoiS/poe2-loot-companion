@@ -109,7 +109,7 @@ namespace Poe2LootCompanion {
         private bool _manualStashOverride = false;
         private bool _isRefreshingSnapshot = false;
         private DateTime _lastSnapshotUtc = DateTime.MinValue;
-        private string _statusMessage = "Загрузка курсов...";
+        private string _statusMessage = UiText.T("Loading rates...", "Загрузка курсов...");
         private string _lastFeedback = null;
         private CellEvalResult _lastEval = null;
 
@@ -299,18 +299,23 @@ namespace Poe2LootCompanion {
 
         private void InitTrayIcon() {
             try {
+                if (_trayIcon != null) {
+                    _trayIcon.Visible = false;
+                    _trayIcon.Dispose();
+                    _trayIcon = null;
+                }
                 var menu = new ContextMenuStrip();
-                var miSettings = new ToolStripMenuItem("⚙  Настройки (язык и хоткеи)");
+                var miSettings = new ToolStripMenuItem(UiText.T("Settings (language & hotkeys)", "⚙  Настройки (язык и хоткеи)"));
                 miSettings.Click += (s, ev) => OpenSettingsDialog("Tray");
-                var miUpdate = new ToolStripMenuItem("↻  Проверить обновления (v" + AppVersion.Current + ")");
+                var miUpdate = new ToolStripMenuItem(UiText.T("Check for updates (v" + AppVersion.Current + ")", "↻  Проверить обновления (v" + AppVersion.Current + ")"));
                 miUpdate.Click += (s, ev) => CheckAndInstallUpdateFromTray();
-                var miToggle = new ToolStripMenuItem("Показать / скрыть оверлей");
+                var miToggle = new ToolStripMenuItem(UiText.T("Show / hide overlay", "Показать / скрыть оверлей"));
                 miToggle.Click += (s, ev) => ToggleOverlayVisibility("Tray");
-                var miClear = new ToolStripMenuItem("Сбросить рамки на сетке");
+                var miClear = new ToolStripMenuItem(UiText.T("Clear grid highlights", "Сбросить рамки на сетке"));
                 miClear.Click += (s, ev) => ClearAllHighlights("Tray");
-                var miGrid = new ToolStripMenuItem("Переключить сетку сундука (24×24 / 12×12)");
+                var miGrid = new ToolStripMenuItem(UiText.T("Toggle stash grid (24x24 / 12x12)", "Переключить сетку сундука (24×24 / 12×12)"));
                 miGrid.Click += (s, ev) => ToggleStashGridMode("Tray");
-                var miExit = new ToolStripMenuItem("Выход");
+                var miExit = new ToolStripMenuItem(UiText.T("Exit", "Выход"));
                 miExit.Click += (s, ev) => ExitOverlay("Tray");
 
                 menu.Items.Add(miSettings);
@@ -324,7 +329,7 @@ namespace Poe2LootCompanion {
 
                 _trayIcon = new NotifyIcon {
                     Icon = this.Icon ?? SystemIcons.Application,
-                    Text = "PoE2 Loot Companion (кликни 2× для настроек)",
+                    Text = UiText.T("PoE2 Loot Companion (double-click for settings)", "PoE2 Loot Companion (кликни 2× для настроек)"),
                     ContextMenuStrip = menu,
                     Visible = true
                 };
@@ -337,32 +342,34 @@ namespace Poe2LootCompanion {
         private void CheckAndInstallUpdateFromTray() {
             string repo = AutoUpdater.ResolveRepo(_config);
             if (string.IsNullOrEmpty(repo)) {
-                MessageBox.Show("Не указан GitHub-репозиторий (updateRepo в config.json).", "PoE2 Loot Companion", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(UiText.T("GitHub repository is not configured (updateRepo in config.json).", "Не указан GitHub-репозиторий (updateRepo в config.json)."), "PoE2 Loot Companion", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            SetFeedbackAndRedraw("Проверяю обновления на GitHub...");
+            SetFeedbackAndRedraw(UiText.T("Checking GitHub for updates...", "Проверяю обновления на GitHub..."));
             Task.Run(() => {
                 var check = AutoUpdater.CheckLatestRelease(repo);
                 try {
                     this.BeginInvoke((Action)(() => {
                         if (!check.Success) {
-                            SetFeedbackAndRedraw(check.Error ?? "Ошибка проверки обновлений");
+                            SetFeedbackAndRedraw(check.Error ?? UiText.T("Update check failed", "Ошибка проверки обновлений"));
                             return;
                         }
                         if (!check.UpdateAvailable) {
-                            SetFeedbackAndRedraw("Установлена актуальная версия (v" + check.CurrentVersion + ")");
+                            SetFeedbackAndRedraw(UiText.T("Already up to date (v" + check.CurrentVersion + ")", "Установлена актуальная версия (v" + check.CurrentVersion + ")"));
                             return;
                         }
-                        string msg = string.Format("Доступна новая версия {0} (сейчас v{1}).\nУстановить и перезапустить?", check.TagName, check.CurrentVersion);
-                        if (MessageBox.Show(msg, "Обновление PoE2 Loot Companion", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes) {
-                            SetFeedbackAndRedraw("Скачиваю обновление " + check.TagName + "...");
+                        string msg = UiText.T(
+                            string.Format("New version {0} is available (current v{1}).\nInstall and restart?", check.TagName, check.CurrentVersion),
+                            string.Format("Доступна новая версия {0} (сейчас v{1}).\nУстановить и перезапустить?", check.TagName, check.CurrentVersion));
+                        if (MessageBox.Show(msg, UiText.T("PoE2 Loot Companion Update", "Обновление PoE2 Loot Companion"), MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes) {
+                            SetFeedbackAndRedraw(UiText.T("Downloading update " + check.TagName + "...", "Скачиваю обновление " + check.TagName + "..."));
                             Task.Run(() => {
                                 try {
                                     AutoUpdater.DownloadAndLaunchInstaller(check, _baseDir, s => SetFeedbackAndRedraw(s));
                                     this.BeginInvoke((Action)(() => ExitOverlay("AutoUpdate")));
                                 } catch (Exception ex) {
                                     Logger.Error("Tray auto-update failed: " + ex);
-                                    SetFeedbackAndRedraw("Ошибка обновления: " + ex.Message);
+                                    SetFeedbackAndRedraw(UiText.T("Update error: ", "Ошибка обновления: ") + ex.Message);
                                 }
                             });
                         }
@@ -382,8 +389,10 @@ namespace Poe2LootCompanion {
                     if (dlg.ShowDialog() == DialogResult.OK) {
                         string cfgPath = System.IO.Path.Combine(_baseDir, "config.json");
                         Program.SaveUserSettings(cfgPath, _config);
+                        UiText.SetLanguage(_config.GameLanguage);
                         _tradeService.GameLanguage = _config.GameLanguage ?? "en";
                         ReloadHotkeysFromConfig();
+                        InitTrayIcon();
                         Task.Run(() => _tradeService.EnsureUniqueCatalogLoaded());
                         Logger.Info(string.Format("Settings applied: lang={0}, gfn={1}, minChaos={2:0.#}",
                             _config.GameLanguage, _config.Overlay.GfnOcrFallback, _config.Pricing.MinPriceChaos));
@@ -574,7 +583,9 @@ namespace Poe2LootCompanion {
             if (target == null || target.Item == null) {
                 bool gfnOn = _config.Overlay == null || _config.Overlay.GfnOcrFallback;
                 if (!gfnOn) {
-                    SetFeedbackAndRedraw("Сначала оцени предмет (" + _hkClip.Display + " или Ctrl+C), затем нажми " + _hkPriceCheck.Display);
+                    SetFeedbackAndRedraw(UiText.T(
+                        "Evaluate an item first (" + _hkClip.Display + " or Ctrl+C), then press " + _hkPriceCheck.Display,
+                        "Сначала оцени предмет (" + _hkClip.Display + " или Ctrl+C), затем нажми " + _hkPriceCheck.Display));
                     return;
                 }
                 // No scanned card yet -> scan hovered item first, then auto-run Smart Price Check!
@@ -603,7 +614,7 @@ namespace Poe2LootCompanion {
             _priceCheckBusy = true;
 
             string title = !string.IsNullOrEmpty(target.Item.Title) ? target.Item.Title : (target.Item.BaseType ?? target.Item.Category);
-            SetFeedbackAndRedraw("Умный прайсчек (ценные статы): " + title + "...");
+            SetFeedbackAndRedraw(UiText.T("Smart price check: ", "Умный прайсчек (ценные статы): ") + title + "...");
 
             Task.Run(() => {
                 try {
@@ -631,20 +642,27 @@ namespace Poe2LootCompanion {
                             string tolPart = snap.ToleranceUsed > 0 && !snap.IsBaseCraftSearch
                                 ? string.Format(" • ~{0:0}%", snap.ToleranceUsed * 100.0)
                                 : "";
-                            target.PriceSub = string.Format("{0} лотов{1}", snap.TotalListings, tolPart);
+                            target.PriceSub = string.Format(UiText.T("{0} lots{1}", "{0} лотов{1}"), snap.TotalListings, tolPart);
                             target.ShortSlotTag = medStr;
 
                             double minChaos = (_config != null && _config.Pricing != null) ? _config.Pricing.MinPriceChaos : 1.0;
+                            string openKey = _hkOpenTrade != null ? _hkOpenTrade.Display : "Alt+E";
                             if (target.Verdict == EvalVerdict.Check) {
                                 if (snap.MedianPriceChaos >= minChaos) {
                                     target.Verdict = EvalVerdict.SellNow;
-                                    target.FriendlyTip = string.Format("Прайсчек подтвердил цену (~{0}, {1} лотов). Alt+E — открыть на сайте.", medStr, snap.TotalListings);
+                                    target.FriendlyTip = string.Format(UiText.T(
+                                        "Price check confirmed (~{0}, {1} lots). Press {2} to open on trade.",
+                                        "Прайсчек подтвердил цену (~{0}, {1} лотов). {2} — открыть на сайте."), medStr, snap.TotalListings, openKey);
                                 } else if (snap.TotalListings >= 3) {
                                     target.Verdict = EvalVerdict.Junk;
-                                    target.JunkReview = string.Format("Прайсчек: дешёвый лот (~{0} < {1:0.#}c, {2} лотов).", medStr, minChaos, snap.TotalListings);
+                                    target.JunkReview = string.Format(UiText.T(
+                                        "Price check: cheap listing (~{0} < {1:0.#}c, {2} lots).",
+                                        "Прайсчек: дешёвый лот (~{0} < {1:0.#}c, {2} лотов)."), medStr, minChaos, snap.TotalListings);
                                 }
                             } else if (target.Verdict == EvalVerdict.Craft && snap.IsBaseCraftSearch && snap.MedianPriceChaos >= minChaos * 3.0) {
-                                target.FriendlyTip = string.Format("Сама база стоит ~{0} ({1} лотов) — можно продать базой или крафтить. Alt+E — сайт.", medStr, snap.TotalListings);
+                                target.FriendlyTip = string.Format(UiText.T(
+                                    "Base alone sells for ~{0} ({1} lots) - sell as base or craft. Press {2} for trade.",
+                                    "Сама база стоит ~{0} ({1} лотов) — можно продать базой или крафтить. {2} — сайт."), medStr, snap.TotalListings, openKey);
                             }
                         }
                         _lastFeedback = null;
@@ -670,7 +688,7 @@ namespace Poe2LootCompanion {
                     }
                 } catch (Exception ex) {
                     Logger.Error("Smart PriceCheck error: " + ex);
-                    lock (_lock) { _lastFeedback = "Ошибка прайсчека: " + ex.Message; }
+                    lock (_lock) { _lastFeedback = UiText.T("Price check error: ", "Ошибка прайсчека: ") + ex.Message; }
                 } finally {
                     _priceCheckBusy = false;
                     try { this.BeginInvoke((Action)(() => this.Invalidate())); } catch { }
@@ -874,7 +892,7 @@ namespace Poe2LootCompanion {
                 }
             } catch (Exception ex) {
                 Logger.Error("GFN OCR capture failed: " + ex.Message);
-                SetFeedbackAndRedraw("Ошибка захвата экрана: " + ex.Message);
+                SetFeedbackAndRedraw(UiText.T("Screen capture error: ", "Ошибка захвата экрана: ") + ex.Message);
                 if (frameBmp != null) frameBmp.Dispose();
                 _gfnOcrBusy = false;
                 if (debugTcs != null) debugTcs.TrySetResult(null);
@@ -890,7 +908,7 @@ namespace Poe2LootCompanion {
             }
             timings.CaptureMs = swStage.Elapsed.TotalMilliseconds;
 
-            SetFeedbackAndRedraw("Сканирую предмет под курсором...");
+            SetFeedbackAndRedraw(UiText.T("Scanning item under cursor...", "Сканирую предмет под курсором..."));
 
             Task.Run(() => {
                 bool recordDebug = (_debugBridge != null && _debugBridge.IsListening) || debugTcs != null;
@@ -1004,7 +1022,10 @@ namespace Poe2LootCompanion {
                         if (!ocrRes.HasTooltip) {
                             timings.TotalMs = swTotal.Elapsed.TotalMilliseconds;
                             Logger.Warn("GFN OCR: no tooltip detected near " + cursor + " (" + ocrRes.SkipReason + ") | " + timings.ToLogSummary());
-                            SetFeedbackAndRedraw("Тултип не найден рядом с курсором — наведи прямо на предмет и нажми F2");
+                            string ocrKey = _hkOcr != null ? _hkOcr.Display : "F2";
+                            SetFeedbackAndRedraw(UiText.T(
+                                "Tooltip not found near cursor - hover over an item and press " + ocrKey,
+                                "Тултип не найден рядом с курсором — наведи прямо на предмет и нажми " + ocrKey));
                             if (recordDebug && _debugBridge != null) {
                                 rawClone = new Bitmap(frameBmp);
                                 var rec = BuildDebugRecord("GFN_OCR", "NO_TOOLTIP", ocrRes.SkipReason, sw, sh, cursor, isLeftPanel,
@@ -1035,8 +1056,10 @@ namespace Poe2LootCompanion {
                         if (string.IsNullOrEmpty(parsed.Category) || !parsed.HasItemBodyIndicators) {
                             timings.TotalMs = swTotal.Elapsed.TotalMilliseconds;
                             Logger.Warn("GFN OCR rejected non-item tooltip at " + cursor + " | " + timings.ToLogSummary());
-                            string sample = ocrRes.Lines.Count > 0 ? ocrRes.Lines[0] : "пусто";
-                            SetFeedbackAndRedraw("Не удалось распознать предмет ('" + sample + "') — подробности в логе");
+                            string sample = ocrRes.Lines.Count > 0 ? ocrRes.Lines[0] : UiText.T("empty", "пусто");
+                            SetFeedbackAndRedraw(UiText.T(
+                                "Could not recognize item ('" + sample + "') - see log for details",
+                                "Не удалось распознать предмет ('" + sample + "') — подробности в логе"));
                             if (recordDebug && _debugBridge != null) {
                                 rawClone = new Bitmap(frameBmp);
                                 var rec = BuildDebugRecord("GFN_OCR", "REJECTED_NON_ITEM", "Category=" + (parsed.Category ?? "NONE") + " bodyOk=" + parsed.HasItemBodyIndicators,
@@ -1416,6 +1439,7 @@ namespace Poe2LootCompanion {
                 newRules.Add(_tradeService.DecodeTradeRule(rCfg));
             }
             _config = newCfg;
+            UiText.SetLanguage(_config.GameLanguage);
             _statMatrix = newMat;
             _buildProfile = newBp;
             _rules = newRules;
@@ -1729,7 +1753,7 @@ namespace Poe2LootCompanion {
         private void TriggerFreshSnapshotAsync() {
             if (_isRefreshingSnapshot) return;
             _isRefreshingSnapshot = true;
-            _statusMessage = "Обновление курсов...";
+            _statusMessage = UiText.T("Updating rates...", "Обновление курсов...");
             this.Invalidate();
 
             Task.Run(() => {
@@ -1748,13 +1772,13 @@ namespace Poe2LootCompanion {
                     bool leagueMismatch = _statMatrix != null && !string.IsNullOrEmpty(_statMatrix.League) &&
                                           !string.Equals(_statMatrix.League, league, StringComparison.OrdinalIgnoreCase);
                     if (leagueMismatch) {
-                        Logger.Warn(string.Format("StatMatrix league '{0}' (patch {1}) != active league '{2}' — обнови stat_matrix.json!",
+                        Logger.Warn(string.Format("StatMatrix league '{0}' (patch {1}) != active league '{2}' - update stat_matrix.json!",
                             _statMatrix.League, _statMatrix.Patch, league));
                     }
                     _statusMessage = string.Format("1 div = {0:0.#}c  •  1c = {1:0.#}ex{2}",
-                        rates.ChaosPerDivine, rates.ExaltedPerChaos, leagueMismatch ? "  •  ⚠ матрица" : "");
+                        rates.ChaosPerDivine, rates.ExaltedPerChaos, leagueMismatch ? UiText.T("  •  ! matrix", "  •  ⚠ матрица") : "");
                 } catch (Exception ex) {
-                    _statusMessage = string.Format("1 div ≈ {0:0.#}c (офлайн)", _tradeService.CurrentRates.ChaosPerDivine);
+                    _statusMessage = string.Format(UiText.T("1 div ≈ {0:0.#}c (offline)", "1 div ≈ {0:0.#}c (офлайн)"), _tradeService.CurrentRates.ChaosPerDivine);
                     Logger.Error("Snapshot refresh failed: " + ex);
                 } finally {
                     _isRefreshingSnapshot = false;
@@ -1789,7 +1813,7 @@ namespace Poe2LootCompanion {
             int cd = _tradeService != null ? _tradeService.GetSearchCooldownSeconds() : 0;
             _lastRenderedCooldownSec = cd;
             string rateChip = cd > 0
-                ? string.Format("API пауза {0}с", cd)
+                ? string.Format(UiText.T("API wait {0}s", "API пауза {0}с"), cd)
                 : _statusMessage;
             DrawOverlay(e.Graphics, this.Width, this.Height, _config, _useQuadStash, _overlayVisible, _lastSourceMode, rateChip, snapshotResults, last, feedback, cd > 0);
         }
@@ -1853,16 +1877,18 @@ namespace Poe2LootCompanion {
 
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 DrawMiniLootGem(g, x + 16, y + h / 2f + 1, 6.5f, Color.FromArgb(255, 130, 146, 168));
-                g.DrawString("PoE2 Пауза", titleFont, fg, x + 30, y + 7);
+                string pausedLbl = UiText.T("PoE2 Paused", "PoE2 Пауза");
+                g.DrawString(pausedLbl, titleFont, fg, x + 30, y + 7);
 
                 float kW = Math.Max(44f, g.MeasureString(toggleKey, keyFont).Width + 10f);
-                RectangleF kp = new RectangleF(x + 114, y + 6, kW, 18);
+                float kX = x + 36 + g.MeasureString(pausedLbl, titleFont).Width;
+                RectangleF kp = new RectangleF(kX, y + 6, kW, 18);
                 using (var pp = CreateRoundedRect(kp, 4f)) {
                     g.FillPath(pillBg, pp);
                     g.DrawPath(pillPen, pp);
                 }
-                g.DrawString(toggleKey, keyFont, keyFg, x + 119, y + 7);
-                g.DrawString("Показать", titleFont, fg, kp.Right + 6, y + 7);
+                g.DrawString(toggleKey, keyFont, keyFg, kX + 5, y + 7);
+                g.DrawString(UiText.T("Show", "Показать"), titleFont, fg, kp.Right + 6, y + 7);
             }
         }
 
@@ -1873,11 +1899,11 @@ namespace Poe2LootCompanion {
             return Color.FromArgb(255, 224, 79, 86);
         }
 
-        private static string GetVerdictLabelRu(EvalVerdict v) {
-            if (v == EvalVerdict.SellNow) return "ПРОДАТЬ";
-            if (v == EvalVerdict.Craft) return "КРАФТ";
-            if (v == EvalVerdict.Check) return "ПРОВЕРИТЬ";
-            return "МУСОР";
+        private static string GetVerdictLabel(EvalVerdict v) {
+            if (v == EvalVerdict.SellNow) return UiText.T("SELL", "ПРОДАТЬ");
+            if (v == EvalVerdict.Craft) return UiText.T("CRAFT", "КРАФТ");
+            if (v == EvalVerdict.Check) return UiText.T("CHECK", "ПРОВЕРИТЬ");
+            return UiText.T("JUNK", "МУСОР");
         }
 
         private static Color GetRarityColor(ItemRarity r) {
@@ -1969,7 +1995,7 @@ namespace Poe2LootCompanion {
                     if (isBuildUpgrade && r.Verdict == EvalVerdict.SellNow && !string.IsNullOrEmpty(tag)) {
                         tag = "★" + tag;
                     } else if (isBuildUpgrade && (r.Verdict == EvalVerdict.Check || r.Verdict == EvalVerdict.Junk)) {
-                        tag = r.BuildFit.Grade == BuildFitGrade.BiS ? "★БИЛД" : "БИЛД";
+                        tag = r.BuildFit.Grade == BuildFitGrade.BiS ? UiText.T("★BUILD", "★БИЛД") : UiText.T("BUILD", "БИЛД");
                     } else if (string.IsNullOrEmpty(tag)) {
                         if (r.Verdict == EvalVerdict.SellNow) tag = "SELL";
                         else if (r.Verdict == EvalVerdict.Craft) tag = "CRFT";
@@ -2041,17 +2067,18 @@ namespace Poe2LootCompanion {
                 string keySet = string.IsNullOrEmpty(hkCfg.OpenSettings) ? "Alt+S" : hkCfg.OpenSettings;
                 string keyExit = string.IsNullOrEmpty(hkCfg.Exit) ? "Alt+X" : hkCfg.Exit;
 
+                string heroLabel = UiText.T("Eval", "Оценить");
                 var hotkeys = new Tuple<string, string, bool, Color>[] {
-                    Tuple.Create(keyPrice, "Прайс", false, Color.FromArgb(255, 250, 214, 118)),
+                    Tuple.Create(keyPrice, UiText.T("Price", "Прайс"), false, Color.FromArgb(255, 250, 214, 118)),
                     Tuple.Create(keyGrid, useQuadStash ? "24×24" : "12×12", false, useQuadStash ? Color.FromArgb(255, 56, 216, 242) : Color.FromArgb(255, 250, 214, 118)),
-                    Tuple.Create(keyClear, "Сброс", false, Color.FromArgb(255, 208, 216, 230)),
-                    Tuple.Create(keyHide, "Скрыть", false, Color.FromArgb(255, 208, 216, 230)),
+                    Tuple.Create(keyClear, UiText.T("Clear", "Сброс"), false, Color.FromArgb(255, 208, 216, 230)),
+                    Tuple.Create(keyHide, UiText.T("Hide", "Скрыть"), false, Color.FromArgb(255, 208, 216, 230)),
                     Tuple.Create(keySet, "⚙", false, Color.FromArgb(255, 160, 204, 242)),
-                    Tuple.Create(keyExit, "Выход", true, Color.FromArgb(255, 220, 154, 160))
+                    Tuple.Create(keyExit, UiText.T("Exit", "Выход"), true, Color.FromArgb(255, 220, 154, 160))
                 };
 
                 float heroKeyW = Math.Max(24f, g.MeasureString(heroKey, keyFont).Width + 8f);
-                float heroPillW = heroKeyW + g.MeasureString("Оценить", heroFont).Width + 16f;
+                float heroPillW = heroKeyW + g.MeasureString(heroLabel, heroFont).Width + 16f;
                 float secondaryW = 0f;
                 foreach (var hk in hotkeys) {
                     Font fUse = (hk.Item1 == keyGrid || hk.Item1 == keyPrice || hk.Item1 == keySet) ? heroFont : lblFont;
@@ -2101,7 +2128,7 @@ namespace Poe2LootCompanion {
                     g.FillPath(heroKeyBg, f2p);
                 }
                 g.DrawString(heroKey, keyFont, darkText, curX + 7, barY + 9);
-                g.DrawString("Оценить", heroFont, heroLblFg, f2Chip.Right + 5, barY + 8);
+                g.DrawString(heroLabel, heroFont, heroLblFg, f2Chip.Right + 5, barY + 8);
                 curX += heroPill.Width + 10;
 
                 g.DrawLine(sepPen, curX, barY + 8, curX, barY + barH - 7);
@@ -2199,7 +2226,7 @@ namespace Poe2LootCompanion {
         private static void DrawItemResultCard(Graphics g, int screenW, int topY, CellEvalResult eval, string priceCheckKey = "Alt+W", string openTradeKey = "Alt+E") {
             var item = eval.Item;
             Color accent = GetVerdictColor(eval.Verdict);
-            string verdictTxt = GetVerdictLabelRu(eval.Verdict);
+            string verdictTxt = GetVerdictLabel(eval.Verdict);
 
             // Collect visual stat chips (up to 4 top scored mods + pDPS/Def highlight)
             var chips = new List<Tuple<string, Color>>();
@@ -2358,7 +2385,7 @@ namespace Poe2LootCompanion {
                         : (bf.Grade == BuildFitGrade.Good
                             ? Color.FromArgb(255, 45, 212, 191)
                             : (bf.Grade == BuildFitGrade.Maybe ? Color.FromArgb(255, 251, 191, 36) : Color.FromArgb(255, 148, 163, 184)));
-                    string bBadge = !string.IsNullOrEmpty(bf.BadgeText) ? bf.BadgeText : "БИЛД";
+                    string bBadge = !string.IsNullOrEmpty(bf.BadgeText) ? bf.BadgeText : UiText.T("BUILD", "БИЛД");
                     SizeF bSz = g.MeasureString(bBadge, chipFont);
                     float bW = Math.Max(82f, bSz.Width + 12f);
                     var bRect = new RectangleF(cardX + 14, yCur, bW, 19);
@@ -2379,7 +2406,7 @@ namespace Poe2LootCompanion {
                     yCur += 25;
                 }
 
-                // Row 3: Human-Friendly Russian Tip / Concrete Junk Review ("Почему мусор:")
+                // Row 3: Tip / Concrete Junk Review
                 if (eval.Verdict == EvalVerdict.Junk) {
                     string junkTxt = !string.IsNullOrEmpty(eval.JunkReview)
                         ? eval.JunkReview
@@ -2387,7 +2414,7 @@ namespace Poe2LootCompanion {
                     using (var lblFont = new Font("Segoe UI", 8.2f, FontStyle.Bold))
                     using (var lblBrush = new SolidBrush(Color.FromArgb(255, 240, 118, 124)))
                     using (var tipBrush = new SolidBrush(Color.FromArgb(255, 232, 236, 244))) {
-                        string prefix = "Почему мусор: ";
+                        string prefix = UiText.T("Why junk: ", "Почему мусор: ");
                         float pw = g.MeasureString(prefix, lblFont).Width;
                         g.DrawString(prefix, lblFont, lblBrush, cardX + 14, yCur + 1);
                         g.DrawString(junkTxt, tipFont, tipBrush, new RectangleF(cardX + 14 + pw, yCur, cardW - 28 - pw, 22), singleFmt);
@@ -2395,7 +2422,7 @@ namespace Poe2LootCompanion {
                 } else {
                     string tip = !string.IsNullOrEmpty(eval.FriendlyTip) ? eval.FriendlyTip : (eval.Reason ?? "");
                     if (!hasPriceCheck && (eval.Verdict == EvalVerdict.Check || eval.Verdict == EvalVerdict.Craft)) {
-                        tip = tip + "  •  [" + priceCheckKey + "] прайсчек";
+                        tip = tip + "  •  [" + priceCheckKey + "] " + UiText.T("price check", "прайсчек");
                     }
                     using (var tipBrush = new SolidBrush(Color.FromArgb(255, 224, 232, 244))) {
                         g.DrawString(tip, tipFont, tipBrush, new RectangleF(cardX + 14, yCur, cardW - 28, 22), singleFmt);
@@ -2413,7 +2440,9 @@ namespace Poe2LootCompanion {
 
                     bool hasLots = pc.Samples != null && pc.Samples.Count > 0;
                     Color pcCol = hasLots ? Color.FromArgb(255, 250, 214, 118) : Color.FromArgb(255, 240, 134, 138);
-                    var pcBadgeRect = new RectangleF(cardX + 14, yCur, 76f, 18f);
+                    string pcBadgeTxt = UiText.T("PRICE", "ПРАЙСЧЕК");
+                    float pcBadgeW = Math.Max(64f, g.MeasureString(pcBadgeTxt, chipFont).Width + 14f);
+                    var pcBadgeRect = new RectangleF(cardX + 14, yCur, pcBadgeW, 18f);
                     using (var pcPath = CreateRoundedRect(pcBadgeRect, 4f))
                     using (var pcBg = new SolidBrush(BlendOnDark(pcCol, 0.18)))
                     using (var pcPen = new Pen(BlendOnDark(pcCol, 0.72), 1f))
@@ -2423,12 +2452,12 @@ namespace Poe2LootCompanion {
                         g.FillPath(pcBg, pcPath);
                         g.DrawPath(pcPen, pcPath);
                         var cFmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
-                        g.DrawString("ПРАЙСЧЕК", chipFont, pcFg, pcBadgeRect, cFmt);
+                        g.DrawString(pcBadgeTxt, chipFont, pcFg, pcBadgeRect, cFmt);
 
                         float rightMargin = cardX + cardW - 14;
                         if (!string.IsNullOrEmpty(pc.TradeUrl)) {
-                            string siteLbl = openTradeKey + "  Сайт";
-                            float openW = Math.Max(92f, g.MeasureString(siteLbl, chipFont).Width + 14f);
+                            string siteLbl = openTradeKey + UiText.T("  Trade", "  Сайт");
+                            float openW = Math.Max(88f, g.MeasureString(siteLbl, chipFont).Width + 14f);
                             var openRect = new RectangleF(rightMargin - openW, yCur, openW, 18f);
                             using (var oPath = CreateRoundedRect(openRect, 4f))
                             using (var oBg = new SolidBrush(Color.FromArgb(255, 24, 42, 62)))
@@ -2447,14 +2476,14 @@ namespace Poe2LootCompanion {
                             for (int i = 0; i < Math.Min(5, pc.Samples.Count); i++) {
                                 lotPrices.Add(string.Format("{0:0.#}{1}", pc.Samples[i].Amount, FormatShortCurrency(pc.Samples[i].Currency)));
                             }
-                            string baseNote = !string.IsNullOrEmpty(pc.BaseFloorText) ? ("  | дно базы: " + pc.BaseFloorText) : "";
-                            line1 = string.Format("Лоты ({0}): {1}{2}", pc.TotalListings, string.Join(" · ", lotPrices.ToArray()), baseNote);
+                            string baseNote = !string.IsNullOrEmpty(pc.BaseFloorText) ? (UiText.T("  | base floor: ", "  | дно базы: ") + pc.BaseFloorText) : "";
+                            line1 = string.Format(UiText.T("Lots ({0}): {1}{2}", "Лоты ({0}): {1}{2}"), pc.TotalListings, string.Join(" · ", lotPrices.ToArray()), baseNote);
                         } else if (pc.CooldownSec > 0) {
-                            line1 = string.Format("Trade API лимит — повтори Alt+W через {0}с", pc.CooldownSec);
+                            line1 = string.Format(UiText.T("Trade API rate limit - retry {0} in {1}s", "Trade API лимит — повтори {0} через {1}с"), priceCheckKey, pc.CooldownSec);
                         } else if (!string.IsNullOrEmpty(pc.Error)) {
                             line1 = pc.Error;
                         } else {
-                            line1 = "Аналогичных лотов не найдено даже при смягчённых фильтрах";
+                            line1 = UiText.T("No comparable listings found even after relaxing filters", "Аналогичных лотов не найдено даже при смягчённых фильтрах");
                         }
 
                         float tx = pcBadgeRect.Right + 8;
@@ -2463,12 +2492,12 @@ namespace Poe2LootCompanion {
                         // Line 2: Which valued stats were used & how many useless stats were ignored!
                         string filterList = (pc.AppliedFilters != null && pc.AppliedFilters.Count > 0)
                             ? string.Join(", ", pc.AppliedFilters.ToArray())
-                            : "—";
-                        string ignPart = pc.IgnoredModCount > 0 ? string.Format(", -{0} мус.", pc.IgnoredModCount) : "";
+                            : "-";
+                        string ignPart = pc.IgnoredModCount > 0 ? string.Format(UiText.T(", -{0} filler", ", -{0} мус."), pc.IgnoredModCount) : "";
                         string tolLbl = pc.IsBaseCraftSearch
-                            ? "база"
-                            : (pc.ToleranceUsed > 0 ? string.Format("~{0:0}%{1}", pc.ToleranceUsed * 100.0, ignPart) : "уник");
-                        string line2 = string.Format("Фильтр ({0}): {1}", tolLbl, filterList);
+                            ? UiText.T("base", "база")
+                            : (pc.ToleranceUsed > 0 ? string.Format("~{0:0}%{1}", pc.ToleranceUsed * 100.0, ignPart) : UiText.T("unique", "уник"));
+                        string line2 = string.Format(UiText.T("Filter ({0}): {1}", "Фильтр ({0}): {1}"), tolLbl, filterList);
                         g.DrawString(line2, metaFont, fltBrush, new RectangleF(cardX + 14, yCur + 21, cardW - 28, 16), singleFmt);
                     }
                 }

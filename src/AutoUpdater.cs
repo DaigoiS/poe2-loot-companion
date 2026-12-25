@@ -36,7 +36,7 @@ namespace Poe2LootCompanion {
                 CurrentVersion = AppVersion.Current
             };
             if (string.IsNullOrEmpty(repo) || !repo.Contains("/")) {
-                res.Error = "Не указан GitHub-репозиторий (updateRepo в config.json).";
+                res.Error = UiText.T("GitHub repository not configured (updateRepo in config.json).", "Не указан GitHub-репозиторий (updateRepo в config.json).");
                 return res;
             }
 
@@ -57,7 +57,7 @@ namespace Poe2LootCompanion {
 
                 var obj = Json.DeserializeObject(raw) as Dictionary<string, object>;
                 if (obj == null || !obj.ContainsKey("tag_name")) {
-                    res.Error = "Некорректный ответ GitHub Releases API.";
+                    res.Error = UiText.T("Invalid response from GitHub Releases API.", "Некорректный ответ GitHub Releases API.");
                     return res;
                 }
 
@@ -87,7 +87,7 @@ namespace Poe2LootCompanion {
                 }
 
                 if (string.IsNullOrEmpty(res.AssetUrl)) {
-                    res.Error = "В релизе " + tag + " не найден ZIP-архив обновления.";
+                    res.Error = UiText.T("Release " + tag + " has no ZIP asset.", "В релизе " + tag + " не найден ZIP-архив обновления.");
                     return res;
                 }
 
@@ -97,13 +97,13 @@ namespace Poe2LootCompanion {
             } catch (WebException wex) {
                 var hResp = wex.Response as HttpWebResponse;
                 if (hResp != null && (int)hResp.StatusCode == 404) {
-                    res.Error = "Релизы пока не опубликованы в " + repo + ".";
+                    res.Error = UiText.T("No releases published yet in " + repo + ".", "Релизы пока не опубликованы в " + repo + ".");
                 } else {
-                    res.Error = "Ошибка GitHub API: " + wex.Message;
+                    res.Error = UiText.T("GitHub API error: ", "Ошибка GitHub API: ") + wex.Message;
                 }
                 return res;
             } catch (Exception ex) {
-                res.Error = "Ошибка проверки обновлений: " + ex.Message;
+                res.Error = UiText.T("Update check failed: ", "Ошибка проверки обновлений: ") + ex.Message;
                 return res;
             }
         }
@@ -113,7 +113,7 @@ namespace Poe2LootCompanion {
         // and restarts poe2-companion.exe automatically.
         public static void DownloadAndLaunchInstaller(ReleaseCheckResult release, string appBaseDir, Action<string> onProgress) {
             if (release == null || string.IsNullOrEmpty(release.AssetUrl)) {
-                throw new InvalidOperationException("Отсутствует ссылка на архив релиза.");
+                throw new InvalidOperationException(UiText.T("Missing release archive URL.", "Отсутствует ссылка на архив релиза."));
             }
 
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | (SecurityProtocolType)3072;
@@ -123,13 +123,13 @@ namespace Poe2LootCompanion {
             string extractDir = Path.Combine(workDir, "extracted");
             Directory.CreateDirectory(extractDir);
 
-            if (onProgress != null) onProgress("Скачиваю " + release.TagName + "...");
+            if (onProgress != null) onProgress(UiText.T("Downloading " + release.TagName + "...", "Скачиваю " + release.TagName + "..."));
             using (var wc = new WebClient()) {
                 wc.Headers.Add("User-Agent", "PoE2-Loot-Companion/" + AppVersion.Current);
                 wc.DownloadFile(release.AssetUrl, zipPath);
             }
 
-            if (onProgress != null) onProgress("Распаковываю архив...");
+            if (onProgress != null) onProgress(UiText.T("Extracting archive...", "Распаковываю архив..."));
             var tarPsi = new ProcessStartInfo {
                 FileName = "tar.exe",
                 Arguments = "-xf \"" + zipPath + "\" -C \"" + extractDir + "\"",
@@ -141,7 +141,7 @@ namespace Poe2LootCompanion {
                 string err = p.StandardError.ReadToEnd();
                 p.WaitForExit(30000);
                 if (p.ExitCode != 0) {
-                    throw new Exception("Не удалось распаковать архив: " + err);
+                    throw new Exception(UiText.T("Failed to extract archive: ", "Не удалось распаковать архив: ") + err);
                 }
             }
 
@@ -152,10 +152,10 @@ namespace Poe2LootCompanion {
                 srcRoot = nested;
             }
             if (!File.Exists(Path.Combine(srcRoot, "bin", "poe2-companion.exe"))) {
-                throw new Exception("В скачанном архиве не найден bin\\poe2-companion.exe.");
+                throw new Exception(UiText.T("bin\\poe2-companion.exe not found in downloaded archive.", "В скачанном архиве не найден bin\\poe2-companion.exe."));
             }
 
-            if (onProgress != null) onProgress("Применяю обновление и перезапускаю...");
+            if (onProgress != null) onProgress(UiText.T("Applying update and restarting...", "Применяю обновление и перезапускаю..."));
             int myPid = Process.GetCurrentProcess().Id;
             string exePath = Path.Combine(appBaseDir, "bin", "poe2-companion.exe");
             string batPath = Path.Combine(workDir, "apply_update.cmd");

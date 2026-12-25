@@ -22,6 +22,7 @@ if not exist "%~dp0bin" mkdir "%~dp0bin"
   /r:"%WINMD%\Windows.Globalization.winmd" ^
   "%~dp0src\Logger.cs" ^
   "%~dp0src\AppVersion.cs" ^
+  "%~dp0src\UiText.cs" ^
   "%~dp0src\Models.cs" ^
   "%~dp0src\AutoUpdater.cs" ^
   "%~dp0src\RateLimiter.cs" ^

@@ -911,10 +911,11 @@ namespace Poe2LootCompanion {
                 // Keep local Phys % (explicit.stat_1509134228) so rune-inflated low-Phys% weapons don't dilute comps;
                 // only suppress redundant local Flat Physical (explicit.stat_1940865751) when pDPS is already active.
                 if (plan.IncludePdps && sm.TradeStatId == "explicit.stat_1940865751") continue;
-                // Similarly, on high-EV/AR armour where equipment_filters.ev/ar is active, suppress redundant local Flat EV/AR
-                // so Total Ele Res / Chaos Res / Life / Deflection / % EV-AR never get crowded out of the 4 Stat Filter slots!
+                // Similarly, on high-EV/AR/ES armour where equipment_filters.ev/ar/es is active, suppress redundant local Flat EV/AR/ES
+                // so Total Ele Res / Chaos Res / Life / Deflection / % Defenses never get crowded out of the 4 Stat Filter slots!
                 if (plan.EffEv >= 800 && sm.TradeStatId == "explicit.stat_53045048") continue;
                 if (plan.EffAr >= 800 && sm.TradeStatId == "explicit.stat_3484657501") continue;
+                if (plan.EffEs >= 280 && sm.TradeStatId == "explicit.stat_4052037485") continue;
                 // On primarily Physical weapons (eDPS < 25% of pDPS), ignore minor stray Flat Elemental weapon rolls
                 // so they don't steal Stat Filter slots from +Attack Skills / Bloodforged / Crit / Attack Speed!
                 if (plan.IncludePdps && (plan.EffDps - plan.EffPdps) < plan.EffPdps * 0.25 &&
@@ -1010,7 +1011,7 @@ namespace Poe2LootCompanion {
         public PriceSnapshot SmartPriceCheckItem(ParsedItem item, MatrixAssessment assessment, string league) {
             var empty = new PriceSnapshot { FetchedAt = DateTime.Now, AppliedFilters = new List<string>() };
             if (item == null || string.IsNullOrEmpty(league)) {
-                empty.Error = "Нет предмета для прайсчека";
+                empty.Error = UiText.T("No item to price check", "Нет предмета для прайсчека");
                 return empty;
             }
 
@@ -1058,13 +1059,13 @@ namespace Poe2LootCompanion {
                     }
                 }
                 if (baseFloor != null) {
-                    baseFloor.AppliedFilters = new List<string> { lookupName + " (база)" };
+                    baseFloor.AppliedFilters = new List<string> { lookupName + UiText.T(" (base)", " (база)") };
                     baseFloor.IgnoredModCount = plan.IgnoredModCount;
                     baseFloor.RelaxationStep = 3;
                     baseFloor.ToleranceUsed = 0;
                     return baseFloor;
                 }
-                empty.Error = "Уник '" + lookupName + "' не найден на трейде";
+                empty.Error = UiText.T("Unique '" + lookupName + "' not found on trade", "Уник '" + lookupName + "' не найден на трейде");
                 return empty;
             }
 
@@ -1090,7 +1091,7 @@ namespace Poe2LootCompanion {
                 rPlan.ExactBaseType = officialBase;
             }
             if (rPlan.SelectedMods.Count == 0 && !rPlan.IncludePdps && !rPlan.IncludeDps && !rPlan.IncludeDefenses) {
-                empty.Error = "Нет ценных рыночных статов для поиска (все статы мусорные)";
+                empty.Error = UiText.T("No valuable market stats found (all mods are filler)", "Нет ценных рыночных статов для поиска (все статы мусорные)");
                 empty.IgnoredModCount = item.ModLines != null ? item.ModLines.Count : 0;
                 return empty;
             }
