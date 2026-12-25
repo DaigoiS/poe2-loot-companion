@@ -7,13 +7,13 @@
 
 Click-through loot evaluation, stash highlighting, and on-demand price-checking overlay for **Path of Exile 2** on Windows 10/11. Supports both **local clients** (native clipboard parsing, EN/RU) and **GeForce NOW** (screen capture + Windows WinRT OCR).
 
-Built as a single self-contained C# executable (~13.2k LOC, zero NuGet dependencies) compiled directly against the built-in Windows `.NET Framework 4.8` and `WinMetadata` APIs.
+Built as a single self-contained C# executable (zero NuGet dependencies) compiled directly against the built-in Windows `.NET Framework 4.8` and `WinMetadata` APIs.
 
 ---
 
 ## Design Guarantees (Safety & Rate Limits)
 
-- **Read-only & non-intrusive:** No game memory reading, no DLL injection, no mouse movement, and no automated clicks.
+- **Read-only & non-intrusive:** No game memory reading, no DLL injection, no mouse movement, and no automated clicks. On explicit hotkey press, it only sends a single `Ctrl+C` (on `Alt+D`) or briefly holds `Alt` (on `F2` when `autoHoldAltOnF2` is enabled) — zero game server actions.
 - **Explicit hotkey triggers:** Evaluation runs only when you press a hotkey (`Alt+D`, `Ctrl+C`, `F2`, or `Alt+W`).
 - **Offline-first scoring:** Rare item triage (`F2` / `Alt+D`) runs completely offline against `stat_matrix.json`—zero Trade API requests while sorting a stash tab.
 - **Header-driven GGG rate limiting:** Live queries parse `X-Rate-Limit-Rules`, `X-Rate-Limit-*-State`, and `Retry-After` across `search`, `fetch`, and `exchange` pools, failing fast instead of freezing the UI and persisting active IP cooldowns across restarts.
@@ -25,27 +25,44 @@ Built as a single self-contained C# executable (~13.2k LOC, zero NuGet dependenc
 ```mermaid
 flowchart LR
     subgraph Input["Input Pipelines"]
-        CLIP["Local Client\nWM_CLIPBOARDUPDATE / Alt+D / Ctrl+C\nClipboardItemParser (EN + RU)"]
-        OCR["GeForce NOW\nF2 + optional Alt-Inspect\nLockBits Grid/Box + WinRT OCR\nRGB Color Segmentation"]
+        CLIP["`Local Client
+        WM_CLIPBOARDUPDATE / Alt+D / Ctrl+C
+        ClipboardItemParser (EN + RU)`"]
+        OCR["`GeForce NOW
+        F2 + optional Alt-Inspect
+        LockBits Grid/Box + WinRT OCR
+        RGB Color Segmentation`"]
     end
 
     subgraph Normalize["Normalization & Parsing"]
-        PI["ParsedItem\nQ20 pDPS/eDPS & AR/EV/ES\nRoll Percentiles / Mod Tags"]
+        PI["`ParsedItem
+        Q20 pDPS/eDPS & AR/EV/ES
+        Roll Percentiles / Mod Tags`"]
     end
 
     subgraph Offline["Offline Evaluation (0 API calls for Rares)"]
-        SM["StatMatrix Engine\n115 EN/RU Stats + 20 Dead Patterns\nPseudo Totals + Market Gates"]
-        BP["Optional BuildProfile\nLocal build_profile.json"]
-        TR["Decoded Trade URL Rules\nconfig.json rules"]
+        SM["`StatMatrix Engine
+        115 EN/RU Stats + 20 Dead Patterns
+        Pseudo Totals + Market Gates`"]
+        BP["`Optional BuildProfile
+        Local build_profile.json`"]
+        TR["`Decoded Trade URL Rules
+        config.json rules`"]
     end
 
     subgraph Online["On-Demand Trade2 API (Alt+W / Uniques)"]
-        TS["TradeService\nSmart Filter Plan + 3-Step Relaxation\n2h Unique Cache / 30m Rates Cache"]
-        RL["TradeRateLimiter\nX-Rate-Limit-* & Retry-After\nPersisted IP Cooldown"]
+        TS["`TradeService
+        Smart Filter Plan + 3-Step Relaxation
+        2h Unique Cache / 30m Rates Cache`"]
+        RL["`TradeRateLimiter
+        X-Rate-Limit-* & Retry-After
+        Persisted IP Cooldown`"]
     end
 
     subgraph UI["WinForms Click-Through Overlay"]
-        OV["OverlayForm\nSlot Borders + Grade/Price Card\nSettings GUI (Alt+S) + Tray"]
+        OV["`OverlayForm
+        Slot Borders + Grade/Price Card
+        Settings GUI (Alt+S) + Tray`"]
     end
 
     CLIP --> PI
@@ -87,7 +104,7 @@ flowchart LR
 - **GFN-safe global input:** Combines `RegisterHotKey` with a low-level keyboard hook (`WH_KEYBOARD_LL`) so hotkeys fire reliably inside GeForce NOW and when another overlay claims `Alt+D`.
 - **DWM DirectFlip / MPO guard:** Detects all-black captures (`IsFrameAllBlack`) on Windows 11 before running OCR.
 - **Fast `LockBits` stash & hover geometry:**
-  - Auto-detects **Quad (24×24)** vs. **Normal (12×12)** stash tabs by comparing odd vs. even horizontal grid-line edge contrast (~1 ms via `LockBits`).
+  - Auto-detects **Quad (24×24)** vs. **Normal (12×12)** stash tabs by comparing odd vs. even horizontal grid-line edge contrast via `LockBits`.
   - Flood-fills PoE 2's green item hover backdrop (`TryDetectGreenHoverBox`) and estimates multi-slot bounds (`1×1` up to `2×4`) across Inventory, Quad/Normal Stash, equipped gear, and vendor windows.
 - **Color-aware tooltip segmentation:** Samples per-row foreground RGB and badge colors directly from the unscaled crop to classify explicit mods, ice-blue runes/crafted lines, fractured/Forgemarked gold, corrupted red, green Abyss Desecrated badges, and orange Unique flavor lore (automatically trimmed before OCR).
 - **OCR accuracy recovery:** Upscales crops 2× with contrast enhancement for `Windows.Media.Ocr.OcrEngine`, then runs a targeted leading-value micro-OCR pass to rescue dropped numeric prefixes (e.g. `+45(41-45)%`) on Alt-Inspect lines.
@@ -115,7 +132,7 @@ flowchart LR
   - Live `Chaos / Divine / Exalted` ratios fetched via `/api/trade2/exchange/poe2/{league}` and cached for **30 minutes** (`cache/rates_cache.json`).
   - Official PoE 2 EN/RU item & unique catalogs cached for **7 days** (`cache/poe2_items*.json`) with fuzzy Levenshtein OCR recovery.
 - **Custom Trade URL rules:** Decodes gzip/base64-encoded `pathofexile2.com/trade/search/...` URLs from `config.json` `rules` into local stat filters for instant rule matching.
-- **Fail-fast `TradeRateLimiter`:** Tracks per-pool sliding windows from GGG response headers, shares IP cooldowns across `search`/`fetch`/`exchange` on HTTP `429`, refuses to block the UI thread when wait exceeds budget, and persists active cooldowns to `cache/ratelimit_cooldown.txt` so restarts never escalate IP penalties.
+- **Fail-fast `TradeRateLimiter`:** Tracks per-pool sliding windows from GGG response headers, shares IP cooldowns across `search`/`fetch`/`exchange` on HTTP `429`, fails fast when the required wait exceeds its 2.2s budget, and persists active cooldowns to `cache/ratelimit_cooldown.txt` so restarts never escalate IP penalties.
 
 ### 4. Overlay Rendering & Self-Updater (`OverlayForm.cs`, `SettingsForm.cs`, `AutoUpdater.cs`)
 
@@ -174,7 +191,7 @@ Produces `bin\poe2-companion.exe`.
 
 ### Automated Regression Tests
 
-Runs the **44-case parser, crafting, StatMatrix, and build-fit regression suite** plus smart-filter plan and bilingual EN/RU clipboard assertions:
+Runs the **44-case parser, crafting, StatMatrix, and build-fit regression suite** plus smart-filter plan, currency-conversion, and bilingual EN/RU clipboard assertions:
 
 ```cmd
 bin\poe2-companion.exe --test-parser-cases
@@ -188,8 +205,6 @@ bin\poe2-companion.exe --test-parser-cases
 | `--test-clipboard` | Verifies clipboard parser + live currency rates on built-in `Ctrl+Alt+C` samples. |
 | `--test-smart-pricecheck` | Exercises live `Alt+W` smart filter planning and Trade 2 search. |
 | `--test-gfn-shot <img> <x> <y> [--out <png>]` | Runs full GFN hover/tooltip/OCR/eval pipeline against a saved screenshot. |
-| `--test-regression [outDir]` | Runs green-backdrop and OCR regression suite against local screenshot fixtures. |
-| `--benchmark` | Prints per-stage OCR & evaluation timing breakdown (`cap`, `grid`, `box`, `pre`, `up`, `ocr`, `tag`, `parse`, `eval`). |
 | `--debug-replay <imgPath> <x> <y> [left\|right]` | Offline replay returning structured JSON capture diagnostics. |
 
 ### Opt-In Loopback Debug Bridge (`127.0.0.1:47821`)
@@ -246,6 +261,7 @@ Every push to `main` (or manual `workflow_dispatch`) runs `.github/workflows/rel
 
 ---
 
-## Credits
+## Credits & License
 
-- Clipboard format conventions, Q20 normalization patterns, and PoE 2 Trade stat/pseudo lookup ideas were informed by [Exiled Exchange 2](https://github.com/kvan7/Exiled-Exchange-2) (MIT).
+- Clipboard format conventions, Q20 normalization (`calc-q20.ts`), Trade stat/pseudo lookup patterns, and header-driven rate limiting were inspired by [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) (licensed under MIT).
+- **Project license:** No `LICENSE` file is currently included in this repository (all rights reserved until a license is added).
